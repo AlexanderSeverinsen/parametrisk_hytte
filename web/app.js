@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
-import { applyWood } from "./wood.js?v=1796144011";
-import { buildEnvironment } from "./environment.js?v=1796144011";
+import { applyWood } from "./wood.js?v=1796146695";
+import { buildEnvironment } from "./environment.js?v=1796146695";
 
 const MODEL = "model/cabin.glb";
 const DATA = "model/cabin.json";
@@ -87,7 +87,7 @@ root.traverse((o) => {
   if (EDGED_LAYERS.has(meta.layer)) {
     o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), edgeMat));
   }
-  if (String(meta.layer).startsWith("clt")) applyWood(o, data.finishes ?? []);
+  if (String(meta.layer).startsWith("clt") || meta.layer === "floor_boards") applyWood(o, data.finishes ?? [], data.floor);
 });
 scene.add(root);
 

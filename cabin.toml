@@ -860,6 +860,17 @@ kind = "sink"
 x    = [8800, 9300]
 y    = [6560, 6960]
 
+# ── Gulv: heltre gran på massivtregulvet (Moelven, for uoppvarmede hytter) ──
+#  12–14 % trefuktighet = tilpasset uoppvarmede hytter (Moelven). Heltre eik er
+#  IKKE tillatt i kalde hytter iht. Moelvens leggeanvisning. Hemsen: synlig massivtre.
+[floor_finish]
+product   = "Moelven heltregulv gran ubehandlet 12 %"
+rooms     = ["Stue/kjøkken", "Gang", "Soverom 1", "Soverom 2"]
+thickness = 21      # 21 × 95 (NOBB 25415407)
+board     = 95      # bordbredde (dekkende ca. 88 mm, 11,4 lm/m²)
+direction = "x"     # bordene går på langs av hytta
+wall_gap  = 10      # min. 10 mm klaring mot vegg i kalde hytter (Moelven)
+
 # ── Overflatebehandling (vises på nettsiden) ─────────────────────────
 #  Gjelder veggflater som vender inn i området (x, y, z i mm). Treets
 #  lameller, årringer og kvister simuleres; lagene vises i alle kanter.
@@ -1189,6 +1200,26 @@ notes    = [
 ]
 
 [[products]]
+name     = "Moelven heltregulv gran ubehandlet 12 % fuktighet"
+supplier = "Moelven (via byggevarehandel)"
+category = "Gulv"
+variant  = "21 × 95 mm, sortering Natur, NOBB 25415407 – stue/kjøkken, gang og soverom"
+url      = "https://www.moelven.com/no/no/interiorprodukter-i-tre/gulv/heltregulv-gran-ubehandlet-12-fuktighet/"
+unit     = "m²"
+quantity = "floor_boards"
+notes    = [
+  "Valgt fordi Moelven sier 12–14 % trefuktighet er tilpasset uoppvarmede hytter",
+  "Heltre eik ble vurdert, men Moelvens leggeanvisning sier «Heltre eikegulv skal ikke monteres i kalde hytter»",
+  "Min. 10 mm klaring mot vegg (kalde hytter); noe større tørkesprekker mellom bordene om vinteren må påregnes",
+  "Kan bestilles ferdig hardvoksoljet i valgfri farge (ca. 3 uker) – lys/hvit tone demper kvisten mot de kvistete veggene",
+  "Sortering Natur: «noe innslag av kvist»; gran har flere, men mindre kvister enn furu",
+  "Legg til ca. 10 % kapp; skru skjult i fjæra (45°), lim endeskjøtene",
+]
+docs = [
+  { title = "Leggeanvisning heltregulv (Moelven)", url = "https://www.moelven.com/globalassets/inriver/documents/leggeanvisning-moelven-heltregulv-mars_2024.pdf" },
+]
+
+[[products]]
 name     = "ESSE Bakeheart vedkomfyr"
 supplier = "ESSE Skandinavia"
 category = "Varme"
@@ -1304,6 +1335,7 @@ solar           = "#16202c"   # helsvarte paneler
 solar_mount     = "#5f6368"
 solar_equipment = "#2f5f8a"
 window_trim     = "#8b8a84"   # foringer i samme grå
+floor_boards    = "#e0c99a"   # heltre gran, ubehandlet
 window_frame    = "#2b2b2d"   # alu-kledd karm/ramme, sort (innvendig farge velges fritt)
 door            = "#3c4044"   # Færder: grå antrasitt RAL 7016
 door_frame      = "#d9bf93"   # lys tre (karm/foring)

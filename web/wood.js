@@ -21,8 +21,10 @@ const GLSL_NOISE = /* glsl */ `
   float wFbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * wNoise(p); p *= 2.03; a *= 0.5; } return s; }
 
   // Spruce face: u across the lamellas, v along them (metres)
+  uniform float uPlankW;                              // lamella / floor board width (m)
+  uniform float uBoards;                              // 1 = floor boards: staggered end joints
   vec3 spruce(float u, float v) {
-    float w = 0.16;                                   // lamella width
+    float w = uPlankW;
     float k = floor(u / w);
     float hk = wHash(vec2(k, 7.3));
     float lu = u - k * w;
@@ -49,12 +51,20 @@ const GLSL_NOISE = /* glsl */ `
     }
     // lamella joint (thin darker line)
     col *= mix(0.86, 1.0, smoothstep(0.0, 0.0025, lu) * smoothstep(w, w - 0.0025, lu));
+    // floor boards: end joints, random lengths 0.9–2.4 m, staggered per board
+    if (uBoards > 0.5) {
+      float len = 0.9 + 1.5 * wHash(vec2(k, 5.1));
+      float lv = mod(v + wHash(vec2(k, 9.7)) * 3.0, len);
+      col *= mix(0.80, 1.0, smoothstep(0.0, 0.002, lv) * smoothstep(len, len - 0.002, lv));
+      col *= 0.96 + 0.08 * wHash(vec2(k, floor((v + wHash(vec2(k, 9.7)) * 3.0) / len)));
+    }
     return col;
   }
 `;
 
-export function applyWood(mesh, finishes) {
+export function applyWood(mesh, finishes, floor = null) {
   const m = mesh.userData;
+  const boards = m.layer === "floor_boards";
   const regions = finishes.filter((f) => f.layers.includes(m.layer)).slice(0, MAX_REGIONS);
   const hasPanel = Array.isArray(m.pn);
 
@@ -71,6 +81,9 @@ export function applyWood(mesh, finishes) {
     uRMax: { value: Array.from({ length: MAX_REGIONS }, (_, i) => new THREE.Vector3(...(regions[i]?.max ?? [0, 0, 0]))) },
     uRType: { value: Array.from({ length: MAX_REGIONS }, (_, i) => FINISH[regions[i]?.type] ?? 0) },
     uBase: { value: new THREE.Vector3(base.r, base.g, base.b) },
+    uPlankW: { value: boards ? (floor?.board ?? 95) / 1000 : 0.16 },
+    uBoards: { value: boards ? 1 : 0 },
+    uAlongX: { value: boards && (floor?.direction ?? "x") === "x" ? 1 : 0 },
   };
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
@@ -83,7 +96,7 @@ export function applyWood(mesh, finishes) {
         varying vec3 vWPos; varying vec3 vWNrm;
         uniform float uHasPanel; uniform vec3 uPanelN; uniform vec3 uPanelO; uniform float uThick; uniform float uLayers;
         uniform int uRegionCount; uniform vec3 uRMin[${MAX_REGIONS}]; uniform vec3 uRMax[${MAX_REGIONS}];
-        uniform int uRType[${MAX_REGIONS}]; uniform vec3 uBase;
+        uniform int uRType[${MAX_REGIONS}]; uniform vec3 uBase; uniform float uAlongX;
         ${GLSL_NOISE}`)
       .replace("#include <color_fragment>", `#include <color_fragment>
         vec3 N = normalize(cross(dFdx(vWPos), dFdy(vWPos)));   // flat face normal (GLB has no normals)
@@ -93,6 +106,7 @@ export function applyWood(mesh, finishes) {
         bool vertical = abs(N.y) < 0.3;
         float uu = vertical ? (abs(N.x) > abs(N.z) ? vWPos.z : vWPos.x) : vWPos.x;
         float vv = vertical ? vWPos.y : dot(vWPos, normalize(cross(N, vec3(1.0, 0.0, 0.0))));
+        if (uAlongX > 0.5 && !vertical) { uu = vWPos.z; vv = vWPos.x; }   // boards run along x
         vec3 wood = spruce(uu, vv);
         col = wood;                                      // untreated spruce everywhere by default
         // ── interior finish on wall faces turned into a region
@@ -123,6 +137,6 @@ export function applyWood(mesh, finishes) {
         }
         diffuseColor.rgb = col;`);
   };
-  mat.customProgramCacheKey = () => "wood-" + regions.map((r) => r.type).join(",") + (hasPanel ? "-p" : "");
+  mat.customProgramCacheKey = () => "wood-" + regions.map((r) => r.type).join(",") + (hasPanel ? "-p" : "") + (boards ? "-b" : "");
   mesh.material = mat;
 }

@@ -40,6 +40,7 @@
   "storage_loft_usable_m2": 6.02,
   "storage_loft_edge_h": 640.6,
   "storage_ladder_rungs": 8,
+  "floor_boards_m2": 40.27,
   "solar_kwp": 0.9,
   "solar_panels": 2,
   "shower_nozzle": 2000,
@@ -176,6 +177,7 @@
   "door_frame": "Karmer og foringer",
   "door_hardware": "Håndtak, hengsler og knapper",
   "glass_smoke": "Røkfarget glass",
+  "floor_boards": "Gulvbord (heltre gran)",
   "furniture": "Møbler",
   "toilet": "Toalett",
   "shower": "Dusj",
@@ -219,6 +221,7 @@
    "door_frame",
    "door_hardware",
    "firewall",
+   "floor_boards",
    "floor_plate",
    "foundation",
    "furniture",
@@ -260,6 +263,7 @@
    "door_frame",
    "door_hardware",
    "firewall",
+   "floor_boards",
    "floor_plate",
    "foundation",
    "furniture",
@@ -353,6 +357,7 @@
   [
    "Interiør",
    [
+    "floor_boards",
     "furniture"
    ]
   ],
@@ -419,6 +424,10 @@
    ]
   ]
  ],
+ "floor": {
+  "board": 95,
+  "direction": "x"
+ },
  "rooms": [
   {
    "name": "Teknisk rom",
@@ -810,6 +819,31 @@
     "Sjekk med Splitkon at utendørs bruk under tak er innenfor garantien"
    ],
    "qty": 48.9,
+   "cost": null
+  },
+  {
+   "name": "Moelven heltregulv gran ubehandlet 12 % fuktighet",
+   "supplier": "Moelven (via byggevarehandel)",
+   "category": "Gulv",
+   "variant": "21 × 95 mm, sortering Natur, NOBB 25415407 – stue/kjøkken, gang og soverom",
+   "url": "https://www.moelven.com/no/no/interiorprodukter-i-tre/gulv/heltregulv-gran-ubehandlet-12-fuktighet/",
+   "unit": "m²",
+   "quantity": "floor_boards",
+   "notes": [
+    "Valgt fordi Moelven sier 12–14 % trefuktighet er tilpasset uoppvarmede hytter",
+    "Heltre eik ble vurdert, men Moelvens leggeanvisning sier «Heltre eikegulv skal ikke monteres i kalde hytter»",
+    "Min. 10 mm klaring mot vegg (kalde hytter); noe større tørkesprekker mellom bordene om vinteren må påregnes",
+    "Kan bestilles ferdig hardvoksoljet i valgfri farge (ca. 3 uker) – lys/hvit tone demper kvisten mot de kvistete veggene",
+    "Sortering Natur: «noe innslag av kvist»; gran har flere, men mindre kvister enn furu",
+    "Legg til ca. 10 % kapp; skru skjult i fjæra (45°), lim endeskjøtene"
+   ],
+   "docs": [
+    {
+     "title": "Leggeanvisning heltregulv (Moelven)",
+     "url": "https://www.moelven.com/globalassets/inriver/documents/leggeanvisning-moelven-heltregulv-mars_2024.pdf"
+    }
+   ],
+   "qty": 40.3,
    "cost": null
   },
   {
@@ -1928,6 +1962,7 @@
   "solar_mount": "#5f6368",
   "solar_equipment": "#2f5f8a",
   "window_trim": "#8b8a84",
+  "floor_boards": "#e0c99a",
   "window_frame": "#2b2b2d",
   "door": "#3c4044",
   "door_frame": "#d9bf93",

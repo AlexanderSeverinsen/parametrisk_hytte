@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from build123d import Solid
+from build123d import Pos, Rectangle, Solid, extrude
 
 from .core import box
-from .layout import interior_doors, rooms
+from .layout import interior_doors, interior_walls, rooms
 from .roof import _gable_triangle
 from .utilities import _wc
 from .walls import _check_openings
@@ -73,3 +73,41 @@ def _interior(m, z0, wall_h, walls, roof):
 
     m.rooms = rooms(cfg, walls)
     m.info["rooms_m2"] = sum(r["area"] for r in m.rooms)
+
+
+# ── Floor boards on the CLT floor in selected rooms ──────────────────
+def _floor_finish(m, z_floor):
+    """Floor boards (e.g. Moelven heltregulv gran) on top of the CLT floor in the rooms
+    listed in `[floor_finish]`, with the expansion gap to the walls. A non-combustible
+    floor plate (cookstove) stays: the boards stop at it and the plate is raised flush."""
+    ff = m.cfg.get("floor_finish")
+    if not ff:
+        return
+    t, gap = ff["thickness"], ff.get("wall_gap", 10)
+    walls = interior_walls(m.cfg)
+    plates = [p for p in m.parts if p.layer == "floor_plate"]
+    total = 0.0
+    for r in m.rooms:
+        if r["name"] not in ff["rooms"]:
+            continue
+        x0, y0, x1, y1 = r["bounds"]
+        face = Pos((x0 + x1) / 2, (y0 + y1) / 2) * Rectangle(x1 - x0 - 2 * gap, y1 - y0 - 2 * gap)
+        for w in walls:
+            length = w["b"] - w["a"]
+            if w["axis"] == "x":
+                face = face - Pos((w["a"] + w["b"]) / 2, w["c"]) * Rectangle(length + 2 * gap, w["t"] + 2 * gap)
+            else:
+                face = face - Pos(w["c"], (w["a"] + w["b"]) / 2) * Rectangle(w["t"] + 2 * gap, length + 2 * gap)
+        solid = extrude(Pos(0, 0, z_floor) * face, t)
+        for p in plates:
+            b = p.solid.bounding_box()
+            if b.max.X < x0 or b.min.X > x1 or b.max.Y < y0 or b.min.Y > y1:
+                continue
+            solid = solid - box(b.max.X - b.min.X, b.max.Y - b.min.Y, t + 2, b.min.X, b.min.Y, z_floor - 1)
+            if b.max.Z < z_floor + t:                   # raise the plate flush with the boards
+                p.solid = box(b.max.X - b.min.X, b.max.Y - b.min.Y, t + (b.max.Z - b.min.Z),
+                              b.min.X, b.min.Y, b.min.Z)
+        area = solid.volume / t / 1e6
+        total += area
+        m.add(f"Gulvbord {r['name'].lower()}", "floor_boards", solid, kind=ff["product"])
+    m.info["floor_boards_m2"] = total

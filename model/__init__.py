@@ -17,7 +17,7 @@ from .checks import _checks
 from .cladding import _cladding, _solar
 from .core import Model, blocks, ext_t, passages, wall_out
 from .foundation import _floor, _foundation, _open_deck
-from .interior import _interior
+from .interior import _floor_finish, _interior
 from .kitchen import _cookstove, _kitchen
 from .layout import interior_walls
 from .loft import _loft, _storage_loft
@@ -64,6 +64,7 @@ def build(cfg: dict) -> Model:
     _sauna(m, z_floor, roof)
     _cookstove(m, W, z_floor, roof)
     _kitchen(m, z_floor)
+    _floor_finish(m, z_floor)
     _solar(m, W, z_floor)
     _shower(m, z_floor)
     _fixtures(m, z_floor)

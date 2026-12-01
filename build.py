@@ -260,6 +260,7 @@ def quantities(model) -> dict:
             "cookstove": 1 if model.cookstove else None,
             "finish_wax": round(model.info.get("finish_wax_m2", 0), 1) or None,
             "finish_oil": round(model.info.get("finish_oil_m2", 0), 1) or None,
+            "floor_boards": round(model.info.get("floor_boards_m2", 0), 1) or None,
             "clt_gross_m2": i.get("clt_gross_m2"), "clt_m3": i.get("clt_m3")}
 
 

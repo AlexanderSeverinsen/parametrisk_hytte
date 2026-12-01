@@ -45,6 +45,7 @@ LAYERS = {
     "door_hardware":     ("Håndtak, hengsler og knapper", "Vinduer og dører", set()),
     "glass_smoke":       ("Røkfarget glass", "Vinduer og dører", set()),
     # Interiør og bad
+    "floor_boards":      ("Gulvbord (heltre gran)", "Interiør", set()),
     "furniture":         ("Møbler", "Interiør", set()),
     "toilet":            ("Toalett", "Bad", set()),
     "shower":            ("Dusj", "Bad", set()),

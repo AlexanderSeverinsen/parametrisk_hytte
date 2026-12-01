@@ -173,6 +173,7 @@ def write_json(model, cut_rows, timber, path: Path, layer_labels, products=()):
         "warnings": model.warnings,
         "layers": {k: v for k, v in layer_labels.items() if any(p.layer == k for p in model.parts)},
         **web_layers(),
+        "floor": {k: model.cfg.get("floor_finish", {}).get(k) for k in ("board", "direction")},
         "rooms": [dict(name=r["name"], area=round(r["area"], 1)) for r in model.rooms],
         "products": list(products),
         "covering": {k: round(v, 1) for k, v in (model.covering or {}).items()},

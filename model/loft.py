@@ -1,0 +1,234 @@
+"""Hems, storage loft and CLT stair."""
+
+from __future__ import annotations
+
+import math
+from build123d import Plane
+
+from .core import _pipe, box, ext_t, poly_area, split_equal, xz_prism, yz_prism
+
+
+# ── Loft (hems) and stair ────────────────────────────────────────────
+def _loft(m, W, z_floor, zw, roof):
+    """Hems on top of the walls, its free height (BRA check) and a CLT stair up to it.
+
+    BRA (TEK17 § 5-4 / NS 3940): a hems area counts only where the free height is
+    ≥ 1.9 m over a width of ≥ 0.6 m. We sample the free height across the hems.
+    """
+    lc = m.cfg.get("loft")
+    if not lc:
+        return
+    cfg = m.cfg
+    tan, zu = roof["tan"], roof["zu"]
+    th = lc["clt"]
+    hf = zw + th                                   # top of hems floor
+    x0, x1 = sorted(lc["x"])
+    length = x1 - x0
+
+    # Stair geometry first: if it lands inside the hems, the floor needs an opening
+    st = cfg.get("stair")
+    geo = stair_geom(st, z_floor, hf) if st else None
+    hole = None
+    neg = st and st.get("direction", "+x") == "-x"
+    mx = (lambda x: 2 * geo["xe"] - x) if neg else (lambda x: x)
+    if geo and x0 - 1 <= min(mx(geo["x_foot"]), geo["xe"]) and max(mx(geo["x_foot"]), geo["xe"]) <= x1 + 1:
+        a, b = sorted((mx(geo["xs"] - 20), geo["xe"]))
+        lim0, lim1 = x0 + lc.get("ledger", [48, 198])[0] + 10, x1 - lc.get("ledger", [48, 198])[0] - 10
+        hole = (max(a, lim0), min(b, lim1), geo["y0"], geo["y1"])
+
+    # Floor elements span along x (between the ledgers / walls), side by side along y,
+    # stopping where they would meet the sloping roof
+    edge = max(ext_t(cfg), (th + 20) / tan)
+    ya, yb = edge, W - edge
+    for i, (y, w) in enumerate(split_equal(yb - ya, cfg["transport"]["max_width"])):
+        solid = box(length, w, th, x0, ya + y, zw)
+        net = length * w / 1e6
+        if hole:
+            hx0, hx1, hy0, hy1 = hole
+            cy0, cy1 = max(hy0, ya + y), min(hy1, ya + y + w)
+            if cy1 > cy0:
+                solid = solid - box(hx1 - hx0, cy1 - cy0, th + 2, hx0, cy0, zw - 1)
+                net -= (hx1 - hx0) * (cy1 - cy0) / 1e6
+        m.panel(f"Hemsgulv {i+1}", "Hemsgulv", th, length, w, solid, "clt_loft", net_m2=net)
+    lb = lc.get("ledger", [48, 198])
+    for side in lc.get("ledgers", ["x1"]):
+        lx = x1 - lb[0] if side == "x1" else x0
+        m.board("Hems", "Bjelke for hemsgulv", lb, yb - ya, box(lb[0], yb - ya, lb[1], lx, ya, zw - lb[1]), "clt_loft")
+    m.area("Hemsgulv", length * (yb - ya) / 1e6)
+
+    # Free height across the hems: roof underside, or the ridge beam where it hangs down
+    def free(y):
+        top = roof["beam_bottom"] if roof["beam_y0"] <= y <= roof["beam_y1"] else zu(y)
+        return top - hf
+
+    step = 10
+    samples = [(ya + k * step, free(ya + k * step)) for k in range(int((yb - ya) / step) + 1)]
+    max_h = max(h for _, h in samples)
+    usable_w = sum(step for _, h in samples if h >= lc.get("usable_height", 1000))
+    # Bands with ≥ 1.9 m; each band counts in BRA only if it is ≥ 0.6 m wide
+    bands, run = [], 0
+    for _, h in samples:
+        if h >= 1900:
+            run += step
+        elif run:
+            bands.append(run); run = 0
+    if run:
+        bands.append(run)
+    bra_w = sum(b for b in bands if b >= 600)
+    m.info.update(loft_floor_m2=length * (yb - ya) / 1e6, loft_max_h=max_h,
+                  loft_beam_h=roof["beam_bottom"] - hf, loft_usable_m2=length * usable_w / 1e6,
+                  loft_bra_m2=length * bra_w / 1e6, loft_level=hf)
+    if bra_w:
+        m.warnings.append(f"Hemsen har {length * bra_w / 1e6:.1f} m² med fri høyde ≥ 1,9 m og bredde ≥ 0,6 m "
+                          "– det arealet teller i BRA")
+    m.loft = dict(x0=x0, x1=x1, ya=ya, yb=yb)
+
+    rh, rt = lc.get("railing_height", 1000), lc.get("railing", 60)
+
+    # Railing along an open edge (if the hems is open towards a room), following the roof
+    if lc.get("open_edge") in ("x0", "x1"):
+        ex = x0 if lc["open_edge"] == "x0" else x1 - rt
+        gaps = [(geo["y0"], geo["y1"])] if geo and not hole else []
+        segs, a = [], ya
+        for g0, g1 in sorted(gaps):
+            segs.append((a, g0)); a = g1
+        segs.append((a, yb))
+        y_cap = (hf + rh - zw) / tan               # where the roof comes down to railing height
+        for i, (a, b) in enumerate(s for s in segs if s[1] - s[0] > 50):
+            breaks = sorted({a, b, *(y for y in (y_cap, W - y_cap, W / 2) if a < y < b)})
+            top = [(y, min(hf + rh, zu(y) - 10)) for y in breaks]
+            pts = [(a, hf), (b, hf)] + top[::-1]
+            m.panel(f"Rekkverk hems {i+1}", "Innredning", rt, b - a, rh, yz_prism(pts, ex, rt), "clt_loft",
+                    net_m2=poly_area(pts) / 1e6)
+
+    # Railing around the stair opening – open on the arrival side
+    if hole:
+        hx0, hx1, hy0, hy1 = hole
+        ex = (st or {}).get("side_exit")                 # opening in the gang-side rail at the top end
+        if ex:
+            ga, gb = (hx0, hx0 + ex) if neg else (hx1 - ex, hx1)
+            segs_g = [(a, b) for a, b in ((hx0, ga), (gb, hx1)) if b - a > 50]
+        else:
+            segs_g = [(hx0, hx1)]
+        for a, b in segs_g:
+            m.panel("Rekkverk trappeåpning langs gang", "Innredning", rt, b - a, rh,
+                    box(b - a, rt, rh, a, hy0 - rt, hf), "clt_loft")
+        parts = [
+                 ("langs vegg", box(hx1 - hx0, rt, rh, hx0, hy1, hf), hx1 - hx0),
+                 ("ende", box(rt, hy1 - hy0 + 2 * rt, rh, (hx1 if neg else hx0 - rt), hy0 - rt, hf),
+                  hy1 - hy0 + 2 * rt)]
+        for name, solid, ln in parts:
+            m.panel(f"Rekkverk trappeåpning {name}", "Innredning", rt, ln, rh, solid, "clt_loft")
+        m.info["loft_hole_m2"] = (hx1 - hx0) * (hy1 - hy0) / 1e6
+
+    if st:
+        _stair(m, st, z_floor, hf)
+
+
+def _storage_loft(m, W, z_floor, zw, roof):
+    """Storage-only loft (bodhems) on top of the walls, open towards a room with a
+    vertical wall ladder. Its underside is the ceiling of the rooms below."""
+    sc = m.cfg.get("storage_loft")
+    if not sc:
+        return
+    th = sc["clt"]
+    x0, x1 = sorted(sc["x"])
+    y0, y1 = sorted(sc["y"])
+    zt = zw + th
+    for i, (y, w) in enumerate(split_equal(y1 - y0, m.cfg["transport"]["max_width"])):
+        m.panel(f"Bodhems gulv {i+1}", "Hemsgulv", th, x1 - x0, w, box(x1 - x0, w, th, x0, y0 + y, zw), "clt_loft")
+    zu = roof["zu"]
+    def free(y):
+        top = roof["beam_bottom"] if roof["beam_y0"] <= y <= roof["beam_y1"] else zu(y)
+        return top - zt
+    samples = [free(y0 + k * 10) for k in range(int((y1 - y0) / 10) + 1)]
+    max_h = max(samples)
+    usable = sum(10 for h in samples if h >= 1000) * (x1 - x0) / 1e6
+    m.info.update(storage_loft_m2=(x1 - x0) * (y1 - y0) / 1e6, storage_loft_max_h=max_h,
+                  storage_loft_usable_m2=usable, storage_loft_edge_h=free(y0))
+    if max_h >= 1900:
+        m.warnings.append(f"Bodhemsen har fri høyde {max_h:.0f} mm – over 1,9 m kan teller i BRA")
+    m.storage_loft = dict(x0=x0, x1=x1, y0=y0, y1=y1)
+
+    # Vertical ladder fixed to the wall, up past the loft edge
+    ld = sc.get("ladder")
+    if ld:
+        lx0, lx1 = sorted(ld["x"])
+        face = ld["wall_face_y"]                         # wall face the ladder is fixed to
+        off, sw, sd = ld.get("offset", 150), ld.get("stile", [45, 70])[0], ld.get("stile", [45, 70])[1]
+        top = zw + ld.get("above_loft", 900)
+        sgn = -1 if ld.get("side", "-y") == "-y" else 1   # ladder stands on this side of the wall face
+        yl0 = face + sgn * off if sgn > 0 else face - off - sd
+        for x in (lx0, lx1 - sw):
+            m.add("Stige (vange)", "clt_joinery", box(sw, sd, top - z_floor, x, yl0, z_floor))
+        z = z_floor + 280
+        n = 0
+        while z < top - 100:
+            m.add("Stige (trinn)", "clt_joinery", _pipe((lx0 + sw, yl0 + sd / 2, z), (lx1 - sw, yl0 + sd / 2, z), 15))
+            z += ld.get("rung_spacing", 280); n += 1
+        for zb in (z_floor + 400, (z_floor + top) / 2, top - 140):     # brackets to the wall
+            for x in (lx0, lx1 - sw):
+                ya, yb = sorted((face, yl0 + (sd if sgn > 0 else 0)))
+                m.add("Stige (feste)", "clt_joinery", box(sw, yb - ya, 40, x, ya, zb))
+        m.info["storage_ladder_rungs"] = n
+
+
+def stair_geom(st, z0, z1):
+    """Steep stair rising towards +x, top tread edge at top_x."""
+    y0, y1 = sorted(st["y"])
+    xe = st["top_x"]
+    n = math.ceil((z1 - z0) / st.get("max_rise", 230))
+    r = (z1 - z0) / n
+    g, td = st.get("going", 160), st.get("tread_depth", 220)
+    k = r / g
+    xs = xe - (n - 1) * g                           # front of the first tread
+    x_foot = xs + td - (r + 40) / k                 # where the stringer meets the floor
+    return dict(y0=y0, y1=y1, xe=xe, n=n, r=r, g=g, td=td, k=k, xs=xs, x_foot=x_foot)
+
+
+def _stair(m, st, z0, z1):
+    """Steep CLT stair (vangetrapp): two stringers with treads between, rising towards +x to top_x."""
+    n_before = len(m.parts)
+    th = st["clt"]
+    gm = stair_geom(st, z0, z1)
+    y0, y1, xe, n, r, g, td, k, xs = (gm[key] for key in ("y0", "y1", "xe", "n", "r", "g", "td", "k", "xs"))
+
+    # Stringer: upper edge 40 mm above the back of each tread, deep enough to hold the treads
+    dv = td * k + th + 80
+    upper = lambda x: z0 + r + 40 + (x - xs - td) * k
+    x_uf = gm["x_foot"]                             # upper edge meets the floor
+    x_lf = x_uf + dv / k                            # lower edge meets the floor
+    x_uh = xs + td + (z1 - z0 - r - 40) / k         # upper edge reaches hems floor level
+    pts = [(x_uf, z0), (x_lf, z0), (xe, max(z0, upper(xe) - dv))]
+    pts += [(xe, z1), (x_uh, z1)] if x_uh < xe else [(xe, upper(xe))]
+    s_len = math.hypot(xe - x_uf, z1 - z0)
+    s_depth = dv / math.sqrt(1 + k * k)
+    closed = st.get("closed_side")                    # "y0" / "y1": that stringer becomes a full wall to the floor
+    for side, name, y in (("y0", "venstre", y0), ("y1", "høyre", y1 - th)):
+        if side == closed:
+            wall = [(x_uf, z0), (xe, z0), (xe, z1), (x_uh, z1)] if x_uh < xe else [(x_uf, z0), (xe, z0), (xe, upper(xe))]
+            m.panel("Trappevegg (vange) mot gang", "Trapp", th, xe - x_uf, z1 - z0, xz_prism(wall, y, th),
+                    "clt_joinery", net_m2=poly_area(wall) / 1e6)
+            continue
+        m.panel(f"Trappevange {name}", "Trapp", th, s_len, s_depth, xz_prism(pts, y, th), "clt_joinery",
+                net_m2=poly_area(pts) / 1e6)
+    for i in range(1, n):
+        fx = xs + (i - 1) * g
+        d = min(td, xe - fx)
+        m.panel(f"Trappetrinn {i}", "Trapp", th, y1 - y0 - 2 * th, d,
+                box(d, y1 - y0 - 2 * th, th, fx, y0 + th, z0 + i * r - th), "clt_joinery")
+    m.info.update(stair_steps=n, stair_rise=r, stair_going=g, stair_angle=math.degrees(math.atan(k)),
+                  stair_x0=x_uf)
+    m.stair = dict(xs=xs, xe=xe, y0=y0, y1=y1, n=n, g=g, x_foot=x_uf, direction=st.get("direction", "+x"))
+    if st.get("direction", "+x") == "-x":                # rises towards -x: mirror about the top edge
+        plane = Plane.YZ.offset(xe)
+        for p in m.parts[n_before:]:
+            p.solid = p.solid.mirror(plane)
+    # Opening in the closed stair wall (e.g. into a wardrobe under the stair), real coordinates
+    op = st.get("wall_opening")
+    if op and closed:
+        (oa, ob), oh = sorted(op["x"]), op["height"]
+        yw = y0 if closed == "y0" else y1 - th
+        for p in m.parts[n_before:]:
+            if p.name.startswith("Trappevegg"):
+                p.solid = p.solid - box(ob - oa, th + 2, oh, oa, yw - 1, z0)

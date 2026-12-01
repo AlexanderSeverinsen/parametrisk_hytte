@@ -1,0 +1,190 @@
+"""Export the model for the website: web/model/cabin.glb + web/model/cabin.json.
+
+The GLB has one node per part. Each node carries `extras` (layer, group,
+section, length) which three.js exposes as `object.userData`.
+Coordinates are converted from mm / Z-up (build123d) to metres / Y-up (glTF).
+"""
+
+from __future__ import annotations
+
+import json
+import struct
+from pathlib import Path
+
+import numpy as np
+
+def _srgb_to_linear(hex_color: str) -> list[float]:
+    h = hex_color.lstrip("#")
+    out = []
+    for i in (0, 2, 4):
+        c = int(h[i:i + 2], 16) / 255
+        out.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
+    return out
+
+
+def to_scene(x, y, z):
+    """Model mm (z up) → scene metres (y up)."""
+    return [x / 1000, z / 1000, -y / 1000]
+
+
+def panel_info(part, model) -> dict:
+    """Thickness direction and a point on the main face of a CLT element, for drawing
+    its lamination layers on the edges. Largest planar face = main face."""
+    th = part.meta.get("clt")
+    if not th:
+        return {}
+    try:
+        f = max(part.solid.faces(), key=lambda f: f.area)
+        n, c = f.normal_at(), f.center()
+    except Exception:
+        return {}
+    layers = 3 if th <= 100 else (5 if th <= 160 else 7)
+    nn = to_scene(n.X, n.Y, n.Z)
+    return {"pn": [round(v, 5) for v in [nn[0] * 1000, nn[1] * 1000, nn[2] * 1000]],
+            "po": [round(v, 4) for v in to_scene(c.X, c.Y, c.Z)], "pt": th / 1000, "pl": layers}
+
+
+def finishes(model) -> list[dict]:
+    out = []
+    for f in model.cfg.get("interior_finish", []):
+        (x0, x1), (y0, y1), (z0, z1) = sorted(f["x"]), sorted(f["y"]), sorted(f["z"])
+        a, b = to_scene(x0, y1, z0), to_scene(x1, y0, z1)
+        out.append(dict(name=f["name"], product=f.get("product", ""), type=f["finish"],
+                        min=a, max=b, layers=f.get("layers", ["clt_wall", "clt_interior"])))
+    return out
+
+
+def write_glb(model, path: Path, tolerance=2.0):
+    colors = model.cfg["colors"]
+    layers = list(dict.fromkeys(p.layer for p in model.parts))
+    materials = []
+    for layer in layers:
+        mat = {
+            "name": layer,
+            "pbrMetallicRoughness": {
+                "baseColorFactor": _srgb_to_linear(colors.get(layer, "#cccccc")) + [1.0],
+                "metallicFactor": 0.0,
+                "roughnessFactor": 0.85,
+            },
+        }
+        if layer.startswith("glass"):
+            mat["pbrMetallicRoughness"]["baseColorFactor"][3] = 0.45 if layer == "glass" else 0.7
+            mat["pbrMetallicRoughness"]["roughnessFactor"] = 0.1
+            mat["alphaMode"] = "BLEND"
+            mat["doubleSided"] = True
+        materials.append(mat)
+
+    blob = bytearray()
+    views, accessors, meshes, nodes = [], [], [], []
+
+    def add_view(data: bytes, target: int) -> int:
+        while len(blob) % 4:
+            blob.append(0)
+        views.append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(data), "target": target})
+        blob.extend(data)
+        return len(views) - 1
+
+    for p in model.parts:
+        verts, tris = p.solid.tessellate(tolerance, 0.3)
+        if not tris:
+            continue
+        # mm Z-up → m Y-up
+        pos = np.array([(v.X, v.Z, -v.Y) for v in verts], dtype=np.float32) / 1000.0
+        idx = np.array(tris, dtype=np.uint32).ravel()
+
+        pv = add_view(pos.tobytes(), 34962)
+        accessors.append({"bufferView": pv, "componentType": 5126, "count": len(pos), "type": "VEC3",
+                          "min": pos.min(axis=0).tolist(), "max": pos.max(axis=0).tolist()})
+        iv = add_view(idx.tobytes(), 34963)
+        accessors.append({"bufferView": iv, "componentType": 5125, "count": len(idx), "type": "SCALAR"})
+        meshes.append({"name": p.name, "primitives": [{
+            "attributes": {"POSITION": len(accessors) - 2},
+            "indices": len(accessors) - 1,
+            "material": layers.index(p.layer),
+        }]})
+        extras = {"layer": p.layer, **p.meta}
+        if p.layer.startswith("clt"):
+            extras.update(panel_info(p, model))
+        nodes.append({"name": p.name, "mesh": len(meshes) - 1, "extras": extras})
+
+    gltf = {
+        "asset": {"version": "2.0", "generator": "thecabin build.py"},
+        "scene": 0,
+        "scenes": [{"nodes": list(range(len(nodes)))}],
+        "nodes": nodes,
+        "meshes": meshes,
+        "materials": materials,
+        "accessors": accessors,
+        "bufferViews": views,
+        "buffers": [{"byteLength": len(blob)}],
+    }
+    js = json.dumps(gltf, separators=(",", ":")).encode()
+    js += b" " * (-len(js) % 4)
+    blob.extend(b"\0" * (-len(blob) % 4))
+
+    with open(path, "wb") as f:
+        f.write(struct.pack("<III", 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(blob)))
+        f.write(struct.pack("<II", len(js), 0x4E4F534A) + js)
+        f.write(struct.pack("<II", len(blob), 0x004E4942) + bytes(blob))
+
+
+def dimensions(model) -> list[dict]:
+    """Key dimensions for the website: a, b = end points on the building (mm, z up),
+    ext = offset from the building to the dimension line."""
+    from model import blocks
+    c, i = model.cfg["cabin"], model.info
+    L, W = c["length"], c["width"]
+    front = -(model.cfg.get("open_deck", {}).get("depth", 0) + i.get("deck_stair_run", 0) + 1200)
+    dims = [
+        dict(a=[0, 0, 0], b=[L, 0, 0], ext=[0, front, 0], label=f"{L:,.0f}".replace(",", " ")),
+        dict(a=[L, 0, 0], b=[L, W, 0], ext=[1800, 0, 0], label=f"{W:,.0f}".replace(",", " ")),
+    ]
+    edges = sorted({x for b in blocks(model.cfg) for x in (b["x0"], b["x1"])})
+    for a, b in zip(edges, edges[1:]):
+        dims.append(dict(a=[a, W, 0], b=[b, W, 0], ext=[0, 1500, 0], label=f"{b - a:,.0f}".replace(",", " ")))
+    zf, zw, zr = i["floor_level"], i["wall_top"], i["ridge_height"]
+    dims += [
+        dict(a=[0, W, 0], b=[0, W, zf], ext=[-1500, 0, 0], label=f"gulv {zf:,.0f}".replace(",", " ")),
+        dict(a=[0, W, zf], b=[0, W, zw], ext=[-1500, 0, 0], label=f"vegg {zw - zf:,.0f}".replace(",", " ")),
+        dict(a=[0, W / 2, 0], b=[0, W / 2, zr], ext=[-2600, 0, 0], label=f"møne {zr:,.0f}".replace(",", " ")),
+    ]
+    if model.loft:
+        lf = model.loft
+        x = (lf["x0"] + lf["x1"]) / 2
+        z_hems = i["loft_level"]
+        dims.append(dict(a=[x, W / 2 + 300, z_hems], b=[x, W / 2 + 300, z_hems + i["loft_max_h"]],
+                         ext=[0, 0, 0], label=f"hems fri høyde {i['loft_max_h']:,.0f}".replace(",", " "), inside=True))
+        dims.append(dict(a=[x, W / 2 + 300, zf], b=[x, W / 2 + 300, zw], ext=[0, 0, 0],
+                         label=f"under hems {zw - zf:,.0f}".replace(",", " "), inside=True))
+    return dims
+
+
+def write_json(model, cut_rows, timber, path: Path, layer_labels, products=()):
+    c = model.cfg["cabin"]
+    data = {
+        "name": c["name"],
+        "size_mm": [c["length"], c["width"]],
+        "info": {k: round(v, 2) for k, v in model.info.items() if isinstance(v, (int, float))},
+        "areas_m2": {k: round(v, 1) for k, v in model.areas.items()},
+        "timber_m": timber,
+        "cutlist": cut_rows,
+        "warnings": model.warnings,
+        "layers": {k: v for k, v in layer_labels.items() if any(p.layer == k for p in model.parts)},
+        "rooms": [dict(name=r["name"], area=round(r["area"], 1)) for r in model.rooms],
+        "products": list(products),
+        "covering": {k: round(v, 1) for k, v in (model.covering or {}).items()},
+        "dims": dimensions(model),
+        "finishes": finishes(model),
+        "clt": [dict(name=e.name, kind=e.kind, thickness=e.thickness, length=e.length, width=e.width,
+                     gross_m2=round(e.gross_m2, 2), net_m2=round(e.net_m2, 2)) for e in model.clt],
+        "colors": model.cfg["colors"],
+    }
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False))
+
+
+def export(model, cut_rows, timber, web_dir: Path, layer_labels, products=()):
+    out = web_dir / "model"
+    out.mkdir(parents=True, exist_ok=True)
+    write_glb(model, out / "cabin.glb")
+    write_json(model, cut_rows, timber, out / "cabin.json", layer_labels, products)
+    return out

@@ -1,0 +1,491 @@
+"""2D floor plan (SVG), generated from the same config and model as the 3D cabin.
+
+All geometry is in plan millimetres: x along the front wall, y towards the back.
+The SVG viewBox is in mm too, so the drawing is true to scale.
+"""
+
+from __future__ import annotations
+
+import math
+from html import escape
+from pathlib import Path
+
+from model import blocks, ext_t, interior_doors, interior_walls, opening_block, passages
+
+WALL = "#2f3133"
+WALL_INT = "#5a5d60"
+LINE = "#2f3133"
+FURN = "#8b9196"
+DIM = "#4d5257"
+ROOM_FILL = "#faf8f4"
+FONT = "Helvetica, Arial, sans-serif"
+
+
+class Plan:
+    def __init__(self, L, W, margin, extra_bottom):
+        self.L, self.W, self.m = L, W, margin
+        self.ox, self.oy = margin, margin + W
+        self.width = L + 2 * margin
+        self.height = W + 2 * margin + extra_bottom
+        self.items: list[str] = []
+
+    # plan coords → svg coords
+    def P(self, x, y):
+        return self.ox + x, self.oy - y
+
+    def pts(self, points):
+        return " ".join(f"{a:.1f},{b:.1f}" for a, b in (self.P(x, y) for x, y in points))
+
+    def poly(self, points, fill="none", stroke=LINE, sw=10, extra=""):
+        self.items.append(f'<polygon points="{self.pts(points)}" fill="{fill}" stroke="{stroke}" '
+                          f'stroke-width="{sw}" {extra}/>')
+
+    def polyline(self, points, stroke=LINE, sw=10, extra=""):
+        self.items.append(f'<polyline points="{self.pts(points)}" fill="none" stroke="{stroke}" '
+                          f'stroke-width="{sw}" {extra}/>')
+
+    def line(self, a, b, stroke=LINE, sw=10, extra=""):
+        self.polyline([a, b], stroke, sw, extra)
+
+    def rect(self, x0, y0, x1, y1, **kw):
+        self.poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], **kw)
+
+    def ellipse(self, cx, cy, rx, ry, stroke=FURN, sw=10, fill="none"):
+        x, y = self.P(cx, cy)
+        self.items.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" '
+                          f'fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>')
+
+    def text(self, x, y, s, size=170, weight=400, anchor="middle", rotate=0, color=LINE, halo=True):
+        X, Y = self.P(x, y)
+        tr = f' transform="rotate({rotate} {X:.1f} {Y:.1f})"' if rotate else ""
+        h = ' stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round"' if halo else ""
+        self.items.append(f'<text x="{X:.1f}" y="{Y:.1f}" font-size="{size}" font-weight="{weight}" '
+                          f'text-anchor="{anchor}" dominant-baseline="middle" fill="{color}"{h}{tr}>'
+                          f'{escape(s)}</text>')
+
+    def svg(self, px_width=1600):
+        body = "\n".join(self.items)
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.width:.0f} {self.height:.0f}" '
+                f'width="{px_width}" height="{px_width * self.height / self.width:.0f}" '
+                f'font-family="{FONT}" stroke-linecap="square">\n'
+                f'<rect width="100%" height="100%" fill="#fff"/>\n{body}\n</svg>\n')
+
+
+# ── Door / window symbols in a wall's local frame ────────────────────
+#  local(u, n) → plan (x, y); u along the wall, n across it.
+
+def door_symbol(p, local, u0, u1, face, into, hinge):
+    """Leaf + swing arc. `face` = n of the wall face the door opens from, `into` = ±1."""
+    w = u1 - u0
+    uh, uo = (u0, u1) if hinge == "start" else (u1, u0)
+    s = 1 if uo > uh else -1
+    p.line(local(uh, face), local(uh, face + into * w), sw=14)
+    arc = [local(uh + s * w * math.sin(a), face + into * w * math.cos(a))
+           for a in (i * math.pi / 2 / 24 for i in range(25))]
+    p.polyline(arc, sw=6, extra='stroke-dasharray="40 30"')
+
+
+def gap(p, local, u0, u1, n0, n1):
+    p.poly([local(u0, n0 - 4), local(u1, n0 - 4), local(u1, n1 + 4), local(u0, n1 + 4)],
+           fill="#fff", stroke="none", sw=0)
+    p.line(local(u0, n0), local(u0, n1), sw=8)
+    p.line(local(u1, n0), local(u1, n1), sw=8)
+
+
+def window_symbol(p, local, u0, u1, n0, n1):
+    for n in (n0, n1):
+        p.line(local(u0, n), local(u1, n), sw=6)
+    mid = (n0 + n1) / 2
+    p.line(local(u0, mid - 12), local(u1, mid - 12), sw=6)
+    p.line(local(u0, mid + 12), local(u1, mid + 12), sw=6)
+
+
+# ── Furniture ────────────────────────────────────────────────────────
+
+def furniture_symbol(p, f):
+    (x0, x1), (y0, y1) = sorted(f["x"]), sorted(f["y"])
+    kind, head = f["kind"], f.get("head", "-y")
+    p.rect(x0, y0, x1, y1, fill="#fff", stroke=FURN, sw=10)
+
+    # Strip of `d` along the head side, and the depth/width relative to the head
+    def strip(d, inset=0):
+        if head == "-x": return (x0 + inset, y0 + inset, x0 + d, y1 - inset)
+        if head == "+x": return (x1 - d, y0 + inset, x1 - inset, y1 - inset)
+        if head == "-y": return (x0 + inset, y0 + inset, x1 - inset, y0 + d)
+        return (x0 + inset, y1 - d, x1 - inset, y1 - inset)
+
+    along_x = head in ("-y", "+y")          # head side runs along x
+    depth = (y1 - y0) if along_x else (x1 - x0)
+    span = (x1 - x0) if along_x else (y1 - y0)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+
+    def from_head(d):
+        """Point on the centreline at distance d from the head side."""
+        return {"-x": (x0 + d, cy), "+x": (x1 - d, cy), "-y": (cx, y0 + d), "+y": (cx, y1 - d)}[head]
+
+    if kind == "bed":
+        n = 2 if span >= 1200 else 1
+        sx0, sy0, sx1, sy1 = strip(480, 80)
+        for i in range(n):
+            if along_x:
+                w = (sx1 - sx0) / n
+                p.rect(sx0 + i * w + 30, sy0, sx0 + (i + 1) * w - 30, sy1, stroke=FURN, sw=8)
+            else:
+                w = (sy1 - sy0) / n
+                p.rect(sx0, sy0 + i * w + 30, sx1, sy0 + (i + 1) * w - 30, stroke=FURN, sw=8)
+        if head == "-x": p.line((x0 + 650, y0), (x0 + 650, y1), stroke=FURN, sw=8)
+        if head == "+x": p.line((x1 - 650, y0), (x1 - 650, y1), stroke=FURN, sw=8)
+        if head == "-y": p.line((x0, y0 + 650), (x1, y0 + 650), stroke=FURN, sw=8)
+        if head == "+y": p.line((x0, y1 - 650), (x1, y1 - 650), stroke=FURN, sw=8)
+    elif kind == "sofa":
+        p.rect(*strip(220), stroke=FURN, sw=8)
+        if along_x:
+            p.rect(x0, y0, x0 + 220, y1, stroke=FURN, sw=8)
+            p.rect(x1 - 220, y0, x1, y1, stroke=FURN, sw=8)
+        else:
+            p.rect(x0, y0, x1, y0 + 220, stroke=FURN, sw=8)
+            p.rect(x0, y1 - 220, x1, y1, stroke=FURN, sw=8)
+    elif kind == "table":
+        long_x = (x1 - x0) >= (y1 - y0)
+        n = max(1, int(((x1 - x0) if long_x else (y1 - y0)) // 650))
+        for i in range(n):
+            if long_x:
+                c = x0 + (i + 0.5) * (x1 - x0) / n
+                p.rect(c - 220, y1 + 80, c + 220, y1 + 500, stroke=FURN, sw=8)
+                p.rect(c - 220, y0 - 500, c + 220, y0 - 80, stroke=FURN, sw=8)
+            else:
+                c = y0 + (i + 0.5) * (y1 - y0) / n
+                p.rect(x1 + 80, c - 220, x1 + 500, c + 220, stroke=FURN, sw=8)
+                p.rect(x0 - 500, c - 220, x0 - 80, c + 220, stroke=FURN, sw=8)
+    elif kind == "bench":
+        for d in (depth * 0.5,):
+            sx0, sy0, sx1, sy1 = strip(d)
+            if head in ("-x", "+x"):
+                xx = sx1 if head == "-x" else sx0
+                p.line((xx, y0), (xx, y1), stroke=FURN, sw=5)
+            else:
+                yy = sy1 if head == "-y" else sy0
+                p.line((x0, yy), (x1, yy), stroke=FURN, sw=5)
+    elif kind in ("wardrobe",):
+        p.line((x0, y0), (x1, y1), stroke=FURN, sw=6)
+    elif kind == "shower":
+        p.line((x0, y0), (x1, y1), stroke=FURN, sw=6)
+        p.line((x0, y1), (x1, y0), stroke=FURN, sw=6)
+    elif kind == "shelf":
+        for d in (depth / 3, 2 * depth / 3):
+            sx0, sy0, sx1, sy1 = strip(d)
+            if head == "-x": p.line((sx1, y0), (sx1, y1), stroke=FURN, sw=6)
+            if head == "+x": p.line((sx0, y0), (sx0, y1), stroke=FURN, sw=6)
+            if head == "-y": p.line((x0, sy1), (x1, sy1), stroke=FURN, sw=6)
+            if head == "+y": p.line((x0, sy0), (x1, sy0), stroke=FURN, sw=6)
+    elif kind == "wc":
+        p.rect(*strip(180), stroke=FURN, sw=8)
+        bx, by = from_head(180 + (depth - 180) * 0.5)
+        r_depth, r_span = (depth - 180) * 0.45, span * 0.4
+        p.ellipse(bx, by, r_span if along_x else r_depth, r_depth if along_x else r_span)
+    elif kind == "sink":
+        bx, by = from_head(depth * 0.55)
+        p.ellipse(bx, by, span * 0.35 if along_x else depth * 0.3, depth * 0.3 if along_x else span * 0.35)
+    elif kind == "stove":
+        p.ellipse(cx, cy, min(x1 - x0, y1 - y0) * 0.33, min(x1 - x0, y1 - y0) * 0.33)
+    elif kind == "counter":
+        fx = f.get("fixtures", [])
+        for i, fix in enumerate(fx):
+            t = (i + 0.5) / len(fx)
+            px, py = (x0 + t * (x1 - x0), cy) if along_x else (cx, y0 + t * (y1 - y0))
+            if fix == "hob":
+                for dx in (-130, 130):
+                    for dy in (-130, 130):
+                        p.ellipse(px + dx, py + dy, 85, 85, sw=8)
+            elif fix == "sink":
+                p.ellipse(px, py, 230 if along_x else 170, 170 if along_x else 230, sw=8)
+
+
+# ── Dimensions ───────────────────────────────────────────────────────
+
+def hdim(p, xs, y, ref_y, size=150):
+    """Chain dimension along x at height y; extension lines from ref_y."""
+    xs = sorted(set(round(x) for x in xs))
+    p.line((xs[0], y), (xs[-1], y), stroke=DIM, sw=6)
+    up = 1 if y > ref_y else -1
+    for x in xs:
+        p.line((x, ref_y + up * 150), (x, y + up * 120), stroke=DIM, sw=5)
+        p.line((x - 70, y - 70), (x + 70, y + 70), stroke=DIM, sw=12)
+    for a, b in zip(xs, xs[1:]):
+        p.text((a + b) / 2, y + 140, f"{b - a}", size=size if b - a > 450 else size * 0.75, color=DIM, halo=False)
+
+
+def vdim(p, ys, x, ref_x, size=150):
+    ys = sorted(set(round(y) for y in ys))
+    p.line((x, ys[0]), (x, ys[-1]), stroke=DIM, sw=6)
+    out = 1 if x > ref_x else -1
+    for y in ys:
+        p.line((ref_x + out * 150, y), (x + out * 120, y), stroke=DIM, sw=5)
+        p.line((x - 70, y - 70), (x + 70, y + 70), stroke=DIM, sw=12)
+    for a, b in zip(ys, ys[1:]):
+        p.text(x - 140, (a + b) / 2, f"{b - a}", size=size if b - a > 450 else size * 0.75,
+               rotate=-90, color=DIM, halo=False)
+
+
+# ── Main ─────────────────────────────────────────────────────────────
+
+def floor_plan(model, path: Path):
+    cfg = model.cfg
+    L, W = cfg["cabin"]["length"], cfg["cabin"]["width"]
+    t, cl = ext_t(cfg), cfg["walls"].get("cladding", 0)
+    front_ext = 0
+    if model.open_deck:
+        front_ext = -model.open_deck["y0"] + (model.info.get("deck_stair_run", 0))
+    p = Plan(L, W, margin=1700, extra_bottom=2000 + front_ext)
+
+    # Rooms (background)
+    for r in model.rooms:
+        x0, y0, x1, y1 = r["bounds"]
+        p.rect(x0, y0, x1, y1, fill=ROOM_FILL, stroke="none", sw=0)
+
+    for f in cfg.get("furniture", []):
+        furniture_symbol(p, f)
+
+    # Interior walls
+    walls = interior_walls(cfg)
+    for w in walls:
+        h = w["t"] / 2
+        fill = WALL if w["bearing"] else WALL_INT
+        if w["axis"] == "x":
+            p.rect(w["a"], w["c"] - h, w["b"], w["c"] + h, fill=fill, stroke="none", sw=0)
+        else:
+            p.rect(w["c"] - h, w["a"], w["c"] + h, w["b"], fill=fill, stroke="none", sw=0)
+
+    # Open deck along the sea side: boards, railing and stair
+    od = model.open_deck
+    if od:
+        p.rect(od["x0"], od["y0"], od["x1"], 0, fill="#f3ece2", stroke=LINE, sw=8)
+        for k in range(1, int((od["x1"] - od["x0"]) // 145)):
+            x = od["x0"] + k * 145
+            p.line((x, od["y0"]), (x, 0), stroke="#d9cfc2", sw=5)
+    if model.deck_stair:
+        ds = model.deck_stair
+        y_end = ds["y_edge"] - ds["n"] * ds["g"] + ds["g"] * 0.4
+        p.rect(ds["x0"], y_end, ds["x1"], ds["y_edge"], fill="#fff", stroke=LINE, sw=8)
+        for i in range(1, ds["n"]):
+            p.line((ds["x0"], ds["y_edge"] - i * ds["g"]), (ds["x1"], ds["y_edge"] - i * ds["g"]), stroke=LINE, sw=5)
+        cxs = (ds["x0"] + ds["x1"]) / 2
+        p.line((cxs, ds["y_edge"] - 60), (cxs, y_end + 120), stroke=LINE, sw=8)
+        p.poly([(cxs, y_end + 60), (cxs - 70, y_end + 200), (cxs + 70, y_end + 200)], fill=LINE, stroke="none", sw=0)
+        p.text(ds["x1"] + 120, (y_end + ds["y_edge"]) / 2, "NED", size=110, weight=600, anchor="start")
+    if model.railing and od:
+        rw = cfg["open_deck"]["railing"].get("post", 98)
+        s_gap = (model.deck_stair["x0"], model.deck_stair["x1"]) if model.deck_stair else None
+        segs = [(od["x0"], s_gap[0]), (s_gap[1], od["x1"])] if s_gap else [(od["x0"], od["x1"])]
+        for a, b in segs:
+            p.rect(a, od["y0"], b, od["y0"] + rw, fill="#9a988f", stroke="none", sw=0)
+        for x in (od["x0"], od["x1"] - rw):
+            p.rect(x, od["y0"], x + rw, od["y1"], fill="#9a988f", stroke="none", sw=0)
+        p.text((od["x0"] + od["x1"]) / 2 + 2600, (od["y0"] + od["y1"]) / 2,
+               f"Uteterrasse {od and model.info['open_deck_m2']:.1f} m² · rekkverk 1,0 m".replace(".", ","),
+               size=140, color=DIM)
+
+    # Roofed passage: deck boards, and the roof outline (dashed) over everything
+    rf = cfg["roof"]
+    for a, b in passages(cfg):
+        for k in range(1, int(W // 150)):
+            p.line((a, k * 150), (b, k * 150), stroke="#d9cfc2", sw=5)
+    p.rect(-rf["gable_overhang"], -rf["eave_overhang"], L + rf["gable_overhang"], W + rf["eave_overhang"],
+           stroke=DIM, sw=8, extra='stroke-dasharray="120 80"')
+
+    # Exterior walls: one ring per volume
+    for b in blocks(cfg):
+        x0, x1 = b["x0"], b["x1"]
+        outer = [(x0 - cl, -cl), (x1 + cl, -cl), (x1 + cl, W + cl), (x0 - cl, W + cl)]
+        inner = [(x0 + t, t), (x1 - t, t), (x1 - t, W - t), (x0 + t, W - t)]
+        p.items.append(f'<path d="M {p.pts(outer)} Z M {p.pts(inner)} Z" fill="{WALL}" fill-rule="evenodd"/>')
+        # Element joints at the corners: front/back run through, gables sit between
+        for g0, g1 in ((x0 - cl, x0 + t), (x1 - t, x1 + cl)):
+            for y in (t, W - t):
+                p.line((g0, y), (g1, y), stroke="#fff", sw=10)
+
+    # Interior doors
+    for d in interior_doors(cfg, walls):
+        w = d["wall"]
+        if w is None:
+            continue
+        local = (lambda u, n, w=w: (u, w["c"] + n)) if w["axis"] == "x" else (lambda u, n, w=w: (w["c"] + n, u))
+        h = w["t"] / 2
+        gap(p, local, d["u0"], d["u1"], -h, h)
+        if d.get("kind", "door") == "door":
+            into = 1 if d.get("swing", "+").startswith("+") else -1
+            door_symbol(p, local, d["u0"], d["u1"], into * h, into, d.get("hinge", "start"))
+
+    # Exterior openings (centres are absolute: x for front/back, y for gables)
+    edges = {"front": [], "back": [], "left": [], "right": []}
+    bl = blocks(cfg)
+    for o in cfg.get("openings", []):
+        b = opening_block(cfg, o)
+        if b is None or o.get("level") == "gable":
+            continue
+        local = {
+            "front": lambda u, n: (u, n),
+            "back": lambda u, n: (u, W - n),
+            "left": lambda u, n, b=b: (b["x0"] + n, u),
+            "right": lambda u, n, b=b: (b["x1"] - n, u),
+        }[o["wall"]]
+        u0, u1 = o["center"] - o["width"] / 2, o["center"] + o["width"] / 2
+        outer_gable = (o["wall"] == "left" and b["name"] == bl[0]["name"]) or \
+                      (o["wall"] == "right" and b["name"] == bl[-1]["name"])
+        if o["wall"] in ("front", "back") or outer_gable:
+            edges[o["wall"]] += [u0, u1]
+        gap(p, local, u0, u1, -cl, t)
+        if o["kind"] == "window":
+            window_symbol(p, local, u0, u1, -cl, t)
+        else:
+            door_symbol(p, local, u0, u1, t, 1, o.get("hinge", "start"))
+
+    for a, b in passages(cfg):
+        p.text((a + b) / 2, W / 2 + 110, "Overbygd", size=170, weight=600, rotate=-90)
+        p.text((a + b) / 2 + 220, W / 2, f"passasje {(b - a) * W / 1e6:.1f} m²".replace(".", ","),
+               size=150, rotate=-90)
+
+    # Sauna: insulated lining, stove with its safety zone, chimney and vents
+    sc = cfg.get("sauna")
+    if model.sauna and sc:
+        st = sc["stove"]
+        cx, cy = st["center"]
+        along_x = st.get("facing", "-x") in ("-x", "+x")
+        sx, sy = (st["depth"], st["width"]) if along_x else (st["width"], st["depth"])
+        for p_ in model.parts:
+            if p_.layer == "sauna_lining" and not p_.name.startswith("Himling"):
+                bb = p_.solid.bounding_box()
+                p.rect(bb.min.X, bb.min.Y, bb.max.X, bb.max.Y, fill="#efe3c8", stroke="#b9a77f", sw=5)
+        d = st["side"]
+        p.rect(cx - sx / 2 - d, cy - sy / 2 - d, cx + sx / 2 + d, cy + sy / 2 + d,
+               stroke="#c0392b", sw=8, extra='stroke-dasharray="50 40"')
+        p.rect(cx - sx / 2, cy - sy / 2, cx + sx / 2, cy + sy / 2, fill="#3a3a3a", stroke=LINE, sw=8)
+        ch = sc["chimney"]
+        p.ellipse(cx, cy, ch["outer"] / 2, ch["outer"] / 2, stroke="#fff", sw=10)
+        p.ellipse(cx, cy, ch["inner"] / 2, ch["inner"] / 2, stroke="#fff", sw=6)
+        for p_ in model.parts:
+            if p_.layer == "sauna_vent":
+                bb = p_.solid.bounding_box()
+                p.rect(bb.min.X, bb.min.Y, bb.max.X, bb.max.Y, fill="#9aa0a6", stroke="none", sw=0)
+                lbl = "tilluft" if "Tilluft" in p_.name else "avtrekk"
+                p.text((bb.min.X + bb.max.X) / 2, bb.max.Y + 110, lbl, size=90, color=DIM)
+        sa = model.sauna
+        room = next(r for r in model.rooms if r["name"] == sc["room"])
+        lx, ly = room.get("label_at", ((room["bounds"][0] + room["bounds"][2]) / 2, (room["bounds"][1] + room["bounds"][3]) / 2))
+        p.text(lx, ly - 330, f"himling {sa['height'] / 1000:.1f} m · {sa['eff_volume']:.1f} m³".replace(".", ","),
+               size=120, color=DIM)
+
+    # Kitchen: base runs, tall unit, wall cabinets (dashed), sink and hob
+    kc = cfg.get("kitchen")
+    if model.kitchen and kc:
+        def run_rect(run):
+            (u0, u1), face, d = sorted(run["u"]), run["face"], run["depth"]
+            if run["wall"] in ("x0", "x1"):
+                a, b = sorted((face, face + (d if run["wall"] == "x0" else -d)))
+                return a, u0, b, u1
+            a, b = sorted((face, face + (d if run["wall"] == "y0" else -d)))
+            return u0, a, u1, b
+        for run in model.kitchen["runs"]:
+            p.rect(*run_rect(run), fill="#fff", stroke=FURN, sw=10)
+        for run in model.kitchen["tall"]:
+            x0_, y0_, x1_, y1_ = run_rect(run)
+            p.rect(x0_, y0_, x1_, y1_, fill="#f1ede6", stroke=LINE, sw=10)
+            p.line((x0_, y0_), (x1_, y1_), stroke=FURN, sw=6)
+            p.line((x0_, y1_), (x1_, y0_), stroke=FURN, sw=6)
+        for run in model.kitchen["wall"]:
+            p.rect(*run_rect(run), stroke=FURN, sw=6, extra='stroke-dasharray="40 30"')
+        for f in model.kitchen["fixtures"]:
+            (fx0, fx1), (fy0, fy1) = sorted(f["x"]), sorted(f["y"])
+            if f["kind"] == "sink":
+                p.ellipse((fx0 + fx1) / 2, (fy0 + fy1) / 2, (fx1 - fx0) / 2.3, (fy1 - fy0) / 2.3, sw=8)
+            else:
+                for dy in (-140, 140):
+                    p.ellipse((fx0 + fx1) / 2, (fy0 + fy1) / 2 + dy, 95, 95, sw=8)
+
+    # Cook stove with fire walls and floor plate
+    if model.cookstove:
+        c = model.cookstove
+        fp = cfg["cookstove"]["floor_plate"]
+        p.rect(c["x0"] - fp["side"], c["y0"] - fp["front"], c["x1"] + fp["side"], c["y1"] + fp.get("back", 0),
+               fill="#e4e5e6", stroke="none", sw=0)
+        for fw in c["firewalls"]:
+            p.rect(fw["x0"], fw["y0"], fw["x1"], fw["y1"], fill="#b9b4ab", stroke=LINE, sw=6)
+        p.rect(c["x0"], c["y0"], c["x1"], c["y1"], fill="#3a3a3a", stroke=LINE, sw=8)
+        cx_ = (c["x0"] + c["x1"]) / 2
+        p.ellipse(cx_, c["y0"] + (c["y1"] - c["y0"]) * 0.42, 200, 200, stroke="#fff", sw=8)
+        p.text(cx_, c["y0"] - 420, "ESSE Bakeheart", size=110, color=DIM)
+        p.text(cx_, c["y0"] - 560, "brannmur bak og mot benk", size=90, color=DIM)
+
+    # Stair: treads, walking line and arrow pointing up
+    if model.stair:
+        st = model.stair
+        mx = (lambda x: 2 * st["xe"] - x) if st.get("direction") == "-x" else (lambda x: x)
+        fa, fb = sorted((mx(st["x_foot"]), st["xe"]))
+        p.rect(fa, st["y0"], fb, st["y1"], fill="#fff", stroke=LINE, sw=8)
+        for i in range(1, st["n"]):
+            fx = mx(st["xs"] + (i - 1) * st["g"])
+            p.line((fx, st["y0"]), (fx, st["y1"]), stroke=LINE, sw=5)
+        cy = (st["y0"] + st["y1"]) / 2
+        foot, top = mx(st["x_foot"]), st["xe"]
+        d = 1 if top > foot else -1
+        p.line((foot + d * 60, cy), (top - d * 60, cy), stroke=LINE, sw=8)
+        p.poly([(top - d * 60, cy), (top - d * 200, cy + 70), (top - d * 200, cy - 70)], fill=LINE, stroke="none", sw=0)
+        p.text(foot + d * 260, st["y0"] - 130, "OPP", size=110, weight=600)
+
+    # Hems above: dashed outline (it lies above the cut plane)
+    if model.loft:
+        lf, i = model.loft, model.info
+        p.rect(lf["x0"], lf["ya"], lf["x1"], lf["yb"], stroke=LINE, sw=10, extra='stroke-dasharray="60 50"')
+        p.text(lf["x0"] + 120, lf["yb"] - 160,
+               f"- - hems over: {i['loft_floor_m2']:.1f} m², maks fri høyde {i['loft_max_h'] / 1000:.2f} m".replace(".", ","),
+               size=110, anchor="start", color=DIM)
+
+    if model.storage_loft:
+        sl = model.storage_loft
+        p.rect(sl["x0"], sl["y0"], sl["x1"], sl["y1"], stroke=DIM, sw=8, extra='stroke-dasharray="60 50"')
+        p.text(sl["x0"] + 120, sl["y1"] - 160, "- - bodhems over", size=100, anchor="start", color=DIM)
+
+    # Room labels
+    for r in model.rooms:
+        x0, y0, x1, y1 = r["bounds"]
+        lx, ly = r.get("label_at", ((x0 + x1) / 2, (y0 + y1) / 2))
+        p.text(lx, ly + 110, r["name"], size=190, weight=600)
+        p.text(lx, ly - 120, f"{r['area']:.1f} m²".replace(".", ","), size=160)
+
+    # Dimensions (to the outside of the wall frame)
+    # Chain with openings close to the wall, overall size further out
+    block_edges = [x for b in bl for x in (b["x0"], b["x1"])]
+    fr = -cl - front_ext
+    for side, ref in (("front", fr), ("back", W + cl)):
+        out = -1 if side == "front" else 1
+        if edges[side]:
+            hdim(p, [0, L, *edges[side]], ref + out * 650, ref)
+    hdim(p, block_edges, fr - 1200 if edges["front"] else fr - 650, fr)
+    hdim(p, [0, L], fr - (1750 if edges["front"] else 1200), fr)
+    for side, ref in (("left", -cl), ("right", L + cl)):
+        out = -1 if side == "left" else 1
+        if edges[side]:
+            vdim(p, [0, W, *edges[side]], ref + out * 650, ref)
+    vdim(p, [0, W], -cl - (1200 if edges["left"] else 650), -cl)
+
+    # Title block
+    ty = -cl - front_ext - 2400
+    i = model.info
+    nb = lambda v: f"{v:.1f}".replace(".", ",")
+    p.text(0, ty, cfg["cabin"]["name"] + " – plantegning", size=300, weight=700, anchor="start")
+    p.text(0, ty - 380, f"BYA {nb(i['bya_m2'])} m²   ·   BRA {nb(i['bra_m2'])} m²   ·   "
+           f"hems {nb(i.get('loft_floor_m2', 0))} m² (ikke BRA)   ·   "
+           f"massivtre: yttervegg {t} mm, innervegg {cfg['interior']['clt']} / bærende "
+           f"{cfg['interior']['clt_bearing']} mm   ·   mål i mm til utside massivtre",
+           size=150, anchor="start", color=DIM)
+    # Scale bar 0–5 m
+    sx, sy = L - 5000, ty - 150
+    for k in range(5):
+        p.rect(sx + k * 1000, sy, sx + (k + 1) * 1000, sy + 120,
+               fill=LINE if k % 2 == 0 else "#fff", stroke=LINE, sw=8)
+    for k in range(6):
+        p.text(sx + k * 1000, sy + 300, f"{k}", size=140, color=DIM, halo=False)
+    p.text(sx + 5000 + 150, sy + 60, "m", size=140, anchor="start", color=DIM, halo=False)
+
+    path.write_text(p.svg())
+    return path

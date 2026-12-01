@@ -1,0 +1,1752 @@
+{
+ "name": "Hytta",
+ "size_mm": [
+  11500,
+  7200
+ ],
+ "info": {
+  "floor_level": 665,
+  "wall_top": 3065,
+  "piers": 24,
+  "deck_step": 112,
+  "open_deck_m2": 29.27,
+  "open_deck_height": 453,
+  "open_deck_piers": 6,
+  "terrain_raise": 100,
+  "railing_required": 0,
+  "deck_stair_steps": 3,
+  "deck_stair_rise": 151.0,
+  "deck_stair_going": 280,
+  "deck_stair_run": 840,
+  "ridge_height": 5435.53,
+  "eave_height": 2732.41,
+  "roof_footprint_m2": 103.32,
+  "roof_span": 3933.14,
+  "rooms_m2": 55.88,
+  "loft_floor_m2": 18.4,
+  "loft_max_h": 1876.49,
+  "loft_beam_h": 1606.71,
+  "loft_usable_m2": 8.9,
+  "loft_bra_m2": 0.0,
+  "loft_level": 3145,
+  "loft_hole_m2": 1.3,
+  "stair_steps": 11,
+  "stair_rise": 225.45,
+  "stair_going": 160,
+  "stair_angle": 54.64,
+  "stair_x0": 3661.61,
+  "storage_loft_m2": 7.41,
+  "storage_loft_max_h": 1871.17,
+  "storage_loft_usable_m2": 6.02,
+  "storage_loft_edge_h": 640.6,
+  "storage_ladder_rungs": 8,
+  "solar_kwp": 0.9,
+  "solar_panels": 2,
+  "shower_nozzle": 2000,
+  "shower_litres": 15,
+  "beam_span": 2220.0,
+  "floor_span": 3400.0,
+  "ridge_span": 3520.0,
+  "finish_wax_m2": 62.65,
+  "finish_oil_m2": 48.93,
+  "footprint_m2": 82.8,
+  "enclosed_m2": 64.8,
+  "passage_m2": 18.0,
+  "inner_floor_m2": 57.52,
+  "bya_m2": 86.69,
+  "wall_out": 103,
+  "bra_m2": 57.52,
+  "clt_m3": 63.59,
+  "clt_gross_m2": 460.08
+ },
+ "areas_m2": {
+  "Gulv (massivtre)": 64.8,
+  "Terrassedekke": 45.9,
+  "Yttervegg (utvendig)": 95.2,
+  "Takflate": 118.1,
+  "Hemsgulv": 18.4
+ },
+ "timber_m": {
+  "36x48": 221.4,
+  "48x48": 211.3,
+  "48x198": 106.0,
+  "90x225": 46.2,
+  "140x270": 11.2
+ },
+ "cutlist": [
+  {
+   "group": "Gulv",
+   "part": "Drager",
+   "section": "90x225",
+   "length": 11500,
+   "count": 3
+  },
+  {
+   "group": "Hems",
+   "part": "Bjelke for hemsgulv",
+   "section": "48x198",
+   "length": 6839,
+   "count": 2
+  },
+  {
+   "group": "Passasje",
+   "part": "Terrassebjelke",
+   "section": "48x198",
+   "length": 3310,
+   "count": 12
+  },
+  {
+   "group": "Tak",
+   "part": "Mønebjelke",
+   "section": "140x270",
+   "length": 11180,
+   "count": 1
+  },
+  {
+   "group": "Taktekking",
+   "part": "Lekt",
+   "section": "36x48",
+   "length": 12300,
+   "count": 18
+  },
+  {
+   "group": "Taktekking",
+   "part": "Sløyfe",
+   "section": "48x48",
+   "length": 4802,
+   "count": 44
+  },
+  {
+   "group": "Uteterrasse",
+   "part": "Drager",
+   "section": "90x225",
+   "length": 11706,
+   "count": 1
+  },
+  {
+   "group": "Uteterrasse",
+   "part": "Terrassebjelke",
+   "section": "48x198",
+   "length": 2410,
+   "count": 21
+  },
+  {
+   "group": "Uteterrasse",
+   "part": "Trappevange høyre",
+   "section": "48x198",
+   "length": 1006,
+   "count": 1
+  },
+  {
+   "group": "Uteterrasse",
+   "part": "Trappevange venstre",
+   "section": "48x198",
+   "length": 1006,
+   "count": 1
+  }
+ ],
+ "warnings": [
+  "Sauna: effektivt volum 16.2 m³ er utenfor ovnens område 6–13 m³"
+ ],
+ "layers": {
+  "foundation": "Fundament",
+  "glulam": "Limtre",
+  "clt_floor": "Gulv (massivtre)",
+  "clt_wall": "Yttervegger (massivtre)",
+  "clt_interior": "Innervegger (massivtre)",
+  "clt_roof": "Tak (massivtre)",
+  "roof_underlay": "Undertak",
+  "roof_battens": "Sløyfer og lekter",
+  "roof_boards": "Takbord",
+  "roof_trim": "Vindski, møne- og forkantbord",
+  "gutter": "Takrenner og nedløp",
+  "solar": "Solcellepaneler",
+  "solar_mount": "Skinner og beslag (solceller)",
+  "solar_equipment": "Inverter og batteri",
+  "water": "Vann (tank, pumpe, rør)",
+  "biomottak": "Avløp og biomottak",
+  "shower": "Dusj",
+  "shower_detail": "Bøtte og slange",
+  "cookstove": "Vedkomfyr",
+  "cookstove_hob": "Komfyr: kokeplate og beslag",
+  "floor_plate": "Gulvplate (ubrennbar)",
+  "firewall": "Brannmur",
+  "clt_kitchen": "Kjøkken (massivtre 60 mm)",
+  "kitchen_front": "Kjøkkenfronter",
+  "kitchen_appliance": "Vask, kokeplate, kjøleskap",
+  "heater": "Dieselvarmer (kasse, eksos)",
+  "heater_unit": "Varmeenhet",
+  "heater_vent": "Varmluft/returluft",
+  "heater_tank": "Dieseltank",
+  "heater_inside": "Styring (termostat, modem, DC-DC)",
+  "window_trim": "Vindusforinger",
+  "window_sill": "Vannbrett",
+  "wall_membrane": "Vindsperre",
+  "wall_battens": "Sløyfer og spikerslag (vegg)",
+  "cladding": "Kledning",
+  "cladding_flashing": "Endebeslag (sort)",
+  "stove": "Badstuovn",
+  "chimney": "Pipe",
+  "sauna_vent": "Ventiler sauna",
+  "glass": "Vinduer (glass)",
+  "window_frame": "Vinduer (karm og ramme)",
+  "door": "Dører",
+  "door_frame": "Karmer og foringer",
+  "door_hardware": "Håndtak og hengsler",
+  "glass_smoke": "Røkfarget glass",
+  "furniture": "Møbler",
+  "deck": "Terrassedekke",
+  "railing": "Rekkverk og trapp",
+  "terrain": "Planert terreng",
+  "clt_loft": "Hems (massivtre)",
+  "clt_joinery": "Trapp (massivtre)"
+ },
+ "rooms": [
+  {
+   "name": "Teknisk rom",
+   "area": 2.4
+  },
+  {
+   "name": "Bad",
+   "area": 4.2
+  },
+  {
+   "name": "Forrom",
+   "area": 2.9
+  },
+  {
+   "name": "Sauna",
+   "area": 5.0
+  },
+  {
+   "name": "Soverom 2",
+   "area": 5.9
+  },
+  {
+   "name": "Gang",
+   "area": 5.4
+  },
+  {
+   "name": "Soverom 1",
+   "area": 6.7
+  },
+  {
+   "name": "Stue/kjøkken",
+   "area": 23.3
+  }
+ ],
+ "products": [
+  {
+   "name": "Takbord 28×220, Royal impregnert",
+   "supplier": "Norsk Limtre",
+   "category": "Tak",
+   "variant": "Svart, med riller",
+   "url": "https://www.norsklimtre.no/produkter/takbord",
+   "price": 525,
+   "unit": "m²",
+   "quantity": "roof_cover_m2",
+   "notes": [
+    "Furu, limt med vannfast konstruksjonslim; Royal-impregnert (trykkimpregnert + kokt i Royal-olje)",
+    "Legges langs fallet på lekter 36×48 c/c 600 og sløyfer 48×48 c/c 600",
+    "Syrefaste skruer; kuttflater oljes innen få dager",
+    "Årlig ettersyn og rengjøring; ny olje etter ca. 6–12 år",
+    "Pris fra leverandørens nettside (inkl. mva.) – sjekk om den gjelder per m² bord eller per m² tak"
+   ],
+   "docs": [
+    {
+     "title": "Monteringsanvisning",
+     "url": "https://www.norsklimtre.no/s/Montering-takbord.pdf"
+    },
+    {
+     "title": "FDV-dokumentasjon",
+     "url": "https://www.norsklimtre.no/s/FDV-kledning-tak-terrasse_2022_september-5yj3.pdf"
+    }
+   ],
+   "qty": 118.1,
+   "cost": 62000.0
+  },
+  {
+   "name": "Utvendig kledning, V-profil",
+   "supplier": "Norsk Limtre",
+   "category": "Fasade",
+   "variant": "Royal grå, 24 × 350 mm (dekkbredde 330), loddrett",
+   "url": "https://www.norsklimtre.no/produkter/utvendig-kledning",
+   "price": 487.5,
+   "unit": "m²",
+   "quantity": "cladding_m2",
+   "parts": "cladding",
+   "notes": [
+    "Limt bordkledning i gran/furu med vannfast konstruksjonslim, Royal-impregnert (pigment kokt inn på alle sider)",
+    "Krysslufting: sløyfer 30×48 loddrett + spikerslag 48×48 vannrett, c/c 600",
+    "2 syrefaste A4-skruer (60–75 mm) per bord per lekt, 20° vinkel, 40 mm fra kant",
+    "Min. 300 mm til bakken, min. 7 mm til beslag; skjøt kun over lekt, skrått 15–20°",
+    "Pris «fra» på leverandørens nettside (inkl. mva.); leveringstid 6–8 uker med Royal"
+   ],
+   "docs": [
+    {
+     "title": "Monteringsveiledning",
+     "url": "https://static1.squarespace.com/static/6144830b3419dc5f3e9022ca/t/65b3a147c1c89709289c11a0/1706271047963/Bruks-monteringsanvisning-utvendig-kledning.pdf"
+    },
+    {
+     "title": "FDV-dokumentasjon",
+     "url": "https://www.norsklimtre.no/s/FDV-kledning-tak-terrasse_2022_september-5yj3.pdf"
+    }
+   ],
+   "parts_list": [
+    "Kledning: 81,3 m² netto (uten vinduer/dører)",
+    "Kledningsbord: 100 stk, lengste 4 559 mm",
+    "Hjørnebord 24×148: 8 stk, 20,0 m",
+    "Sløyfer 30×48: 180 m",
+    "Spikerslag 48×48: 151 m",
+    "Vindsperre: ca. 97,0 m²",
+    "Foringer: 26,1 m, vannbrett: 8 stk",
+    "Sort endebeslag mot passasjen: 9,9 m",
+    "Syrefaste skruer: ca. 1 064 stk"
+   ],
+   "qty": 81.3,
+   "cost": 39600.0
+  },
+  {
+   "name": "Kraftpakke 230 V 48 V Multiplus-II, lithium",
+   "supplier": "Hyttetorget",
+   "category": "Energi",
+   "variant": "3KVA: 2 400 W (5 500 W topp), Skanbatt 5,12 kWh, 2 × 450 W solceller, veggfester",
+   "url": "https://www.hyttetorget.no/kraftpakker-230v-48v-multiplus-ii-lithium-batterier?variant=22190",
+   "unit": "pakke",
+   "quantity": "solar_package",
+   "parts": "solar",
+   "notes": [
+    "Victron MultiPlus-II GX 48/3000 (inverter/lader, GX-overvåkning innebygd), SmartSolar MPPT 100/20, Smartshunt",
+    "Skanbatt Premium LiFePO4 48 V 100 Ah: lading 0–45 °C, drift −20–+60 °C, lagring −10–+40 °C (BMS stopper lading i kulde)",
+    "Paneler stående på gavlen ved teknisk rom, i flukt med kledningen – kort kabel inn",
+    "Fast installasjon skal kobles av registrert elektroinstallatør; plassering kan gjøres selv",
+    "Pris vises ikke på siden uten nettleser – sjekk; panelmerke for 450 W ikke oppgitt"
+   ],
+   "parts_list": [
+    "Solceller: 2 × 450 W = 0,90 kWp, stående på venstre gavl (Sauna/bad)",
+    "Panelfelt 2,29 × 1,76 m, underkant 1,00 m over bakken",
+    "I teknisk rom: Victron MultiPlus-II GX 48/3000",
+    "I teknisk rom: Victron SmartSolar MPPT 100/20",
+    "I teknisk rom: Skanbatt LiFePO4 48 V 5,12 kWh"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Servitek Hyttevarm 4 kW 12V – ferdigmontert",
+   "supplier": "Servitek",
+   "category": "Energi",
+   "variant": "Autoterm Air 4D i aluminiumskasse, 4G-modem, Comfort Control, 41 l tank",
+   "url": "https://www.servitek.no/products/ferdigmontert-dieselvarmer-til-hytte-4kw-12v",
+   "price": 25670,
+   "unit": "pakke",
+   "quantity": "heater",
+   "parts": "heater",
+   "notes": [
+    "Pris: 22 490 (fra) + 41 l tank 1 990 + Comfort Control 1 190; frakt og evt. tillegg kommer i tillegg",
+    "1–4 kW, 0,12–0,51 l diesel/time, ca. 10–57 W i drift, ca. 9 A i ~3 min ved oppstart (12 V)",
+    "Fjernstyring via 4G-modem (SMS/app, Micro-SIM med SMS); termostat krever Comfort/Touch Control",
+    "12 V-varmer: trenger DC-DC 48/12 V (f.eks. Victron Orion) fra 48 V-banken – strøm under hele nedkjølingen",
+    "Eksos aldri under terrasse/trange rom eller gjennom tre; tank lavere enn varmeren; diesel skjermes mot lys",
+    "Kjør 30 min på full effekt før stopp og månedlig om sommeren (sot); vinterdiesel/HVO100",
+    "Røykvarsler påkrevd, CO-varsler anbefalt; meld fra til feiervesenet ved tvil"
+   ],
+   "docs": [
+    {
+     "title": "Installasjon i hytter (Servitek)",
+     "url": "https://www.servitek.no/users/asservitek_mystore_no/images/Installasjon_av_varmer_i_hytte.pdf"
+    },
+    {
+     "title": "Autoterm Air manual (NO)",
+     "url": "https://www.servitek.no/users/asservitek_mystore_no/images/Autoterm_Air_manual_NO.pdf"
+    },
+    {
+     "title": "Comfort Control (NO)",
+     "url": "https://www.servitek.no/users/asservitek_mystore_no/images/Comfort_Control_NO_06.2021-v1.20_A4.pdf"
+    },
+    {
+     "title": "4G-modem hurtigmanual",
+     "url": "https://www.servitek.no/users/asservitek_mystore_no/images/Autoterm_4G_modem_hurtigmanual_V_02.25.pdf"
+    }
+   ],
+   "parts_list": [
+    "Kasse ute på høyre gavl (stua), underkant 900 mm over bakken",
+    "Eksos peker ned, 1 304 mm fra nærmeste åpning (Gavlvindu stue)",
+    "Dieseltank 41 l i skjermet kasse på bakken, lavere enn varmeren",
+    "Termostat (Comfort Control) og 4G-modem på stueveggen, DC-DC 48/12 V ved varmeren"
+   ],
+   "qty": 1,
+   "cost": 25700
+  },
+  {
+   "name": "Ytterdør Færder glass (eXtra)",
+   "supplier": "Gilje",
+   "category": "Dører",
+   "variant": "Grå antrasitt RAL 7016, 10×21, utadslående, trinnfri terskel",
+   "image": "img/faerder.jpg",
+   "url": "https://www.gilje.no/produkter/faerder-glass",
+   "unit": "stk",
+   "quantity": "door",
+   "notes": [
+    "80 mm dørblad, fire hengsler, kompaktlaminat; diagonale spor i sildebein og diamantvindu",
+    "U-verdi ned til 0,58 (uten glass, 990 × 2090 mm); karmdybde ca. 93 mm (målt i Gildes snitt)",
+    "Glass: Satinovo (matt), katedral eller klart – velg; valgfri NCS/RAL-farge på karm, ute og inne",
+    "Pris ikke oppgitt på nettsiden – forespør forhandler"
+   ],
+   "docs": [
+    {
+     "title": "Snittegning eXtra (karm)",
+     "url": "https://cdn.prod.website-files.com/686f976f721052e7a373bb6f/68d13bcfe4de88224bc73d21_gilje-extra-ytterdoer.pdf"
+    },
+    {
+     "title": "Fargevalg",
+     "url": "https://www.gilje.no/tilvalg/fargevalg-for-dorer"
+    }
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Badstudør Gloheit",
+   "supplier": "Nordic Door",
+   "category": "Dører",
+   "variant": "Helt røkfarget glass, granpanel, 7×20",
+   "image": "img/gloheit.jpg",
+   "url": "https://www.nordicdoor.no/nd-produkter/badstudor/",
+   "unit": "stk",
+   "quantity": "door",
+   "notes": [
+    "På lager i 70×190 og 70×200; andre størrelser på forespørsel",
+    "Glasstykkelse, karmmål og håndtak er ikke oppgitt – tegnet med plassholdermål",
+    "Slår utover; foring inn til badstuas innerkledning",
+    "Pris ikke oppgitt – forespør forhandler"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Mökkisuihku HIILI Basic – offgrid dusj",
+   "supplier": "Mökkisuihku (IdeaLux Oy)",
+   "category": "Bad",
+   "variant": "Sortmalt stål, håndpumpe, uten strøm og trykkvann",
+   "image": "img/hiili.jpg",
+   "url": "https://mokkisuihku.fi/product/hiili-basic/",
+   "unit": "stk",
+   "quantity": "shower",
+   "notes": [
+    "598 € (ca. 7 000 kr) + frakt fra Finland",
+    "Varmt vann blandes i bøtte, pumpes opp i bassenget og renner ned – ca. 4 min per fylling",
+    "Panel 260 × 940 × 95 mm, basseng 500 × 600 × 70 mm, dyse Ø200; 3 m sugeslange (innv. Ø min. 25 mm)",
+    "Ikke sjøvann eller klorvann; sjøluft kan gi korrosjon – vurder TERÄS (rustfri) ved sjøen",
+    "Tømmes for vann før frost (pump 10 s uten slange); tåler 100 °C i badstue",
+    "Ikke bor i vegg med fuktsperre uten tetting; tenk på avløp/sluk for gråvann"
+   ],
+   "docs": [
+    {
+     "title": "Måltegning",
+     "url": "https://mokkisuihku.fi/wp-content/uploads/2021/04/Mokkisuihku_asennus_mittakuva.pdf"
+    },
+    {
+     "title": "Bruksanvisning (FI)",
+     "url": "https://mokkisuihku.fi/wp-content/uploads/2021/04/Mokkisuihku_Basic_ohjekirja_web.pdf"
+    }
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Seaflo vannsparende kverntoalett 230V",
+   "supplier": "Hyttetorget",
+   "category": "Bad",
+   "variant": "Porselen, kvern og pumpe innebygd, 0,3–2,5 l per spyling",
+   "url": "https://www.hyttetorget.no/seaflo-hyttetoalett-230v",
+   "unit": "stk",
+   "quantity": "toilet",
+   "notes": [
+    "Krever ikke fall til mottaket – pumper avfallet opptil ca. 50 m i 40 mm rør (maks 3 m høydeforskjell)",
+    "Trenger trykkvann: Seaflo Sensor pumpe + trykkreduksjonsventil m/filter for å stille spylemengden",
+    "12V-versjon: 220 W maks, 20 A mens kverna går; 230V-versjonen kobles på inverteren",
+    "Mål 440 × 360 × 475 mm (H × B × D), 18 kg",
+    "Frost: toalett, vannrør og avløp må tømmes / frostvæske før vinteren"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Vannsystem: Seaflo Sensor pumpe 230V + vannbeholder 60 l",
+   "supplier": "Hyttetorget",
+   "category": "Bad",
+   "variant": "4,8 bar, 13,2 l/min, innebygd bypass – ingen trykktank nødvendig",
+   "url": "https://www.hyttetorget.no/seaflo-12v-sensor-pumpe",
+   "unit": "sett",
+   "quantity": "toilet",
+   "notes": [
+    "Pumpe 90 W, grovfilter og 15 mm overganger følger med; maks sugehøyde 1,8 m",
+    "Vannbeholder 60 l godkjent for drikkevann (inngår i «Vannsystem»-pakken)",
+    "Plassert i teknisk rom over fremre drager; fylles med båret vann eller slange",
+    "Tømmes før frost; Vera frostvæske / dreneringssett for rørene"
+   ],
+   "docs": [
+    {
+     "title": "Vannsystem-pakke (230V)",
+     "url": "https://www.hyttetorget.no/vannsystem-12v-sensor-pumpe"
+    },
+    {
+     "title": "Trykkreduksjonsventil m/filter",
+     "url": "https://www.hyttetorget.no/trykkreduksjonsventil-m-filter"
+    }
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Biomottak Komfort dobbel – vanntoalett",
+   "supplier": "Hyttetorget",
+   "category": "Bad",
+   "variant": "2 × 50 l kompostbeholdere, 1040 × 600 × 400 mm",
+   "url": "https://www.hyttetorget.no/bio-mottak-komfort-vanntoalett",
+   "unit": "stk",
+   "quantity": "toilet",
+   "notes": [
+    "Ingen strøm eller lufting nødvendig (valgfritt: lufterør m/vifte og varmekabel = frostfritt)",
+    "Plasseres ute litt unna hytta, skjermet mot vær, vind og snø; 40 mm tankgjennomføring følger med",
+    "Overskuddsvæske må ikke nå vann/brønn – infiltrasjon eller felles gråvannsløsning; avklar med kommunen",
+    "Rør: 40 mm PE trykkrør + tilbakeslagsventil (selges separat)"
+   ],
+   "docs": [
+    {
+     "title": "Prinsippskisse",
+     "url": "https://res.cloudinary.com/hyttetorget/image/upload/d_standard_placeholder.png,f_auto,q_auto/v1730052071/Prinsippskisse"
+    },
+    {
+     "title": "Infiltrasjonsanlegg",
+     "url": "https://www.hyttetorget.no/infiltrasjonsanlegg"
+    }
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Grøvikrenna T125 med nedløp N70",
+   "supplier": "Grøvik",
+   "category": "Tak",
+   "variant": "Aluminium, sort (RAL 9004)",
+   "url": "https://grovik.no/produkter/takrenner/",
+   "unit": "m renne",
+   "quantity": "gutter_m",
+   "parts": "gutters",
+   "notes": [
+    "Laget av 100 % resirkulert aluminium, NS-EN 612",
+    "Rennekroker c/c 600 med sidefeste på forkantbord; rustfrie skruer",
+    "Fall 2–3 mm per løpemeter mot nedløpet",
+    "Ett nedløp på hvert hjørne; renna faller fra midten mot begge ender",
+    "Bordtakbeslag fra takbordene ned i renna (min. 100 mm omlegg)"
+   ],
+   "docs": [
+    {
+     "title": "Monteringsanvisning",
+     "url": "https://grovik.no/wp-content/uploads/2023/09/Grovik_monteringsanvisning_digital_2.pdf"
+    },
+    {
+     "title": "Kapasitetskalkulator",
+     "url": "https://grovik.no/kapasitetskalkulator/"
+    }
+   ],
+   "parts_list": [
+    "Takrenne T125: 24,6 m",
+    "Rennekroker: 44 stk",
+    "Endebunner: 4 stk",
+    "Tilslutningstrakter: 4 stk",
+    "Nedløpsrør: ca. 11,7 m",
+    "Bend: 4 stk",
+    "Rørklemmer: 4 stk",
+    "Bordtakbeslag: 24,6 m"
+   ],
+   "qty": 24.6,
+   "cost": null
+  },
+  {
+   "name": "Osmo Dekorvoks transparent 3111 Hvit",
+   "supplier": "Osmo Norge",
+   "category": "Overflate",
+   "variant": "Vegger i stue og kjøkken – treet synes, men blir lysere",
+   "url": "https://www.osmonorge.no/dekorvoks",
+   "unit": "m²",
+   "quantity": "finish_wax",
+   "notes": [
+    "Transparent hvit voks på olje-basis: lameller, årringer og kvister synes gjennom",
+    "Kun veggene i stue og kjøkken (inkl. stueveggen og gavlen); tak og øvrige rom venter"
+   ],
+   "qty": 62.7,
+   "cost": null
+  },
+  {
+   "name": "Lys, transparent treolje (UV-beskyttet)",
+   "supplier": "Ikke valgt",
+   "category": "Overflate",
+   "variant": "Synlige massivtrevegger i passasjen (ute, under tak)",
+   "unit": "m²",
+   "quantity": "finish_oil",
+   "notes": [
+    "Beskytter mot UV og vekslende fukt; vedlikeholdes som en vanlig trevegg",
+    "Sjekk med Splitkon at utendørs bruk under tak er innenfor garantien"
+   ],
+   "qty": 48.9,
+   "cost": null
+  },
+  {
+   "name": "ESSE Bakeheart vedkomfyr",
+   "supplier": "ESSE Skandinavia",
+   "category": "Varme",
+   "variant": "Vedkomfyr med stekeovn 32 l, firesoners kokeplate og varmelokk, 5 kW",
+   "image": "img/bakeheart.jpg",
+   "url": "https://esse-skandinavia.no/produkt/bakeheart/",
+   "price": 51000,
+   "unit": "stk",
+   "quantity": "cookstove",
+   "notes": [
+    "500 × 600 × 900 mm (B × D × H) – kokeplate i benkehøyde; 195 kg, støpejern; røykrør Ø150 på toppen bak",
+    "5 kW, energiklasse A+, ved opptil 360 mm; kokeplate 190–300 °C; stor glassdør; fungerer uten strøm",
+    "Avstand til brennbart (produktside): 400 mm sider, 500 mm bak – her løst med brannmur etter norske regler",
+    "ESSEs nordamerikanske manual oppgir 10–25 mm til ubrennbart – be ESSE Skandinavia om norsk/europeisk dokumentasjon",
+    "Krever godt trekk (røyken går en ekstra runde rundt ovnen)"
+   ],
+   "docs": [
+    {
+     "title": "Måltegning",
+     "url": "https://esse-skandinavia.no/wp-content/uploads/2022/03/bakeheart-dimensions-line-drawing.png"
+    },
+    {
+     "title": "Manual (US/CA, 2021)",
+     "url": "https://woodstoves.net/documents/Esse/Esse-BAKEHEART-WARMHEART-2021-MANUAL.pdf"
+    },
+    {
+     "title": "Krav til ildsted og brannmur",
+     "url": "https://gausdal.custompublish.com/getfile.php/3987809.1852.bjaklutbizawsu/Krav+til+ildsted+og+brannmur+(pdf).pdf?force=1"
+    }
+   ],
+   "qty": 1,
+   "cost": 51000
+  },
+  {
+   "name": "Isolert stålpipe Ø150 til vedkomfyr",
+   "supplier": "Schiedel (forslag)",
+   "category": "Varme",
+   "variant": "Permeter Ø150, isolert fra komfyrtoppen, gjennom bakre takflate",
+   "url": "https://www.schiedel.com/downloads/nb-NO/Installasjons- & monteringsinstruksjoner/Permeter monteringsanvisning 2024.pdf",
+   "unit": "sett",
+   "quantity": "cookstove",
+   "parts": "cookstove",
+   "notes": [
+    "Isolert helt fra komfyren – massivtreveggen over brannmuren er brennbar (uisolert røykrør krever 300 mm)",
+    "Står ca. 3,1 m fra mønet → minst 0,8 m over takflaten er nok",
+    "Inndekning mot tretaket og snøfanger over pipa; adkomst for feiing",
+    "Produkt og pris må avklares – ikke valgt ennå"
+   ],
+   "parts_list": [
+    "ESSE Bakeheart i linje med kjøkkenbenken langs bakveggen, med brannmur bak og mot benken",
+    "Komfyr → brannmur bakvegg: 100 mm (krav 100)",
+    "Komfyr → brannmur benkeende: 100 mm (krav 100)",
+    "Komfyr → gavlvegg (brennbar): 1 000 mm (krav 300)",
+    "Pipe: 2 939 mm isolert, 800 mm over takflaten (3,14 m fra mønet)"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Badstuovn Harvia M3",
+   "supplier": "Sunwind",
+   "category": "Sauna",
+   "variant": "Vedfyrt, 16,5 kW, sort, glassdør",
+   "url": "https://www.sunwind.no/alle-produkter/badstue-sauna/vedfyrt-badstuovn/badstuovn-harvia-m3",
+   "price": 7999,
+   "unit": "stk",
+   "quantity": "stove",
+   "parts": "sauna",
+   "notes": [
+    "For badstuer 6–13 m³; 30 kg stein (10–15 cm); røykuttak Ø115 topp/bak",
+    "390 × 450 × 710 mm (B × D × H), 44 kg",
+    "Sikkerhetsavstand til brennbart: 300 mm foran/bak/sider, 1200 mm til himling",
+    "Brennbart gulv (massivtre): ubrennbar plate/beskyttelsesunderlag under ovnen – sjekk bruksanvisningen"
+   ],
+   "docs": [
+    {
+     "title": "Datablad",
+     "url": "https://www.sunwind.no/storage/D716CF31CB34D1576D2C26493DD64D843A75D1E97812ECC3681776DCAFE6B282/56626607c9f84af69273bf3291b29a5b/pdf/media/dadf6a8b64224bf9942d0acd4f3f5c63/675003_datablad_nb-NO.pdf"
+    },
+    {
+     "title": "Sikkerhetsavstander",
+     "url": "https://www.sunwind.no/storage/6A3F8518764BFA4A36FF2E8DA3A27D962045769E8B9D7D43981F46CA63AF19A7/c1529b6274294e9db55834db98a1221d/pdf/media/6d647156aff940f8b24633f02bf064f5/675003_sikkerhetsavstand_nb-NO.pdf"
+    }
+   ],
+   "parts_list": [
+    "Innvendig 2,18 × 2,30 m, himling 2,10 m",
+    "Volum 10,5 m³ + glass 0,35 m² → effektivt 16,2 m³ (ovnen: 6–13 m³)",
+    "Ovn → vegg (-x): 420 mm (krav 300)",
+    "Ovn → vegg (+x): 1 310 mm (krav 300)",
+    "Ovn → vegg (-y): 417 mm (krav 300)",
+    "Ovn → vegg (+y): 1 493 mm (krav 300)",
+    "Ovn → overbenk: 653 mm (krav 300)",
+    "Ovn → underbenk: 303 mm (krav 300)",
+    "Ovn → himling: 1 390 mm (krav 1 200)",
+    "Romhøyde: 2 100 mm (krav 1 900)",
+    "Uisolert røykrør → vegg: 552 mm (krav 400)"
+   ],
+   "qty": 1,
+   "cost": 8000
+  },
+  {
+   "name": "Schiedel badstupipe Ø115 (sauna kit)",
+   "supplier": "Schiedel",
+   "category": "Sauna",
+   "variant": "Svart, T600, takvinkel 10–45°",
+   "url": "https://www.schiedel.com/downloads/nb-NO/Monteringsanvisning/Monteringsanvisning%20Badstupipe%20sauna%20kit%20115%20norsk.pdf",
+   "unit": "pakke",
+   "quantity": "chimney_kits",
+   "parts": "chimney",
+   "notes": [
+    "Isolert stålpipe Ø115/215, 100 mm til brennbart; uisolert tilkoblingsrør 400 mm",
+    "Overgang til isolert pipe min. 400 mm under himlingen",
+    "Tettemansjett i dampsperren; UniFlash takgjennomføring – egen inndekning mot tretaket",
+    "Snøfanger over pipa anbefales; feies minst hvert 3. år (fritidsbolig) – sørg for adkomst på taket"
+   ],
+   "docs": [
+    {
+     "title": "Installasjonsanvisning",
+     "url": "https://www.schiedel.com/downloads/nb-NO/Monteringsanvisning/Monteringsanvisning%20Badstupipe%20sauna%20kit%20115%20norsk.pdf"
+    }
+   ],
+   "parts_list": [
+    "Uisolert røykrør: 990 mm (kappes av 1000 mm)",
+    "Isolert pipe: 3 121 mm",
+    "Utløp 1 022 mm over takflaten, 50 mm over mønet – regel: over mønet (mønet er innenfor 3 m) (1,75 m fra mønet)",
+    "Sauna kit: 1 pakke (isolert 960 + 455 mm m/hatt)",
+    "Forlengelse 1000 mm: 2 stk"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Massivtre (CLT)",
+   "supplier": "Splitkon",
+   "category": "Konstruksjon",
+   "variant": "Gulv, vegger, tak, hems og trapp",
+   "unit": "m² brutto",
+   "quantity": "clt_gross_m2",
+   "notes": [
+    "Produksjonselementer 2400–3500 × 6000–16000 mm, 60–360 mm tykke",
+    "Alle elementer tilpasset transport: maks 2,4 × 12 m",
+    "Pris beregnes på brutto areal (inkl. utsparinger for vinduer og dører)",
+    "Synlig overflate fra fabrikk maks 3150 mm bred, slipt med 80 korning"
+   ],
+   "qty": 460.1,
+   "cost": null
+  }
+ ],
+ "covering": {
+  "boards": 118,
+  "board_len": 4802.1,
+  "cover_m2": 118.1,
+  "counter_m": 211.3,
+  "battens_m": 221.4,
+  "batten_rows": 9,
+  "screws": 2124,
+  "air_gap": 48,
+  "buildup": 115,
+  "verge_m": 19.2,
+  "ridge_m": 24.6
+ },
+ "dims": [
+  {
+   "a": [
+    0,
+    0,
+    0
+   ],
+   "b": [
+    11500,
+    0,
+    0
+   ],
+   "ext": [
+    0,
+    -4540,
+    0
+   ],
+   "label": "11 500"
+  },
+  {
+   "a": [
+    11500,
+    0,
+    0
+   ],
+   "b": [
+    11500,
+    7200,
+    0
+   ],
+   "ext": [
+    1800,
+    0,
+    0
+   ],
+   "label": "7 200"
+  },
+  {
+   "a": [
+    0,
+    7200,
+    0
+   ],
+   "b": [
+    2500,
+    7200,
+    0
+   ],
+   "ext": [
+    0,
+    1500,
+    0
+   ],
+   "label": "2 500"
+  },
+  {
+   "a": [
+    2500,
+    7200,
+    0
+   ],
+   "b": [
+    5000,
+    7200,
+    0
+   ],
+   "ext": [
+    0,
+    1500,
+    0
+   ],
+   "label": "2 500"
+  },
+  {
+   "a": [
+    5000,
+    7200,
+    0
+   ],
+   "b": [
+    11500,
+    7200,
+    0
+   ],
+   "ext": [
+    0,
+    1500,
+    0
+   ],
+   "label": "6 500"
+  },
+  {
+   "a": [
+    0,
+    7200,
+    0
+   ],
+   "b": [
+    0,
+    7200,
+    665
+   ],
+   "ext": [
+    -1500,
+    0,
+    0
+   ],
+   "label": "gulv 665"
+  },
+  {
+   "a": [
+    0,
+    7200,
+    665
+   ],
+   "b": [
+    0,
+    7200,
+    3065
+   ],
+   "ext": [
+    -1500,
+    0,
+    0
+   ],
+   "label": "vegg 2 400"
+  },
+  {
+   "a": [
+    0,
+    3600.0,
+    0
+   ],
+   "b": [
+    0,
+    3600.0,
+    5435.5327194924175
+   ],
+   "ext": [
+    -2600,
+    0,
+    0
+   ],
+   "label": "møne 5 436"
+  },
+  {
+   "a": [
+    6505.0,
+    3900.0,
+    3145
+   ],
+   "b": [
+    6505.0,
+    3900.0,
+    5021.486580889773
+   ],
+   "ext": [
+    0,
+    0,
+    0
+   ],
+   "label": "hems fri høyde 1 876",
+   "inside": true
+  },
+  {
+   "a": [
+    6505.0,
+    3900.0,
+    665
+   ],
+   "b": [
+    6505.0,
+    3900.0,
+    3065
+   ],
+   "ext": [
+    0,
+    0,
+    0
+   ],
+   "label": "under hems 2 400",
+   "inside": true
+  }
+ ],
+ "finishes": [
+  {
+   "name": "Stue og kjøkken – vegger",
+   "product": "Osmo Dekorvoks transparent 3111 Hvit",
+   "type": "white_wax",
+   "min": [
+    7.9,
+    0.0,
+    -7.2
+   ],
+   "max": [
+    11.5,
+    6.0,
+    0.0
+   ],
+   "layers": [
+    "clt_wall",
+    "clt_interior"
+   ]
+  },
+  {
+   "name": "Passasjen – vegger (ute, under tak)",
+   "product": "Lys, transparent treolje (UV-beskyttet)",
+   "type": "oil_light",
+   "min": [
+    2.5,
+    0.0,
+    -7.8
+   ],
+   "max": [
+    5.0,
+    6.0,
+    0.6
+   ],
+   "layers": [
+    "clt_wall",
+    "clt_interior"
+   ]
+  }
+ ],
+ "clt": [
+  {
+   "name": "Gulvelement sauna/bad 1",
+   "kind": "Gulv",
+   "thickness": 140,
+   "length": 7200,
+   "width": 1250,
+   "gross_m2": 9.0,
+   "net_m2": 9.0
+  },
+  {
+   "name": "Gulvelement sauna/bad 2",
+   "kind": "Gulv",
+   "thickness": 140,
+   "length": 7200,
+   "width": 1250,
+   "gross_m2": 9.0,
+   "net_m2": 9.0
+  },
+  {
+   "name": "Gulvelement hovedhytte 1",
+   "kind": "Gulv",
+   "thickness": 140,
+   "length": 7200,
+   "width": 2167,
+   "gross_m2": 15.6,
+   "net_m2": 15.6
+  },
+  {
+   "name": "Gulvelement hovedhytte 2",
+   "kind": "Gulv",
+   "thickness": 140,
+   "length": 7200,
+   "width": 2167,
+   "gross_m2": 15.6,
+   "net_m2": 15.6
+  },
+  {
+   "name": "Gulvelement hovedhytte 3",
+   "kind": "Gulv",
+   "thickness": 140,
+   "length": 7200,
+   "width": 2167,
+   "gross_m2": 15.6,
+   "net_m2": 15.6
+  },
+  {
+   "name": "Yttervegg front – sauna/bad",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 2500,
+   "width": 2400,
+   "gross_m2": 6.0,
+   "net_m2": 6.0
+  },
+  {
+   "name": "Yttervegg bakside – sauna/bad",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 2500,
+   "width": 2400,
+   "gross_m2": 6.0,
+   "net_m2": 6.0
+  },
+  {
+   "name": "Yttervegg venstre gavl – sauna/bad",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 6880,
+   "width": 2400,
+   "gross_m2": 16.51,
+   "net_m2": 15.16
+  },
+  {
+   "name": "Yttervegg gavl mot passasje – sauna/bad",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 6880,
+   "width": 2400,
+   "gross_m2": 16.51,
+   "net_m2": 12.94
+  },
+  {
+   "name": "Yttervegg front – hovedhytte",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 6500,
+   "width": 2400,
+   "gross_m2": 15.6,
+   "net_m2": 11.6
+  },
+  {
+   "name": "Yttervegg bakside – hovedhytte",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 6500,
+   "width": 2400,
+   "gross_m2": 15.6,
+   "net_m2": 13.36
+  },
+  {
+   "name": "Yttervegg gavl mot passasje – hovedhytte",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 6880,
+   "width": 2400,
+   "gross_m2": 16.51,
+   "net_m2": 14.41
+  },
+  {
+   "name": "Yttervegg høyre gavl – hovedhytte",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 6880,
+   "width": 2400,
+   "gross_m2": 16.51,
+   "net_m2": 12.67
+  },
+  {
+   "name": "Gavltrekant venstre  – sauna/bad",
+   "kind": "Gavltrekant",
+   "thickness": 160,
+   "length": 7200,
+   "width": 1996,
+   "gross_m2": 14.37,
+   "net_m2": 7.18
+  },
+  {
+   "name": "Gavltrekant mot passasje – sauna/bad",
+   "kind": "Gavltrekant",
+   "thickness": 160,
+   "length": 7200,
+   "width": 1996,
+   "gross_m2": 14.37,
+   "net_m2": 7.18
+  },
+  {
+   "name": "Gavltrekant mot passasje – hovedhytte",
+   "kind": "Gavltrekant",
+   "thickness": 160,
+   "length": 7200,
+   "width": 1996,
+   "gross_m2": 14.37,
+   "net_m2": 6.55
+  },
+  {
+   "name": "Gavltrekant høyre  – hovedhytte",
+   "kind": "Gavltrekant",
+   "thickness": 160,
+   "length": 7200,
+   "width": 1996,
+   "gross_m2": 14.37,
+   "net_m2": 7.18
+  },
+  {
+   "name": "Takelement front 1",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 4802,
+   "width": 2050,
+   "gross_m2": 9.84,
+   "net_m2": 9.84
+  },
+  {
+   "name": "Takelement front 2",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 4802,
+   "width": 2050,
+   "gross_m2": 9.84,
+   "net_m2": 9.84
+  },
+  {
+   "name": "Takelement front 3",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 4802,
+   "width": 2050,
+   "gross_m2": 9.84,
+   "net_m2": 9.84
+  },
+  {
+   "name": "Takelement front 4",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 4802,
+   "width": 2050,
+   "gross_m2": 9.84,
+   "net_m2": 9.84
+  },
+  {
+   "name": "Takelement front 5",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 4802,
+   "width": 2050,
+   "gross_m2": 9.84,
+   "net_m2": 9.84
+  },
+  {
+   "name": "Takelement front 6",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 4802,
+   "width": 2050,
+   "gross_m2": 9.84,
+   "net_m2": 9.84
+  },
+  {
+   "name": "Takelement bak 1",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 4802,
+   "width": 2050,
+   "gross_m2": 9.84,
+   "net_m2": 9.84
+  },
+  {
+   "name": "Takelement bak 2",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 4802,
+   "width": 2050,
+   "gross_m2": 9.84,
+   "net_m2": 9.84
+  },
+  {
+   "name": "Takelement bak 3",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 4802,
+   "width": 2050,
+   "gross_m2": 9.84,
+   "net_m2": 9.84
+  },
+  {
+   "name": "Takelement bak 4",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 4802,
+   "width": 2050,
+   "gross_m2": 9.84,
+   "net_m2": 9.84
+  },
+  {
+   "name": "Takelement bak 5",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 4802,
+   "width": 2050,
+   "gross_m2": 9.84,
+   "net_m2": 9.84
+  },
+  {
+   "name": "Takelement bak 6",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 4802,
+   "width": 2050,
+   "gross_m2": 9.84,
+   "net_m2": 9.84
+  },
+  {
+   "name": "Vegg teknisk rom/bad",
+   "kind": "Innervegg",
+   "thickness": 80,
+   "length": 2400,
+   "width": 2180,
+   "gross_m2": 5.23,
+   "net_m2": 5.23
+  },
+  {
+   "name": "Vegg bad/forrom",
+   "kind": "Innervegg",
+   "thickness": 80,
+   "length": 2400,
+   "width": 2180,
+   "gross_m2": 5.23,
+   "net_m2": 3.55
+  },
+  {
+   "name": "Saunavegg",
+   "kind": "Innervegg",
+   "thickness": 80,
+   "length": 2400,
+   "width": 2180,
+   "gross_m2": 5.23,
+   "net_m2": 3.83
+  },
+  {
+   "name": "Stuevegg",
+   "kind": "Innervegg",
+   "thickness": 100,
+   "length": 6880,
+   "width": 2400,
+   "gross_m2": 16.51,
+   "net_m2": 14.41
+  },
+  {
+   "name": "Stuevegg – trekant",
+   "kind": "Innervegg",
+   "thickness": 100,
+   "length": 6880,
+   "width": 1687,
+   "gross_m2": 11.6,
+   "net_m2": 7.0
+  },
+  {
+   "name": "Vegg soverom 2",
+   "kind": "Innervegg",
+   "thickness": 80,
+   "length": 2690,
+   "width": 2400,
+   "gross_m2": 6.46,
+   "net_m2": 4.78
+  },
+  {
+   "name": "Vegg soverom 1",
+   "kind": "Innervegg",
+   "thickness": 80,
+   "length": 2690,
+   "width": 2400,
+   "gross_m2": 6.46,
+   "net_m2": 4.78
+  },
+  {
+   "name": "Hemsgulv 1",
+   "kind": "Hemsgulv",
+   "thickness": 80,
+   "length": 2690,
+   "width": 2280,
+   "gross_m2": 6.13,
+   "net_m2": 6.13
+  },
+  {
+   "name": "Hemsgulv 2",
+   "kind": "Hemsgulv",
+   "thickness": 80,
+   "length": 2690,
+   "width": 2280,
+   "gross_m2": 6.13,
+   "net_m2": 4.84
+  },
+  {
+   "name": "Hemsgulv 3",
+   "kind": "Hemsgulv",
+   "thickness": 80,
+   "length": 2690,
+   "width": 2280,
+   "gross_m2": 6.13,
+   "net_m2": 6.13
+  },
+  {
+   "name": "Rekkverk trappeåpning langs gang",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1000,
+   "width": 870,
+   "gross_m2": 0.87,
+   "net_m2": 0.87
+  },
+  {
+   "name": "Rekkverk trappeåpning langs vegg",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1620,
+   "width": 1000,
+   "gross_m2": 1.62,
+   "net_m2": 1.62
+  },
+  {
+   "name": "Rekkverk trappeåpning ende",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1000,
+   "width": 920,
+   "gross_m2": 0.92,
+   "net_m2": 0.92
+  },
+  {
+   "name": "Trappevegg (vange) mot gang",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 2480,
+   "width": 1568,
+   "gross_m2": 3.89,
+   "net_m2": 1.73
+  },
+  {
+   "name": "Trappevange høyre",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 2934,
+   "width": 260,
+   "gross_m2": 0.76,
+   "net_m2": 0.63
+  },
+  {
+   "name": "Trappetrinn 1",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 680,
+   "width": 220,
+   "gross_m2": 0.15,
+   "net_m2": 0.15
+  },
+  {
+   "name": "Trappetrinn 2",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 680,
+   "width": 220,
+   "gross_m2": 0.15,
+   "net_m2": 0.15
+  },
+  {
+   "name": "Trappetrinn 3",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 680,
+   "width": 220,
+   "gross_m2": 0.15,
+   "net_m2": 0.15
+  },
+  {
+   "name": "Trappetrinn 4",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 680,
+   "width": 220,
+   "gross_m2": 0.15,
+   "net_m2": 0.15
+  },
+  {
+   "name": "Trappetrinn 5",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 680,
+   "width": 220,
+   "gross_m2": 0.15,
+   "net_m2": 0.15
+  },
+  {
+   "name": "Trappetrinn 6",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 680,
+   "width": 220,
+   "gross_m2": 0.15,
+   "net_m2": 0.15
+  },
+  {
+   "name": "Trappetrinn 7",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 680,
+   "width": 220,
+   "gross_m2": 0.15,
+   "net_m2": 0.15
+  },
+  {
+   "name": "Trappetrinn 8",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 680,
+   "width": 220,
+   "gross_m2": 0.15,
+   "net_m2": 0.15
+  },
+  {
+   "name": "Trappetrinn 9",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 680,
+   "width": 220,
+   "gross_m2": 0.15,
+   "net_m2": 0.15
+  },
+  {
+   "name": "Trappetrinn 10",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 680,
+   "width": 160,
+   "gross_m2": 0.11,
+   "net_m2": 0.11
+  },
+  {
+   "name": "Bodhems gulv 1",
+   "kind": "Hemsgulv",
+   "thickness": 80,
+   "length": 2180,
+   "width": 1700,
+   "gross_m2": 3.71,
+   "net_m2": 3.71
+  },
+  {
+   "name": "Bodhems gulv 2",
+   "kind": "Hemsgulv",
+   "thickness": 80,
+   "length": 2180,
+   "width": 1700,
+   "gross_m2": 3.71,
+   "net_m2": 3.71
+  },
+  {
+   "name": "Himling sauna",
+   "kind": "Etasjeskille sauna",
+   "thickness": 80,
+   "length": 2300,
+   "width": 2180,
+   "gross_m2": 5.01,
+   "net_m2": 5.01
+  },
+  {
+   "name": "Benk stuevegg side 1",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Benk stuevegg side 2",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Benk stuevegg side 3",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Benk stuevegg side 4",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Benk stuevegg side 5",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Benk stuevegg side 6",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Benk stuevegg bunn",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 2790,
+   "width": 600,
+   "gross_m2": 1.67,
+   "net_m2": 1.67
+  },
+  {
+   "name": "Benkeplate benk stuevegg",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 2790,
+   "width": 620,
+   "gross_m2": 1.73,
+   "net_m2": 1.73
+  },
+  {
+   "name": "Benk bakvegg side 1",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Benk bakvegg side 2",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Benk bakvegg side 3",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Benk bakvegg bunn",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 1090,
+   "width": 600,
+   "gross_m2": 0.65,
+   "net_m2": 0.65
+  },
+  {
+   "name": "Benkeplate benk bakvegg",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 1070,
+   "width": 620,
+   "gross_m2": 0.66,
+   "net_m2": 0.66
+  },
+  {
+   "name": "Høyskap side 1",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 2000,
+   "width": 600,
+   "gross_m2": 1.2,
+   "net_m2": 1.2
+  },
+  {
+   "name": "Høyskap side 2",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 2000,
+   "width": 600,
+   "gross_m2": 1.2,
+   "net_m2": 1.2
+  },
+  {
+   "name": "Høyskap bunn",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 600,
+   "width": 600,
+   "gross_m2": 0.36,
+   "net_m2": 0.36
+  },
+  {
+   "name": "Høyskap topp",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 600,
+   "width": 600,
+   "gross_m2": 0.36,
+   "net_m2": 0.36
+  },
+  {
+   "name": "Overskap side 1",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 650,
+   "width": 350,
+   "gross_m2": 0.23,
+   "net_m2": 0.23
+  },
+  {
+   "name": "Overskap side 2",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 650,
+   "width": 350,
+   "gross_m2": 0.23,
+   "net_m2": 0.23
+  },
+  {
+   "name": "Overskap side 3",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 650,
+   "width": 350,
+   "gross_m2": 0.23,
+   "net_m2": 0.23
+  },
+  {
+   "name": "Overskap bunn",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 1200,
+   "width": 350,
+   "gross_m2": 0.42,
+   "net_m2": 0.42
+  },
+  {
+   "name": "Overskap topp",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 1200,
+   "width": 350,
+   "gross_m2": 0.42,
+   "net_m2": 0.42
+  }
+ ],
+ "colors": {
+  "foundation": "#9a9a9a",
+  "glulam": "#c4935a",
+  "clt_floor": "#e2c48f",
+  "clt_wall": "#ebd3a2",
+  "clt_interior": "#f3e3c2",
+  "clt_roof": "#d9bb86",
+  "roof_insulation": "#e6d38a",
+  "roof_underlay": "#3b4045",
+  "roof_battens": "#cfb88c",
+  "roof_boards": "#2b2724",
+  "roof_trim": "#2b2724",
+  "gutter": "#2a2a2c",
+  "solar": "#16202c",
+  "solar_mount": "#5f6368",
+  "solar_equipment": "#2f5f8a",
+  "window_trim": "#8b8a84",
+  "window_frame": "#2b2b2d",
+  "door": "#3c4044",
+  "door_frame": "#d9bf93",
+  "door_hardware": "#b5b5b0",
+  "glass_smoke": "#4a4f55",
+  "window_sill": "#2a2a2c",
+  "shower": "#1d1d1f",
+  "water": "#3d7fbf",
+  "toilet": "#f2f2f2",
+  "biomottak": "#5d6b4f",
+  "shower_detail": "#5b6f84",
+  "heater": "#b9bcc0",
+  "cookstove": "#3e4144",
+  "cookstove_hob": "#b8b8b4",
+  "firewall": "#b9b4ab",
+  "clt_kitchen": "#e9cf9e",
+  "kitchen_front": "#d9d5cc",
+  "kitchen_appliance": "#9fa3a6",
+  "floor_plate": "#7b7f82",
+  "heater_unit": "#3a3a3a",
+  "heater_vent": "#d0d3d6",
+  "heater_tank": "#6b6255",
+  "heater_inside": "#2f5f8a",
+  "sauna_lining": "#ead9b5",
+  "cladding": "#8b8a84",
+  "cladding_flashing": "#1f1f21",
+  "wall_battens": "#cfb88c",
+  "wall_membrane": "#2f3337",
+  "stove": "#2b2b2b",
+  "chimney": "#1d1d1d",
+  "sauna_vent": "#9aa0a6",
+  "glass": "#9fc9e6",
+  "furniture": "#b8c0c6",
+  "clt_joinery": "#f0d9a8",
+  "clt_loft": "#e6c995",
+  "deck": "#a5835c",
+  "railing": "#9a988f",
+  "terrain": "#b3a996"
+ }
+}

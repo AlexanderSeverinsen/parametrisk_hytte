@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hytta</title>
+  <link rel="stylesheet" href="style.css?v=1796143000">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <aside id="panel">
+    <header>
+      <h1 id="title">Hytta</h1>
+      <p id="subtitle" class="muted"></p>
+    </header>
+
+    <section>
+      <dl id="stats" class="stats"></dl>
+    </section>
+
+    <section>
+      <h2>Visning</h2>
+      <div class="presets" id="presets">
+        <button data-preset="exterior" class="active">Utvendig</button>
+        <button data-preset="interior">Innvendig</button>
+        <button data-preset="loft">Med hems</button>
+        <button data-preset="framing">Konstruksjon</button>
+        <button data-preset="base">Gulv og fundament</button>
+      </div>
+      <div class="tool-row">
+        <button id="toggle-dims">Mål</button>
+        <button id="toggle-measure">Mål selv</button>
+      </div>
+      <p id="measure-hint" class="hint measure-hint" hidden></p>
+      <div class="view-tools">
+        <button id="toggle-env" class="env-toggle active">Omgivelser: på</button>
+        <button id="toggle-layers" class="link">Vis lag ▾</button>
+      </div>
+      <ul id="layers" class="layers" hidden></ul>
+    </section>
+
+    <section id="selection" hidden>
+      <h2>Valgt</h2>
+      <div id="selection-body"></div>
+    </section>
+
+    <section id="warnings" hidden>
+      <h2>Advarsler</h2>
+      <ul id="warning-list"></ul>
+    </section>
+
+    <footer>
+      <div class="footer-actions">
+        <button id="open-plan">Plantegning</button>
+        <button id="open-products">Produkter</button>
+        <button id="toggle-cutlist" class="link">Vis elementliste</button>
+      </div>
+      <p class="muted hint">Dra for å rotere · scroll for zoom · høyreklikk-dra for å flytte · klikk på en del</p>
+    </footer>
+  </aside>
+
+  <div id="cutlist" hidden>
+    <div class="cutlist-head">
+      <h2>Massivtre-elementer</h2>
+      <button id="close-cutlist" class="link" aria-label="Lukk elementliste">Lukk</button>
+    </div>
+    <div id="timber" class="timber"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Element</th><th class="num">mm</th><th class="num">Størrelse</th><th class="num">m²</th></tr></thead>
+        <tbody id="cutlist-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="plan" hidden role="dialog" aria-label="Plantegning">
+    <div class="plan-head">
+      <h2>Plantegning</h2>
+      <div class="plan-actions">
+        <a href="model/plantegning.svg" target="_blank" rel="noopener">Åpne i ny fane</a>
+        <a href="model/plantegning.svg" download="plantegning.svg">Last ned</a>
+        <button id="close-plan" class="link">Lukk</button>
+      </div>
+    </div>
+    <div class="plan-body"><img id="plan-img" alt="Plantegning med mål"></div>
+  </div>
+
+  <div id="products" class="overlay" hidden role="dialog" aria-label="Valgte produkter">
+    <div class="plan-head">
+      <h2>Valgte produkter</h2>
+      <button id="close-products" class="link">Lukk</button>
+    </div>
+    <div id="product-list" class="product-list"></div>
+  </div>
+
+  <div id="loading">Laster modell…</div>
+
+  <script type="module" src="app.js?v=1796143000"></script>
+</body>
+</html>

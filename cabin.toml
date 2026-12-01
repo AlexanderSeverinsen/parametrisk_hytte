@@ -1,0 +1,1344 @@
+# ──────────────────────────────────────────────────────────────────────
+#  HYTTA – INNSTILLINGER (massivtre / CLT fra Splitkon)
+#  Alle mål i millimeter, vinkler i grader.
+#  Endre en verdi og kjør:  .venv/bin/python build.py --show
+#
+#  Koordinatsystem (sett ovenfra):
+#     x = langs FRONTEN (venstre → høyre), hyttas «lengde»
+#     y = fra fronten mot BAKSIDEN, hyttas «bredde»
+#     z = opp, 0 = bakkenivå
+#
+#              bakside
+#          ┌───────────┐
+#  venstre │           │ høyre        y ↑
+#   gavl   └───────────┘  gavl          └→ x
+#              front
+# ──────────────────────────────────────────────────────────────────────
+
+[cabin]
+name        = "Hytta"
+length      = 11500   # x, utvendig mål på massivtreveggene
+width       = 7200    # y, utvendig mål på massivtreveggene (maks ~7300 for at gavltrekanten skal kunne fraktes)
+wall_height = 2400    # topp gulvelement → topp vegg (= høyden på veggelementene)
+
+# ── Volumer ──────────────────────────────────────────────────────────
+#  Hytta består av lukkede volumer langs x under ett felles saltak.
+#  Mellomrom mellom volumene blir åpen, overbygd passasje.
+[[blocks]]
+name = "Sauna/bad"
+x    = [0, 2500]
+
+[[blocks]]
+name = "Hovedhytte"
+x    = [5000, 11500]
+
+[passage]
+joist         = [48, 198]  # terrassebjelker hengt mellom dragerne (topp i flukt med drageren)
+joist_spacing = 600
+deck          = 28         # terrassebord – ligger ett trinn lavere enn gulvene inne
+
+# Åpent terrassedekke (uten tak) langs hele sjøsiden
+[open_deck]
+x          = "full"         # hele fronten, hjørne til hjørne (eller [fra, til])
+depth      = 2500           # ut fra veggliven foran
+beam       = [90, 225]      # ytre drager i limtre på egne pilarer
+pier_inset = 200
+terrain_raise = 100         # planert terreng under/foran terrassen heves 100 mm (grus/pukk) –
+                            # vises i byggesøknaden; holder terrassen under 0,5 m over terreng
+terrain_reach = 1500        # hvor langt utenfor terrassen terrenget planeres
+
+# Stilrent spilerekkverk – ikke påkrevd under 0,5 m, men bygges som designelement
+# (holder likevel TEK17-nivå: min. 1,0 m høyt, åpninger maks 100 mm)
+[open_deck.railing]
+height        = 1000
+post          = 98          # stolper 98×98
+post_spacing  = 1500        # maks c/c stolper
+top_rail      = [28, 145]   # håndløper [tykkelse, bredde], flatt på toppen
+bottom_rail   = [48, 98]    # bunnsvill som spilene står på
+bottom_gap    = 50          # klaring under bunnsvillen (vann/rengjøring)
+slat          = 48          # spiler 48×48
+max_opening   = 100
+
+# Trapp ned mot sjøen, midt foran passasjen
+[open_deck.stair]
+center   = 3750             # x for midten av trappa
+width    = 1200
+max_rise = 180              # maks opptrinn
+going    = 280              # inntrinn (komfortabel utetrapp)
+tread    = 36
+stringer = [48, 198]
+
+[transport]
+max_length = 12000    # maks elementstørrelse for frakt til byggeplass
+max_width  = 2400
+
+[clt]
+# Splitkon: produksjonselementer 2400–3500 × 6000–16000 mm, tykkelse 60–360 mm.
+# Mindre elementer deles fra produksjonselementene. Pris beregnes på brutto
+# areal (inkl. utsparinger for vinduer og dører).
+min_thickness = 60
+max_thickness = 360
+
+[foundation]
+pier_diameter = 300   # betongpilarer / punktfundament
+pier_height   = 300   # høyde over bakken (= klaring under limtredragerne; ~300 mm er vanlig minimum)
+piers_x       = 6     # antall pilarer i lengderetningen (per rad)
+piers_y       = 3     # antall rader på tvers (én drager per rad)
+pier_inset    = 200   # senter pilar fra ytterkant
+
+[floor]
+beam        = [90, 225]   # [bredde, høyde] limtredragere på pilarene, i lengderetningen
+clt         = 140         # tykkelse gulvelement (spenner på tvers, mellom dragerne)
+panel_width = 2400        # maks bredde per gulvelement
+
+[walls]
+clt               = 160   # tykkelse yttervegger (uisolert hytte – tykkere massivtre, som laft)
+min_edge_distance = 100   # minste avstand fra åpning til elementkant / neste åpning
+min_lintel        = 200   # minste massivtre over en åpning
+
+[interior]
+clt         = 80          # ikke-bærende innervegger
+clt_bearing = 100         # bærende innervegger (merket bearing = true)
+
+[roof]
+pitch          = 29          # takvinkel – 29° gir hems med maks ~1,88 m fri høyde (teller ikke i BRA)
+clt            = 160         # tykkelse takelementer (spenner fra raft til møne, ~3,9 m)
+ridge_beam     = [140, 270]  # [bredde, høyde] mønebjelke i limtre, bæres av gavlene og stueveggen
+eave_overhang  = 600         # takutstikk foran og bak (horisontalt, fra massivtreet; ~500 fra kledningen)
+gable_overhang = 400         # takutstikk over gavlene (~300 fra kledningen)
+
+# ── Taktekking: luftet tretak (Norsk Limtre takbord) ─────────────────
+#  Oppbygging utenpå massivtretaket, slik leverandøren beskriver det:
+#  (isolasjon) → undertak → sløyfer langs fallet (luftespalte) → lekter på
+#  tvers → takbord langs fallet. Lufting fra raft (insektnett) til luftet møne.
+#  Undertaket er det vanntette laget og må tåle UV/vann gjennom bordspaltene.
+[roof_covering]
+insulation             = 0          # hytta isoleres ikke (bevisst valg)
+underlay_thickness     = 3          # undertak (vanntett, dampåpent, UV-bestandig)
+counter_batten         = [48, 48]   # sløyfer [bredde, høyde] – høyden = luftespalten
+counter_batten_spacing = 600
+batten                 = [48, 36]   # lekter [bredde langs fallet, høyde]
+batten_spacing         = 600
+board                  = [28, 220]  # takbord [tykkelse, bredde]
+board_cover            = 210        # dekkbredde per bord (sjekk mot leverandør)
+board_gap              = 5          # synlig spalte mellom bordene
+board_length           = 5100       # lagerlengde
+screws_per_crossing    = 2          # syrefaste skruer per bord per lekt
+ridge_gap              = 25         # luftespalte under mønebordene
+ridge_cap_width        = 200
+min_air_gap            = 48
+
+# ── Hems og trapp ────────────────────────────────────────────────────
+#  Hemsen dekker hele den private delen (gang + soverom) mellom gavlen mot
+#  passasjen og stueveggen, som går helt opp til taket.
+#  BRA (TEK17 § 5-4 / NS 3940): areal teller bare der fri høyde er ≥ 1,9 m
+#  over en bredde på ≥ 0,6 m. Modellen sjekker dette og varsler.
+[loft]
+x              = [5160, 7850]   # fra gavlen mot passasjen (innside 160 mm vegg) til stueveggen
+clt            = 80             # hemsgulv (spenner 2,75 m)
+ledgers        = ["x0", "x1"]   # bjelker langs gavlen og stueveggen som gulvet hviler på
+ledger         = [48, 198]
+open_edge      = "none"         # hemsen er lukket mot stua (veggen går til taket)
+railing        = 60             # rekkverk i massivtre rundt trappeåpningen
+railing_height = 1000
+usable_height  = 1000           # «god sittehøyde» i oppsummeringen
+
+# Bodhems (kun oppbevaring) over bad og forrom i saunadelen. Undersiden er tak
+# i badet og forrommet (2,4 m). Åpen mot teknisk rom, som er åpent opp til taket.
+# Tilgang med loddrett stige festet på veggen mot badet.
+[storage_loft]
+x   = [160, 2340]       # mellom gavlveggene (innside 160 mm vegger)
+y   = [1300, 4700]      # fra veggen teknisk rom/bad til saunaveggen
+clt = 80
+
+[storage_loft.ladder]
+x            = [850, 1250]   # på veggen mot badet, ved siden av vanntanken
+wall_face_y  = 1260          # veggflaten i teknisk rom
+side         = "-y"          # stigen står i teknisk rom
+offset       = 150           # avstand fra vegg til stige (fotplass)
+stile        = [45, 70]
+rung_spacing = 280
+above_loft   = 80            # vangene slutter i flukt med hemsgulvet (80 mm massivtre)
+
+[stair]
+clt         = 60                # vanger og trinn i 60 mm massivtre
+y           = [3640, 4440]      # 0,8 m bred, ved siden av mønebjelken – mellom gangen og soverom 1
+top_x       = 5230              # øverste trinnkant – helt inn mot veggen mot passasjen
+direction   = "-x"              # trappa stiger mot passasjeveggen; foten mot soveromsdøra
+side_exit   = 750               # man går av sidelengs mot gangen/mønet (åpning i rekkverket)
+wall_opening = { x = [5290, 5790], height = 1650 }   # åpning i trappeveggen inn til garderoben
+max_rise    = 230               # maks opptrinn
+going       = 160               # inntrinn (bratt hemstrapp)
+tread_depth = 220               # trinndybde (overlapper litt)
+closed_side = "y0"              # vangen mot gangen blir en hel vegg ned til gulvet (60 mm massivtre)
+                                # – lukker boden under trappa
+
+# ── Dørtyper (detaljert: karm, dørblad, glass, beslag) ───────────────
+[door_styles.gloheit]       # Nordic Door Gloheit – badstudør, helt røkfarget glass
+model         = "Nordic Door Gloheit"
+type          = "glass"
+frame         = [42, 75]    # karm [bredde, dybde] i lyst tre – PLASSHOLDER, ikke oppgitt
+leaf          = 8           # herdet glass (tykkelse ikke oppgitt)
+rebate        = 10
+handle        = "knob"      # rundt trehåndtak
+handle_height = 1000
+hinges        = [180, -280] # to hengsler (fra bunn / fra topp)
+
+[door_styles.faerder]       # Gilje Færder glass (eXtra), antrasitt RAL 7016
+model         = "Gilje Færder glass"
+type          = "panel"
+frame         = [56, 93]    # karm [bredde, dybde] – dybde målt i Gildes snitt (1:1)
+frame_layer   = "door"      # karm malt i samme farge som døra (foring innvendig i tre)
+leaf          = 80          # dørblad 80 mm
+rebate        = 14
+threshold     = 20          # trinnfri terskel
+diamond       = 0.52        # diamantvinduets diagonal i andel av bladbredden
+diamond_top   = 0.23        # senter av vinduet målt fra toppen (andel av høyden)
+diamond_frame = 28
+groove        = [3, 8, 150] # spor i sildebein [dybde, bredde, avstand loddrett]
+handle        = "lever"
+handle_height = 1000
+hinges        = [220, 900, -650, -230]  # fire hengsler
+
+# ── Åpninger i ytterveggene ──────────────────────────────────────────
+#  wall   = front | back | left | right   (front, bakside, venstre/høyre gavl)
+#  block  = hvilket volum (trengs for gavlene; front/bakside finnes automatisk)
+#  kind   = door | window                 (dør / vindu)
+#  center = midten av åpningen i hyttas koordinater: x for front/bakside,
+#           y for gavlene
+#  sill   = høyde fra gulv til underkant (0 for dører)
+#  hinge  = start | end   (dører: hengsler på siden med lavest/høyest koordinat)
+
+# Sauna/bad
+[[openings]]
+name   = "Dør sauna/bad"
+wall   = "right"
+block  = "Sauna/bad"
+kind   = "door"
+center = 4000
+width  = 900
+height = 2100
+sill   = 0
+hinge  = "end"
+
+[[openings]]
+name   = "Dør teknisk rom"
+wall   = "right"
+block  = "Sauna/bad"
+kind   = "door"
+center = 700
+width  = 800
+height = 2100
+sill   = 0
+hinge  = "start"
+
+[[openings]]
+name   = "Vindu bad"
+wall   = "left"
+block  = "Sauna/bad"
+kind   = "window"
+center = 2850
+width  = 600
+height = 600
+sill   = 1400
+
+[[openings]]
+name   = "Vindu sauna"           # i ytterveggen, bak ovnen: utsyn på skrå fra benkene
+wall   = "left"
+block  = "Sauna/bad"
+kind   = "window"
+center = 6400
+width  = 900
+height = 700
+sill   = 1300
+
+[[openings]]
+name   = "Vindu forrom"          # over garderobebenken: lys og lufting etter badstua
+wall   = "left"
+block  = "Sauna/bad"
+kind   = "window"
+center = 4000
+width  = 600
+height = 600
+sill   = 1400
+
+# Hovedhytte
+[[openings]]
+name   = "Hemsvindu mot passasjen"   # i gavltrekanten over inngangen, under mønebjelken
+wall   = "left"
+block  = "Hovedhytte"
+kind   = "window"
+level  = "gable"                     # sitter i gavltrekanten; sill måles fra toppen av veggen
+center = 3600
+width  = 900
+height = 700
+sill   = 480                         # 0,4 m over hemsgulvet (80 mm)
+
+[[openings]]
+name   = "Inngangsdør"           # fra passasjen rett inn i gangen
+wall   = "left"
+block  = "Hovedhytte"
+kind   = "door"
+style  = "faerder"               # Gilje Færder glass, modul 10×21
+center = 3050
+width  = 1000
+height = 2100
+sill   = 0
+hinge  = "start"
+
+[[openings]]
+name   = "Vindu soverom 2"
+wall   = "front"
+kind   = "window"
+center = 6400
+width  = 1000
+height = 1200
+sill   = 800
+
+[[openings]]
+name   = "Vindu soverom 1"
+wall   = "back"
+kind   = "window"
+center = 6400
+width  = 1000
+height = 1200
+sill   = 800
+
+[[openings]]
+name   = "Stuevindu front"
+wall   = "front"
+kind   = "window"
+center = 9700
+width  = 2000
+height = 1400
+sill   = 700
+
+[[openings]]
+name   = "Kjøkkenvindu"         # over vasken; overkant 2,1 m i linje med skapene
+wall   = "back"
+kind   = "window"
+center = 9050
+width  = 1100
+height = 950
+sill   = 1150
+
+[[openings]]
+name   = "Gavlvindu stue"        # stort vindu mot utsikten
+wall   = "right"
+block  = "Hovedhytte"
+kind   = "window"
+center = 3600
+width  = 2400
+height = 1600
+sill   = 500
+
+# ── Innvendig ────────────────────────────────────────────────────────
+#  Samme koordinater som hytta (0,0 = utvendig hjørne front/venstre).
+#  Vegger og rom klippes automatisk mot innsiden av volumet de ligger i,
+#  så de kan trekkes «helt ut». Vegger som møtes kortes inn riktig.
+
+#  Vegg langs x  →  y = <senterlinje>, x = [fra, til]
+#  Vegg langs y  →  x = <senterlinje>, y = [fra, til]
+#  bearing = true → bærende vegg, går helt opp til mønebjelken
+
+# Sauna/bad
+[[interior_walls]]
+name = "Vegg teknisk rom/bad"
+y    = 1300
+x    = [0, 2500]
+
+[[interior_walls]]
+name = "Vegg bad/forrom"
+y    = 3300
+x    = [0, 2500]
+
+[[interior_walls]]
+name = "Saunavegg"
+y    = 4700
+x    = [0, 2500]
+
+# Hovedhytte
+[[interior_walls]]
+name    = "Stuevegg"             # går helt opp til taket og bærer mønebjelken
+x       = 7900
+y       = [0, 7200]
+bearing = true
+
+[[interior_walls]]
+name = "Vegg soverom 2"
+y    = 2400
+x    = [5000, 7900]
+
+[[interior_walls]]
+name = "Vegg soverom 1"
+y    = 4500
+x    = [5000, 7900]
+
+#  at    = midten av døra, må ligge på senterlinjen til en innervegg
+#  swing = retningen døra slår inn mot: +x | -x | +y | -y
+#  hinge = start | end   (siden med lavest eller høyest koordinat)
+#  kind  = door (standard) | opening (åpning uten dørblad)
+[[interior_doors]]
+name  = "Baderomsdør"
+at    = [1800, 3300]
+width = 800
+swing = "-y"
+hinge = "end"
+
+[[interior_doors]]
+name  = "Saunadør"           # slår utover, som den skal
+at    = [1300, 4700]
+width = 700
+height = 2000               # Nordic Door Gloheit, modul 7×20
+style = "gloheit"
+reveal_extra = 117          # innerkledningen i badstua – foring helt inn
+swing = "-y"
+hinge = "start"
+
+[[interior_doors]]
+name  = "Dør soverom 2"
+at    = [7300, 2400]
+width = 800
+swing = "-y"
+hinge = "end"
+
+[[interior_doors]]
+name  = "Dør soverom 1"
+at    = [7300, 4500]
+width = 800
+swing = "+y"
+hinge = "end"
+
+[[interior_doors]]
+name  = "Åpning til stue"     # i enden av gangen
+at    = [7900, 3050]
+width = 1000
+kind  = "opening"
+
+#  Rom: rektangler for navn og areal (innervegger trekkes fra)
+#  label_at = valgfri plassering av romnavnet på plantegningen
+[[rooms]]
+name = "Teknisk rom"
+x = [0, 2500]
+y = [0, 1300]
+label_at = [1350, 700]
+
+[[rooms]]
+name = "Bad"
+x = [0, 2500]
+y = [1300, 3300]
+label_at = [1250, 2750]
+
+[[rooms]]
+name = "Forrom"
+x = [0, 2500]
+y = [3300, 4700]
+
+[[rooms]]
+name = "Sauna"
+x = [0, 2500]
+y = [4700, 7200]
+label_at = [800, 6450]
+
+[[rooms]]
+name = "Soverom 2"
+x = [5000, 7900]
+y = [0, 2400]
+label_at = [6500, 2050]
+
+[[rooms]]
+name = "Gang"
+x = [5000, 7900]
+y = [2400, 4500]
+label_at = [7350, 3050]
+
+[[rooms]]
+name = "Soverom 1"
+x = [5000, 7900]
+y = [4500, 7200]
+label_at = [6500, 5100]
+
+[[rooms]]
+name = "Stue/kjøkken"
+x = [7900, 11500]
+y = [0, 7200]
+label_at = [9750, 2300]
+
+#  Møbler: kind = bed | wardrobe | sofa | table | coffee_table | counter |
+#                 wc | shower | sink | stove | shelf | bench
+#  x, y  = utstrekning;  head = siden den står inntil (-x | +x | -y | +y)
+#  fixtures (kun counter/benk) = ["sink", "hob"]  (vask, koketopp)
+#  height = valgfri høyde (mm)
+
+# Bad
+[[furniture]]
+kind = "shower"
+x = [170, 1070]
+y = [1340, 2240]
+
+[[furniture]]
+kind = "sink"
+x = [170, 620]
+y = [2550, 3150]
+head = "-x"
+
+[[furniture]]
+name = "Seaflo kverntoalett 230V"   # 360 × 475 × 440 mm, kvern og pumpe innebygd
+kind = "wc"
+x = [1510, 1870]
+y = [1340, 1815]
+head = "-y"
+height = 440
+
+# Forrom
+[[furniture]]
+name = "Garderobebenk"
+kind = "bench"
+x = [170, 570]
+y = [3380, 4620]
+head = "-x"
+
+# Sauna – benkene langs passasjeveggen: man sitter vendt mot ytterveggen og
+# ser vinduet på skrå. Benkene starter et stykke inn, så døra går fri.
+# Benker i or eller osp.
+[[furniture]]
+name = "Overbenk"
+kind = "bench"
+x = [1683, 2220]
+y = [5300, 6920]
+head = "+x"
+height = 1000
+
+[[furniture]]
+name = "Underbenk"
+kind = "bench"
+x = [1333, 1683]
+y = [5300, 6920]
+head = "+x"
+height = 500
+
+# Soverom
+[[furniture]]
+kind = "bed"
+x = [5170, 7170]
+y = [170, 1770]
+head = "-x"
+
+[[furniture]]
+kind = "bed"
+x = [5170, 7170]
+y = [5430, 7030]
+head = "-x"
+
+# Garderobe under trappa: lukket mot gangen av trappeveggen, åpen i den høye
+# enden ved inngangsdøra – åpning i trappeveggen. Skohylle innover i det lave partiet.
+[[furniture]]
+name   = "Skohylle under trappa"
+kind   = "shelf"
+x      = [5900, 6700]
+y      = [3720, 4440]
+head   = "+y"
+height = 320
+
+# Stue/kjøkken – kjøkkenet til venstre i enden av gangen
+[[furniture]]
+name = "Spisebord"
+kind = "table"
+x = [9400, 10300]
+y = [3000, 4800]
+
+[[furniture]]
+kind = "sofa"
+x = [9200, 11300]
+y = [170, 1070]
+head = "-y"
+
+
+# ── Sauna ────────────────────────────────────────────────────────────
+#  Isolert «boks» inne i massivtreet (Polhus): panel → lekter → aluminiumsfolie
+#  → 50 mm mineralull → 30 mm luftspalte mot massivtreet. Senket himling.
+#  Tilluft lavt ved ovnen, avtrekk høyt på motsatt side, like store, begge til det fri.
+[sauna]
+room           = "Sauna"
+lining         = "none"   # "none" = synlig massivtre i vegger og himling (som Oslotre); "insulated" = panel + isolasjon
+ceiling_clt    = 80       # himling = massivtre-skive (som hemsgulvet) når lining = "none"
+panel          = 15       # badstuepanel (osp/or) – brukes bare med lining = "insulated"
+batten         = 22       # lekter = luftspalte bak panelet
+insulation     = 50       # mineralull (45–70 mm)
+air_gap        = 30       # luftspalte mot massivtreveggen
+ceiling_height = 2100     # fra gulv til himling
+ceiling_joist  = 98       # bjelker i himlingen
+massive_factor = 1.5      # Harvia: volum × 1,5 for massive trevegger (tømmer/massivtre); 1,0 = isolert
+glass_factor   = 1.2      # m³ tillegg per m² glass
+vent_diameter  = 100
+
+[sauna.stove]               # Harvia M3 (datablad WKPM3)
+model           = "Harvia M3"
+width           = 390
+depth           = 450
+height          = 710
+center          = [805, 5352]    # i hjørnet ved ytterveggen og døra   # i hjørnet ved døra, 300 mm fra vegg bak og til siden
+facing          = "+x"           # glassdøra vender mot benkene
+volume          = [6, 13]        # m³
+front           = 300            # sikkerhetsavstander til brennbart (mm)
+back            = 300
+side            = 300
+ceiling         = 1200
+min_room_height = 1900
+
+[sauna.chimney]             # Schiedel badstupipe Ø115 (installasjonsanvisning)
+system                   = "Schiedel badstupipe Ø115"
+inner                    = 115
+outer                    = 215
+uninsulated_clearance    = 400   # uisolert tilkoblingsrør → brennbart
+insulated_clearance      = 100   # isolert pipe → brennbart (også i gjennomføringer)
+transition_below_ceiling = 400   # overgang uisolert/isolert min. 400 mm under himling
+kit_insulated            = [960, 455]  # byggemål i pakken (1000 m/overgang + 500 m/hatt)
+element_lengths          = [955, 455]  # forlengelser 1000 / 500 mm
+min_above_roof           = 800   # minst 0,8 m over takflaten der pipa går gjennom
+clear_horizontal         = 3000  # utløpet min. 3 m horisontalt fra takflaten (i utløpshøyde)
+max_above_ridge          = 800   # trenger aldri være mer enn 0,8 m over mønet
+margin                   = 50    # litt klaring over mønet
+platform_limit           = 1200  # over 1,2 m over tak: pipeplattform eller feieluke
+max_free                 = 3000  # maks fritt over siste støtte
+
+# ── Tommelfingerregler ───────────────────────────────────────────────
+#  Grove grenser som gir ADVARSEL i sammendraget. Dette er IKKE
+#  beregninger – spenn må kontrolleres av Splitkon / RIB for snølasten.
+[checks]
+max_beam_span     = 2400   # drager mellom pilarer
+floor_span_ratio  = 30     # gulvelement: spenn ≤ 30 × tykkelse
+roof_span_ratio   = 25     # takelement:  spenn ≤ 25 × tykkelse
+ridge_span_ratio  = 15     # mønebjelke:  spenn ≤ 15 × høyde
+
+# ── Utvendig kledning: luftet, loddrett bordkledning (Norsk Limtre) ──
+#  Etter monteringsveiledningen: krysslufting med sløyfer min. 30×48 og
+#  spikerslag min. 48×48, c/c 600. 2 syrefaste A4-skruer per bord per lekt
+#  (60–75 mm, 20° vinkel, 40 mm inn fra kant). Skjøt kun over lekt, skrått
+#  15–20°. Min. 7 mm til beslag/vannbrett, min. 300 mm til bakken. Ingen tett
+#  musesperre som hindrer luftingen.
+[cladding]
+insulation             = 0          # hytta isoleres ikke (bevisst valg)
+skip_passage           = true       # ingen kledning i passasjen – synlig massivtre under tak
+membrane               = 1          # vindsperre (dampåpen) – beskytter massivtreet mot slagregn
+counter_batten         = [48, 30]   # sløyfer loddrett [bredde, tykkelse] – luftespalten
+counter_batten_spacing = 600
+batten                 = [48, 48]   # spikerslag vannrett [høyde, tykkelse]
+batten_spacing         = 600
+board                  = [24, 350]  # kledningsbord [tykkelse, bredde], V-profil
+board_cover            = 330        # dekkbredde
+board_gap              = 3          # synlig V-fuge
+board_length           = 5100
+corner_board           = [24, 148]  # hjørnebord [tykkelse, bredde], to bord i L på hvert hjørne (Royal grå)
+flashing               = [2, 30]    # sort endebeslag mot passasjen [tykkelse, omlegg]
+below_floor            = 50         # kledningen går 50 mm under gulvelementet (dryppkant)
+deck_gap               = 25         # klaring over terrassedekket i passasjen
+
+# ── Vinduer: Lyssand 105 Toppsving, tre/alu ──────────────────────────
+#  Mål på åpningene ([[openings]] width/height) = hullet i massivtreet (frest på
+#  fabrikk). Vinduet bestilles på mål = hullet minus fugen på hver side.
+#  Karmen står litt ut forbi massivtreet; resten av lysåpningen er synlig massivtre
+#  innvendig – massivtreet er foringen (ingen innvendige foringer/gerikter).
+#  Profilmål anslått fra Lyssands snitt (LY120) – sjekk mot 105-snittet før bestilling.
+[window]
+product      = "Lyssand 105 Toppsving (tre/alu)"
+frame_depth  = 105    # karmdybde
+frame_width  = 55     # karm sett forfra
+sash_width   = 43     # ramme sett forfra (karm + ramme ≈ 98 mm synlig)
+sash_depth   = 70
+sash_offset  = 4      # rammen ligger nesten i flukt med karmens utside
+glass        = 44     # 3-lags glass
+joint        = 12     # fuge rundt karmen (10–15 mm iht. Lyssand) – tetting/list ikke bestemt
+projection   = 30     # karmen står 30 mm ut forbi massivtreet → 85 mm synlig massivtre inne
+
+# ── Vindusforinger og vannbrett (foreløpig enkel versjon – skal diskuteres) ──
+[window_trim]
+lining          = 24     # utvendig foring i lysåpningen, fra massivtreet ut til kledningsliv
+sill_projection = 35     # vannbrett stikker ut forbi kledningen (dryppkant)
+sill_overhang   = 25     # vannbrett går forbi foringen på hver side
+sill_thickness  = 3      # beslag (aluminium/stål)
+
+# ── Offgrid-dusj (Mökkisuihku HIILI Basic) ───────────────────────────
+#  Håndpumpe uten strøm: varmt vann blandes i en bøtte, pumpes opp i bassenget
+#  over og renner ned gjennom dysa (ca. 4 min per fylling). Mål fra produsentens
+#  måltegning. Vannet varmes i badstua. Ikke sjøvann (korrosjon); tømmes før frost.
+[shower]
+model            = "Mökkisuihku HIILI Basic"
+wall_face_x      = 160         # innside ytterveggen (gavlen) i dusjhjørnet
+center_y         = 1790
+panel            = [260, 940, 95]   # pumpepanel [bredde, høyde, dybde]
+basin            = [500, 70, 600]   # basseng [bredde langs vegg, høyde, dybde ut fra vegg]
+nozzle           = [200, 80]        # dyse [diameter, høyde]
+nozzle_drop      = 160              # fra topp basseng til underkant dyse
+nozzle_height    = 2000             # underkant dyse over gulv – juster med monteringsmalen
+nozzle_from_wall = 420
+bucket           = [380, 420]       # bøtte [diameter, høyde]
+bucket_litres    = 30
+bucket_at        = [850, 2050]
+basin_litres     = 15               # anslag (ca. 4 min dusj)
+
+# ── Vann og toalett (Hyttetorget: vannsparende kverntoalett) ─────────
+#  Vannbeholder + trykkpumpe i teknisk rom → kverntoalett (0,3–2,5 l/spyling)
+#  på badet → 40 mm trykkrør under hytta → biomottak ute (ingen strøm).
+#  Alt som har vann må tømmes / frostsikres før vinteren (uisolert hytte).
+[[fixtures]]
+name     = "Klesstang under trappa"
+layer    = "furniture"
+diameter = 25
+path     = [[5260, 4080, 2315], [5780, 4080, 2315]]   # langs trappeveggen i den høye enden, 1 650 mm over gulv
+
+[[fixtures]]
+name   = "Vannbeholder 60 l"
+layer  = "water"
+shape  = "cylinder"
+x      = [1350, 1750]      # helt inntil veggen mot badet – kort vei til toalett og dusj
+y      = [860, 1260]
+height = 560
+
+[[fixtures]]
+name   = "Seaflo Sensor pumpe 230V"
+layer  = "water"
+x      = [1850, 1976]      # på veggen mot badet, ved tanken
+y      = [1124, 1260]
+z      = 300
+height = 215
+
+[[fixtures]]
+name     = "Vannrør til toalett og dusj (PEX)"
+layer    = "water"
+diameter = 15
+path     = [[1913, 1190, 1030], [1913, 1500, 1030], [1913, 1500, 900]]
+
+[[fixtures]]
+name     = "Avløp Ø40 til biomottak"
+layer    = "biomottak"
+diameter = 40
+path     = [[1690, 1500, 640], [1690, 1500, 430], [-300, 1500, 430], [-2400, 2900, 250]]
+
+[[fixtures]]
+name   = "Biomottak Komfort dobbel (2 × 50 l)"
+layer  = "biomottak"
+ground = true
+x      = [-3000, -2400]     # ca. 2,4 m ut fra gavlen – skjermes mot vær og snø
+y      = [2400, 3440]
+height = 400
+
+# ── Solceller på gavlen ved teknisk rom ──────────────────────────────
+#  Stående paneler i flukt med kledningen: kledning og spikerslag tas bort i
+#  feltet, panelene står på skinner på sløyfene med luftespalten bak.
+#  Underkant ~1 m over bakken (snø/sprut). Kort kabel inn til teknisk rom.
+[solar]
+wall    = "left"
+block   = "Sauna/bad"
+count   = 2
+watt    = 450
+panel   = [1134, 1762, 35]   # [bredde, høyde, tykkelse] – typisk 450 W panel (sjekk faktisk modell)
+gap     = 20
+start   = 130                # y for første panel (fra hjørnet mot sjøen)
+bottom  = 1000               # underkant over bakken
+frame   = 30                 # beslag/ramme rundt feltet
+max_pv  = 1160               # SmartSolar MPPT 100/20 på 48 V
+
+#  Utstyr i teknisk rom (Hyttetorget-pakke 3KVA): mål fra produktsidene
+[[solar.equipment]]
+name   = "Victron MultiPlus-II GX 48/3000"
+x      = [170, 311]
+y      = [320, 588]
+z      = 1000
+height = 499
+
+[[solar.equipment]]
+name   = "Victron SmartSolar MPPT 100/20"
+x      = [170, 230]
+y      = [700, 813]
+z      = 1150
+height = 100
+
+[[solar.equipment]]
+name   = "Skanbatt LiFePO4 48 V 5,12 kWh"
+x      = [660, 1182]
+y      = [180, 448]
+z      = 0
+height = 218
+
+# ── Dieselvarmer «ring hytta varm» (Servitek Hyttevarm 4 kW) ─────────
+#  Aluminiumskasse ute på bakveggen av stua (mot fjellet), resirkulert luft
+#  inne via to veggjennomføringer. Etter Servitek: eksos peker ned og ut,
+#  aldri under terrasse eller gjennom tre; tanken lavere enn varmeren (pumpen
+#  skal pumpe oppover), maks 5 m; tank og slanger skjermes mot dagslys;
+#  dreneringshull 5 mm i kassen; musesikring. 12 V varmer på 48 V anlegg →
+#  DC-DC 48/12 V. Røykvarsler påkrevd, CO-varsler anbefalt.
+[heater]
+model                  = "Servitek Hyttevarm 4 kW 12V (Autoterm Air 4D)"
+wall                   = "right"        # høyre gavl (stua), fremre del – flyttet fra bakveggen for ESSE-komfyren
+at                     = 1100           # start av kassen langs veggen (y)
+box                    = [650, 320, 480] # [langs vegg, ut fra vegg, høyde] – PLASSHOLDER, bekreft med Servitek
+box_bottom             = 900            # underkant over bakken (snø)
+unit                   = [402, 157, 188] # Autoterm Air 4D (L × B × H)
+hot_x                  = 330            # varmluft-hull fra start av kassen (Ø125 i kledning)
+return_x               = 520            # returluft (Ø98–100)
+sleeve_height          = 240            # over underkant kasse
+exhaust_x              = 150            # eksos mot fronten, unna gavlvinduet
+exhaust_d              = 24
+exhaust_end_height     = 550            # eksos ender over bakken, peker ned
+tank_litres            = 41
+tank_box               = [700, 300, 450] # skjermet kasse for tank + pumpe – plassholder
+tank_at                = 300            # langs gavlen foran kassen
+tank_base              = 150
+min_box_height         = 600
+min_exhaust_to_opening = 1000           # egen konservativ antakelse – bekreft
+max_pump_distance      = 5000
+
+[[heater.inside]]
+name   = "Comfort Control (termostat) + 4G-modem"
+x      = [7950, 7975]                    # på stueveggen, bort fra varmluft og yttervegg
+y      = [2050, 2250]
+z      = 1450
+height = 140
+
+[[heater.inside]]
+name   = "Victron Orion DC-DC 48/12 V"
+x      = [11290, 11340]
+y      = [1700, 1840]
+z      = 300
+height = 100
+
+# ── Kjøkken i 60 mm massivtre ──────────────────────────────────────
+#  Høyt i endene, lavt i midten: høyskap ved inngangen fra gangen → benk langs
+#  stueveggen (gasskokeplate, uten overskap over) → hjørne → vask under vinduet
+#  → Bakeheart. Topplinje 2,1 m (høyskap, overskap, vindu, dører).
+#  Skrogsider, bunner og benkeplate i 60 mm massivtre; fronter kjøpes.
+[kitchen]
+clt              = 60
+height           = 900          # benkehøyde = Bakeheart
+top_line         = 2100         # topp høyskap og overskap
+front            = 19
+front_gap        = 3
+plinth           = 100
+plinth_setback   = 50
+worktop_overhang = 20
+
+[[kitchen.tall]]
+name   = "Høyskap"
+wall   = "x0"                   # står mot stueveggen
+face   = 7950                   # stueveggens flate
+u      = [3650, 4250]           # rett innenfor åpningen fra gangen
+module = 600
+split  = 1050                   # kjøleskap under, matskap over
+fridge = [540, 820, 540]        # integrert kjøleskap (B × H × D) – plassholder
+
+[[kitchen.base]]
+name      = "Benk stuevegg"
+wall      = "x0"
+face      = 7950
+u         = [4250, 7040]        # til bakveggen (hjørnet inngår – blindhjørne)
+module    = 600
+
+[[kitchen.base]]
+name      = "Benk bakvegg"
+wall      = "y1"
+face      = 7040
+u         = [8550, 9640]        # fra hjørnet til brannmuren ved komfyren
+module    = 550
+worktop_u = [8570, 9640]
+
+[[kitchen.wall_cabinets]]
+name   = "Overskap"
+wall   = "x0"
+face   = 7950
+u      = [4250, 5450]           # ikke over gasskokeplata
+module = 600
+bottom = 1450                   # 550 mm over benken
+
+[[kitchen.fixtures]]
+kind = "hob"                    # gasskokeplate 2 bluss – stål/flis bak (brennbar vegg)
+x    = [8000, 8500]
+y    = [5700, 6280]
+
+[[kitchen.fixtures]]
+kind = "sink"
+x    = [8800, 9300]
+y    = [6560, 6960]
+
+# ── Overflatebehandling (vises på nettsiden) ─────────────────────────
+#  Gjelder veggflater som vender inn i området (x, y, z i mm). Treets
+#  lameller, årringer og kvister simuleres; lagene vises i alle kanter.
+[[interior_finish]]
+name    = "Stue og kjøkken – vegger"
+finish  = "white_wax"
+product = "Osmo Dekorvoks transparent 3111 Hvit"
+x       = [7900, 11500]
+y       = [0, 7200]
+z       = [0, 6000]
+
+[[interior_finish]]
+name    = "Passasjen – vegger (ute, under tak)"
+finish  = "oil_light"
+product = "Lys, transparent treolje (UV-beskyttet)"
+x       = [2500, 5000]
+y       = [-600, 7800]
+z       = [0, 6000]
+
+# ── Vedkomfyr i stua (ESSE Bakeheart) ────────────────────────────────
+#  I linje med kjøkkenbenken langs bakveggen (samme høyde 900). Brannmur og
+#  avstander etter de generelle norske reglene (Byggforsk 552.135): minst 100 mm
+#  luft til brannmur, brannmuren så stor at brennbart er ≥ 300 mm fra komfyren,
+#  gulvplate ≥ 300 mm foran. Justeres når ESSE bekrefter sine dokumenterte avstander.
+[cookstove]
+model          = "ESSE Bakeheart"
+at             = [9840, 6240]      # fremre venstre hjørne (front mot rommet)
+size           = [500, 600, 900]   # B × D × H – kokeplate i benkehøyde
+leg_height     = 230
+top_thickness  = 40
+flue_from_back = 100               # røykrør Ø150 på toppen, bak
+floor_plate    = { side = 100, front = 300, back = 0 }
+rules          = { to_firewall = 100, to_combustible = 300, no_firewall = 600 }
+
+[[cookstove.firewalls]]
+name   = "Brannmur bakvegg"
+covers = "back"
+x      = [9640, 10640]             # 300 mm forbi komfyren til høyre, til benkeenden til venstre
+y      = [6940, 7040]              # 100 mm, inntil massivtreveggen
+height = 1200                      # 300 mm over kokeplata
+
+[[cookstove.firewalls]]
+name   = "Brannmur benkeende"
+covers = "side"
+x      = [9640, 9740]              # avslutter kjøkkenbenken mot komfyren
+y      = [6240, 6940]
+height = 1200
+
+[cookstove.chimney]
+system              = "Isolert stålpipe Ø150 (f.eks. Schiedel Permeter)"
+outer               = 250
+insulated_clearance = 100
+min_above_roof      = 800
+clear_horizontal    = 3000
+
+# ── Takrenner og nedløp (Grøvik, aluminium) ──────────────────────────
+#  Etter Grøviks monteringsanvisning: rennekroker c/c 600, fall 2–3 mm/m mot
+#  nedløpet, renna minst 50 mm under takflatens forlengelse (snø), hull for
+#  nedløp min. 100 mm fra krok, rørklemmer ca. hver 2. m, bordtakbeslag fra
+#  takbordene ned i renna. Kroker med sidefeste på forkantbord.
+[gutters]
+system           = "T125"      # T100 | T120 | T125 | T150 (sjekk med Grøviks kapasitetskalkulator)
+diameter         = 125
+downpipe         = 70          # N70 (Ø70) passer T100/T120/T125, N85 til T150
+colour           = "Sort (RAL 9004)"
+hook_spacing     = 600
+fall             = 2.5         # mm per meter mot nedløpet
+fascia           = [28, 200]   # forkantbord på enden av takelementene
+clamp_spacing    = 2000
+collector        = false       # løv-/vannsamler på nedløpene (true for regnvannsoppsamling)
+collector_height = 1100
+pipe_end_height  = 300
+runoff           = 0.8         # andel av nedbøren som kan samles fra tretak (anslag)
+#  Ett nedløp på hvert hjørne – renna faller fra midten mot begge ender
+downpipes = [
+  { side = "front", x = 150 },
+  { side = "front", x = 11350 },
+  { side = "back",  x = 150 },
+  { side = "back",  x = 11350 },
+]
+
+# ── Produkter ────────────────────────────────────────────────────────
+#  Valgte produkter, vist på nettsiden. quantity = hvilken mengde fra
+#  modellen som brukes: roof_cover_m2 | clt_gross_m2 | clt_m3 | roof_boards | gutter_m
+[[products]]
+name     = "Takbord 28×220, Royal impregnert"
+supplier = "Norsk Limtre"
+category = "Tak"
+variant  = "Svart, med riller"
+url      = "https://www.norsklimtre.no/produkter/takbord"
+price    = 525
+unit     = "m²"
+quantity = "roof_cover_m2"
+notes    = [
+  "Furu, limt med vannfast konstruksjonslim; Royal-impregnert (trykkimpregnert + kokt i Royal-olje)",
+  "Legges langs fallet på lekter 36×48 c/c 600 og sløyfer 48×48 c/c 600",
+  "Syrefaste skruer; kuttflater oljes innen få dager",
+  "Årlig ettersyn og rengjøring; ny olje etter ca. 6–12 år",
+  "Pris fra leverandørens nettside (inkl. mva.) – sjekk om den gjelder per m² bord eller per m² tak",
+]
+docs = [
+  { title = "Monteringsanvisning", url = "https://www.norsklimtre.no/s/Montering-takbord.pdf" },
+  { title = "FDV-dokumentasjon", url = "https://www.norsklimtre.no/s/FDV-kledning-tak-terrasse_2022_september-5yj3.pdf" },
+]
+
+[[products]]
+name     = "Utvendig kledning, V-profil"
+supplier = "Norsk Limtre"
+category = "Fasade"
+variant  = "Royal grå, 24 × 350 mm (dekkbredde 330), loddrett"
+url      = "https://www.norsklimtre.no/produkter/utvendig-kledning"
+price    = 487.5
+unit     = "m²"
+quantity = "cladding_m2"
+parts    = "cladding"
+notes    = [
+  "Limt bordkledning i gran/furu med vannfast konstruksjonslim, Royal-impregnert (pigment kokt inn på alle sider)",
+  "Krysslufting: sløyfer 30×48 loddrett + spikerslag 48×48 vannrett, c/c 600",
+  "2 syrefaste A4-skruer (60–75 mm) per bord per lekt, 20° vinkel, 40 mm fra kant",
+  "Min. 300 mm til bakken, min. 7 mm til beslag; skjøt kun over lekt, skrått 15–20°",
+  "Pris «fra» på leverandørens nettside (inkl. mva.); leveringstid 6–8 uker med Royal",
+]
+docs = [
+  { title = "Monteringsveiledning", url = "https://static1.squarespace.com/static/6144830b3419dc5f3e9022ca/t/65b3a147c1c89709289c11a0/1706271047963/Bruks-monteringsanvisning-utvendig-kledning.pdf" },
+  { title = "FDV-dokumentasjon", url = "https://www.norsklimtre.no/s/FDV-kledning-tak-terrasse_2022_september-5yj3.pdf" },
+]
+
+[[products]]
+name     = "Kraftpakke 230 V 48 V Multiplus-II, lithium"
+supplier = "Hyttetorget"
+category = "Energi"
+variant  = "3KVA: 2 400 W (5 500 W topp), Skanbatt 5,12 kWh, 2 × 450 W solceller, veggfester"
+url      = "https://www.hyttetorget.no/kraftpakker-230v-48v-multiplus-ii-lithium-batterier?variant=22190"
+unit     = "pakke"
+quantity = "solar_package"
+parts    = "solar"
+notes    = [
+  "Victron MultiPlus-II GX 48/3000 (inverter/lader, GX-overvåkning innebygd), SmartSolar MPPT 100/20, Smartshunt",
+  "Skanbatt Premium LiFePO4 48 V 100 Ah: lading 0–45 °C, drift −20–+60 °C, lagring −10–+40 °C (BMS stopper lading i kulde)",
+  "Paneler stående på gavlen ved teknisk rom, i flukt med kledningen – kort kabel inn",
+  "Fast installasjon skal kobles av registrert elektroinstallatør; plassering kan gjøres selv",
+  "Pris vises ikke på siden uten nettleser – sjekk; panelmerke for 450 W ikke oppgitt",
+]
+
+[[products]]
+name     = "Servitek Hyttevarm 4 kW 12V – ferdigmontert"
+supplier = "Servitek"
+category = "Energi"
+variant  = "Autoterm Air 4D i aluminiumskasse, 4G-modem, Comfort Control, 41 l tank"
+url      = "https://www.servitek.no/products/ferdigmontert-dieselvarmer-til-hytte-4kw-12v"
+price    = 25670
+unit     = "pakke"
+quantity = "heater"
+parts    = "heater"
+notes    = [
+  "Pris: 22 490 (fra) + 41 l tank 1 990 + Comfort Control 1 190; frakt og evt. tillegg kommer i tillegg",
+  "1–4 kW, 0,12–0,51 l diesel/time, ca. 10–57 W i drift, ca. 9 A i ~3 min ved oppstart (12 V)",
+  "Fjernstyring via 4G-modem (SMS/app, Micro-SIM med SMS); termostat krever Comfort/Touch Control",
+  "12 V-varmer: trenger DC-DC 48/12 V (f.eks. Victron Orion) fra 48 V-banken – strøm under hele nedkjølingen",
+  "Eksos aldri under terrasse/trange rom eller gjennom tre; tank lavere enn varmeren; diesel skjermes mot lys",
+  "Kjør 30 min på full effekt før stopp og månedlig om sommeren (sot); vinterdiesel/HVO100",
+  "Røykvarsler påkrevd, CO-varsler anbefalt; meld fra til feiervesenet ved tvil",
+]
+docs = [
+  { title = "Installasjon i hytter (Servitek)", url = "https://www.servitek.no/users/asservitek_mystore_no/images/Installasjon_av_varmer_i_hytte.pdf" },
+  { title = "Autoterm Air manual (NO)", url = "https://www.servitek.no/users/asservitek_mystore_no/images/Autoterm_Air_manual_NO.pdf" },
+  { title = "Comfort Control (NO)", url = "https://www.servitek.no/users/asservitek_mystore_no/images/Comfort_Control_NO_06.2021-v1.20_A4.pdf" },
+  { title = "4G-modem hurtigmanual", url = "https://www.servitek.no/users/asservitek_mystore_no/images/Autoterm_4G_modem_hurtigmanual_V_02.25.pdf" },
+]
+
+[[products]]
+name     = "Ytterdør Færder glass (eXtra)"
+supplier = "Gilje"
+category = "Dører"
+variant  = "Grå antrasitt RAL 7016, 10×21, utadslående, trinnfri terskel"
+image    = "img/faerder.jpg"
+url      = "https://www.gilje.no/produkter/faerder-glass"
+unit     = "stk"
+quantity = "door"
+notes    = [
+  "80 mm dørblad, fire hengsler, kompaktlaminat; diagonale spor i sildebein og diamantvindu",
+  "U-verdi ned til 0,58 (uten glass, 990 × 2090 mm); karmdybde ca. 93 mm (målt i Gildes snitt)",
+  "Glass: Satinovo (matt), katedral eller klart – velg; valgfri NCS/RAL-farge på karm, ute og inne",
+  "Pris ikke oppgitt på nettsiden – forespør forhandler",
+]
+docs = [
+  { title = "Snittegning eXtra (karm)", url = "https://cdn.prod.website-files.com/686f976f721052e7a373bb6f/68d13bcfe4de88224bc73d21_gilje-extra-ytterdoer.pdf" },
+  { title = "Fargevalg", url = "https://www.gilje.no/tilvalg/fargevalg-for-dorer" },
+]
+
+[[products]]
+name     = "Badstudør Gloheit"
+supplier = "Nordic Door"
+category = "Dører"
+variant  = "Helt røkfarget glass, granpanel, 7×20"
+image    = "img/gloheit.jpg"
+url      = "https://www.nordicdoor.no/nd-produkter/badstudor/"
+unit     = "stk"
+quantity = "door"
+notes    = [
+  "På lager i 70×190 og 70×200; andre størrelser på forespørsel",
+  "Glasstykkelse, karmmål og håndtak er ikke oppgitt – tegnet med plassholdermål",
+  "Slår utover; foring inn til badstuas innerkledning",
+  "Pris ikke oppgitt – forespør forhandler",
+]
+
+[[products]]
+name     = "Mökkisuihku HIILI Basic – offgrid dusj"
+supplier = "Mökkisuihku (IdeaLux Oy)"
+category = "Bad"
+variant  = "Sortmalt stål, håndpumpe, uten strøm og trykkvann"
+image    = "img/hiili.jpg"
+url      = "https://mokkisuihku.fi/product/hiili-basic/"
+unit     = "stk"
+quantity = "shower"
+notes    = [
+  "598 € (ca. 7 000 kr) + frakt fra Finland",
+  "Varmt vann blandes i bøtte, pumpes opp i bassenget og renner ned – ca. 4 min per fylling",
+  "Panel 260 × 940 × 95 mm, basseng 500 × 600 × 70 mm, dyse Ø200; 3 m sugeslange (innv. Ø min. 25 mm)",
+  "Ikke sjøvann eller klorvann; sjøluft kan gi korrosjon – vurder TERÄS (rustfri) ved sjøen",
+  "Tømmes for vann før frost (pump 10 s uten slange); tåler 100 °C i badstue",
+  "Ikke bor i vegg med fuktsperre uten tetting; tenk på avløp/sluk for gråvann",
+]
+docs = [
+  { title = "Måltegning", url = "https://mokkisuihku.fi/wp-content/uploads/2021/04/Mokkisuihku_asennus_mittakuva.pdf" },
+  { title = "Bruksanvisning (FI)", url = "https://mokkisuihku.fi/wp-content/uploads/2021/04/Mokkisuihku_Basic_ohjekirja_web.pdf" },
+]
+
+[[products]]
+name     = "Seaflo vannsparende kverntoalett 230V"
+supplier = "Hyttetorget"
+category = "Bad"
+variant  = "Porselen, kvern og pumpe innebygd, 0,3–2,5 l per spyling"
+url      = "https://www.hyttetorget.no/seaflo-hyttetoalett-230v"
+unit     = "stk"
+quantity = "toilet"
+notes    = [
+  "Krever ikke fall til mottaket – pumper avfallet opptil ca. 50 m i 40 mm rør (maks 3 m høydeforskjell)",
+  "Trenger trykkvann: Seaflo Sensor pumpe + trykkreduksjonsventil m/filter for å stille spylemengden",
+  "12V-versjon: 220 W maks, 20 A mens kverna går; 230V-versjonen kobles på inverteren",
+  "Mål 440 × 360 × 475 mm (H × B × D), 18 kg",
+  "Frost: toalett, vannrør og avløp må tømmes / frostvæske før vinteren",
+]
+
+[[products]]
+name     = "Vannsystem: Seaflo Sensor pumpe 230V + vannbeholder 60 l"
+supplier = "Hyttetorget"
+category = "Bad"
+variant  = "4,8 bar, 13,2 l/min, innebygd bypass – ingen trykktank nødvendig"
+url      = "https://www.hyttetorget.no/seaflo-12v-sensor-pumpe"
+unit     = "sett"
+quantity = "toilet"
+notes    = [
+  "Pumpe 90 W, grovfilter og 15 mm overganger følger med; maks sugehøyde 1,8 m",
+  "Vannbeholder 60 l godkjent for drikkevann (inngår i «Vannsystem»-pakken)",
+  "Plassert i teknisk rom over fremre drager; fylles med båret vann eller slange",
+  "Tømmes før frost; Vera frostvæske / dreneringssett for rørene",
+]
+docs = [
+  { title = "Vannsystem-pakke (230V)", url = "https://www.hyttetorget.no/vannsystem-12v-sensor-pumpe" },
+  { title = "Trykkreduksjonsventil m/filter", url = "https://www.hyttetorget.no/trykkreduksjonsventil-m-filter" },
+]
+
+[[products]]
+name     = "Biomottak Komfort dobbel – vanntoalett"
+supplier = "Hyttetorget"
+category = "Bad"
+variant  = "2 × 50 l kompostbeholdere, 1040 × 600 × 400 mm"
+url      = "https://www.hyttetorget.no/bio-mottak-komfort-vanntoalett"
+unit     = "stk"
+quantity = "toilet"
+notes    = [
+  "Ingen strøm eller lufting nødvendig (valgfritt: lufterør m/vifte og varmekabel = frostfritt)",
+  "Plasseres ute litt unna hytta, skjermet mot vær, vind og snø; 40 mm tankgjennomføring følger med",
+  "Overskuddsvæske må ikke nå vann/brønn – infiltrasjon eller felles gråvannsløsning; avklar med kommunen",
+  "Rør: 40 mm PE trykkrør + tilbakeslagsventil (selges separat)",
+]
+docs = [
+  { title = "Prinsippskisse", url = "https://res.cloudinary.com/hyttetorget/image/upload/d_standard_placeholder.png,f_auto,q_auto/v1730052071/Prinsippskisse" },
+  { title = "Infiltrasjonsanlegg", url = "https://www.hyttetorget.no/infiltrasjonsanlegg" },
+]
+
+[[products]]
+name     = "Grøvikrenna T125 med nedløp N70"
+supplier = "Grøvik"
+category = "Tak"
+variant  = "Aluminium, sort (RAL 9004)"
+url      = "https://grovik.no/produkter/takrenner/"
+unit     = "m renne"
+quantity = "gutter_m"
+parts    = "gutters"
+notes    = [
+  "Laget av 100 % resirkulert aluminium, NS-EN 612",
+  "Rennekroker c/c 600 med sidefeste på forkantbord; rustfrie skruer",
+  "Fall 2–3 mm per løpemeter mot nedløpet",
+  "Ett nedløp på hvert hjørne; renna faller fra midten mot begge ender",
+  "Bordtakbeslag fra takbordene ned i renna (min. 100 mm omlegg)",
+]
+docs = [
+  { title = "Monteringsanvisning", url = "https://grovik.no/wp-content/uploads/2023/09/Grovik_monteringsanvisning_digital_2.pdf" },
+  { title = "Kapasitetskalkulator", url = "https://grovik.no/kapasitetskalkulator/" },
+]
+
+[[products]]
+name     = "Osmo Dekorvoks transparent 3111 Hvit"
+supplier = "Osmo Norge"
+category = "Overflate"
+variant  = "Vegger i stue og kjøkken – treet synes, men blir lysere"
+url      = "https://www.osmonorge.no/dekorvoks"
+unit     = "m²"
+quantity = "finish_wax"
+notes    = [
+  "Transparent hvit voks på olje-basis: lameller, årringer og kvister synes gjennom",
+  "Kun veggene i stue og kjøkken (inkl. stueveggen og gavlen); tak og øvrige rom venter",
+]
+
+[[products]]
+name     = "Lys, transparent treolje (UV-beskyttet)"
+supplier = "Ikke valgt"
+category = "Overflate"
+variant  = "Synlige massivtrevegger i passasjen (ute, under tak)"
+unit     = "m²"
+quantity = "finish_oil"
+notes    = [
+  "Beskytter mot UV og vekslende fukt; vedlikeholdes som en vanlig trevegg",
+  "Sjekk med Splitkon at utendørs bruk under tak er innenfor garantien",
+]
+
+[[products]]
+name     = "ESSE Bakeheart vedkomfyr"
+supplier = "ESSE Skandinavia"
+category = "Varme"
+variant  = "Vedkomfyr med stekeovn 32 l, firesoners kokeplate og varmelokk, 5 kW"
+image    = "img/bakeheart.jpg"
+url      = "https://esse-skandinavia.no/produkt/bakeheart/"
+price    = 51000
+unit     = "stk"
+quantity = "cookstove"
+notes    = [
+  "500 × 600 × 900 mm (B × D × H) – kokeplate i benkehøyde; 195 kg, støpejern; røykrør Ø150 på toppen bak",
+  "5 kW, energiklasse A+, ved opptil 360 mm; kokeplate 190–300 °C; stor glassdør; fungerer uten strøm",
+  "Avstand til brennbart (produktside): 400 mm sider, 500 mm bak – her løst med brannmur etter norske regler",
+  "ESSEs nordamerikanske manual oppgir 10–25 mm til ubrennbart – be ESSE Skandinavia om norsk/europeisk dokumentasjon",
+  "Krever godt trekk (røyken går en ekstra runde rundt ovnen)",
+]
+docs = [
+  { title = "Måltegning", url = "https://esse-skandinavia.no/wp-content/uploads/2022/03/bakeheart-dimensions-line-drawing.png" },
+  { title = "Manual (US/CA, 2021)", url = "https://woodstoves.net/documents/Esse/Esse-BAKEHEART-WARMHEART-2021-MANUAL.pdf" },
+  { title = "Krav til ildsted og brannmur", url = "https://gausdal.custompublish.com/getfile.php/3987809.1852.bjaklutbizawsu/Krav+til+ildsted+og+brannmur+(pdf).pdf?force=1" },
+]
+
+[[products]]
+name     = "Isolert stålpipe Ø150 til vedkomfyr"
+supplier = "Schiedel (forslag)"
+category = "Varme"
+variant  = "Permeter Ø150, isolert fra komfyrtoppen, gjennom bakre takflate"
+url      = "https://www.schiedel.com/downloads/nb-NO/Installasjons- & monteringsinstruksjoner/Permeter monteringsanvisning 2024.pdf"
+unit     = "sett"
+quantity = "cookstove"
+parts    = "cookstove"
+notes    = [
+  "Isolert helt fra komfyren – massivtreveggen over brannmuren er brennbar (uisolert røykrør krever 300 mm)",
+  "Står ca. 3,1 m fra mønet → minst 0,8 m over takflaten er nok",
+  "Inndekning mot tretaket og snøfanger over pipa; adkomst for feiing",
+  "Produkt og pris må avklares – ikke valgt ennå",
+]
+
+[[products]]
+name     = "Badstuovn Harvia M3"
+supplier = "Sunwind"
+category = "Sauna"
+variant  = "Vedfyrt, 16,5 kW, sort, glassdør"
+url      = "https://www.sunwind.no/alle-produkter/badstue-sauna/vedfyrt-badstuovn/badstuovn-harvia-m3"
+price    = 7999
+unit     = "stk"
+quantity = "stove"
+parts    = "sauna"
+notes    = [
+  "For badstuer 6–13 m³; 30 kg stein (10–15 cm); røykuttak Ø115 topp/bak",
+  "390 × 450 × 710 mm (B × D × H), 44 kg",
+  "Sikkerhetsavstand til brennbart: 300 mm foran/bak/sider, 1200 mm til himling",
+  "Brennbart gulv (massivtre): ubrennbar plate/beskyttelsesunderlag under ovnen – sjekk bruksanvisningen",
+]
+docs = [
+  { title = "Datablad", url = "https://www.sunwind.no/storage/D716CF31CB34D1576D2C26493DD64D843A75D1E97812ECC3681776DCAFE6B282/56626607c9f84af69273bf3291b29a5b/pdf/media/dadf6a8b64224bf9942d0acd4f3f5c63/675003_datablad_nb-NO.pdf" },
+  { title = "Sikkerhetsavstander", url = "https://www.sunwind.no/storage/6A3F8518764BFA4A36FF2E8DA3A27D962045769E8B9D7D43981F46CA63AF19A7/c1529b6274294e9db55834db98a1221d/pdf/media/6d647156aff940f8b24633f02bf064f5/675003_sikkerhetsavstand_nb-NO.pdf" },
+]
+
+[[products]]
+name     = "Schiedel badstupipe Ø115 (sauna kit)"
+supplier = "Schiedel"
+category = "Sauna"
+variant  = "Svart, T600, takvinkel 10–45°"
+url      = "https://www.schiedel.com/downloads/nb-NO/Monteringsanvisning/Monteringsanvisning%20Badstupipe%20sauna%20kit%20115%20norsk.pdf"
+unit     = "pakke"
+quantity = "chimney_kits"
+parts    = "chimney"
+notes    = [
+  "Isolert stålpipe Ø115/215, 100 mm til brennbart; uisolert tilkoblingsrør 400 mm",
+  "Overgang til isolert pipe min. 400 mm under himlingen",
+  "Tettemansjett i dampsperren; UniFlash takgjennomføring – egen inndekning mot tretaket",
+  "Snøfanger over pipa anbefales; feies minst hvert 3. år (fritidsbolig) – sørg for adkomst på taket",
+]
+docs = [
+  { title = "Installasjonsanvisning", url = "https://www.schiedel.com/downloads/nb-NO/Monteringsanvisning/Monteringsanvisning%20Badstupipe%20sauna%20kit%20115%20norsk.pdf" },
+]
+
+[[products]]
+name     = "Massivtre (CLT)"
+supplier = "Splitkon"
+category = "Konstruksjon"
+variant  = "Gulv, vegger, tak, hems og trapp"
+unit     = "m² brutto"
+quantity = "clt_gross_m2"
+notes    = [
+  "Produksjonselementer 2400–3500 × 6000–16000 mm, 60–360 mm tykke",
+  "Alle elementer tilpasset transport: maks 2,4 × 12 m",
+  "Pris beregnes på brutto areal (inkl. utsparinger for vinduer og dører)",
+  "Synlig overflate fra fabrikk maks 3150 mm bred, slipt med 80 korning",
+]
+
+# ── Utdata ───────────────────────────────────────────────────────────
+[output]
+views = ["iso", "front", "right", "top"]   # også: back, left, iso_back
+interior_views = ["iso", "top"]            # innvendig visning (uten tak)
+image_size = [1400, 1000]
+
+[colors]
+foundation   = "#9a9a9a"
+glulam       = "#c4935a"
+clt_floor    = "#e2c48f"
+clt_wall     = "#ebd3a2"
+clt_interior = "#f3e3c2"
+clt_roof     = "#d9bb86"
+roof_insulation = "#e6d38a"
+roof_underlay   = "#3b4045"
+roof_battens    = "#cfb88c"
+roof_boards     = "#2b2724"   # Royal svart
+roof_trim       = "#2b2724"
+gutter          = "#2a2a2c"   # RAL 9004
+solar           = "#16202c"   # helsvarte paneler
+solar_mount     = "#5f6368"
+solar_equipment = "#2f5f8a"
+window_trim     = "#8b8a84"   # foringer i samme grå
+window_frame    = "#2b2b2d"   # alu-kledd karm/ramme, sort (innvendig farge velges fritt)
+door            = "#3c4044"   # Færder: grå antrasitt RAL 7016
+door_frame      = "#d9bf93"   # lys tre (karm/foring)
+door_hardware   = "#b5b5b0"   # rustfritt / messing
+glass_smoke     = "#4a4f55"   # røkfarget glass
+window_sill     = "#2a2a2c"   # vannbrett sort, som renner
+shower          = "#1d1d1f"   # sortmalt stål
+water           = "#3d7fbf"
+toilet          = "#f2f2f2"
+biomottak       = "#5d6b4f"
+shower_detail   = "#5b6f84"
+heater          = "#b9bcc0"   # aluminium
+cookstove       = "#3e4144"   # ESSE grafitt
+cookstove_hob   = "#b8b8b4"   # stål/forkrommet
+firewall        = "#b9b4ab"   # brannmur (f.eks. pusset/flislagt)
+clt_kitchen     = "#e9cf9e"   # massivtre 60 mm
+kitchen_front   = "#d9d5cc"   # kjøpte fronter (farge ikke valgt)
+kitchen_appliance = "#9fa3a6"
+floor_plate     = "#7b7f82"   # ubrennbar gulvplate
+heater_unit     = "#3a3a3a"
+heater_vent     = "#d0d3d6"
+heater_tank     = "#6b6255"
+heater_inside   = "#2f5f8a"
+sauna_lining    = "#ead9b5"   # osp/or-panel
+cladding        = "#8b8a84"   # Royal grå
+cladding_flashing = "#1f1f21" # sort beslag
+wall_battens    = "#cfb88c"
+wall_membrane   = "#2f3337"
+stove           = "#2b2b2b"
+chimney         = "#1d1d1d"   # Schiedel svart RAL 9005
+sauna_vent      = "#9aa0a6"
+glass        = "#9fc9e6"
+furniture    = "#b8c0c6"
+clt_joinery  = "#f0d9a8"
+clt_loft     = "#e6c995"
+deck         = "#a5835c"
+railing      = "#9a988f"   # impregnert/grå
+terrain      = "#b3a996"   # grus/pukk

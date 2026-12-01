@@ -13,6 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
+from model import web_layers
+
 def _srgb_to_linear(hex_color: str) -> list[float]:
     h = hex_color.lstrip("#")
     out = []
@@ -170,6 +172,7 @@ def write_json(model, cut_rows, timber, path: Path, layer_labels, products=()):
         "cutlist": cut_rows,
         "warnings": model.warnings,
         "layers": {k: v for k, v in layer_labels.items() if any(p.layer == k for p in model.parts)},
+        **web_layers(),
         "rooms": [dict(name=r["name"], area=round(r["area"], 1)) for r in model.rooms],
         "products": list(products),
         "covering": {k: round(v, 1) for k, v in (model.covering or {}).items()},

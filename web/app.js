@@ -2,23 +2,14 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
-import { applyWood } from "./wood.js?v=1796143000";
-import { buildEnvironment } from "./environment.js?v=1796143000";
+import { applyWood } from "./wood.js?v=1796144011";
+import { buildEnvironment } from "./environment.js?v=1796144011";
 
 const MODEL = "model/cabin.glb";
 const DATA = "model/cabin.json";
 
-const PRESETS = {
-  exterior: null, // everything
-  interior: ["foundation", "glulam", "clt_floor", "clt_wall", "clt_interior", "clt_joinery", "glass", "door",
-             "furniture", "deck", "stove", "chimney", "sauna_vent", "solar_equipment", "railing", "terrain", "shower", "shower_detail", "water", "biomottak", "cookstove", "cookstove_hob", "floor_plate", "firewall", "clt_kitchen", "kitchen_front", "kitchen_appliance",
-             "heater", "heater_unit", "heater_vent", "heater_tank", "heater_inside"],
-  loft: ["foundation", "glulam", "clt_floor", "clt_wall", "clt_interior", "clt_joinery", "clt_loft", "glass",
-         "door", "furniture", "deck", "sauna_lining", "stove", "chimney", "sauna_vent"],
-  framing: ["foundation", "glulam", "clt_floor", "clt_wall", "clt_interior", "clt_roof", "clt_joinery", "clt_loft",
-            "deck"],
-  base: ["foundation", "glulam", "clt_floor", "deck"],
-};
+// Views and layer groups come from model/layers.py via cabin.json
+let PRESETS = {};
 const EDGED_LAYERS = new Set(["glulam", "clt_floor", "clt_wall", "clt_interior", "clt_roof", "clt_loft", "clt_joinery"]);
 
 const $ = (id) => document.getElementById(id);
@@ -100,6 +91,7 @@ root.traverse((o) => {
 });
 scene.add(root);
 
+PRESETS = data.presets ?? { exterior: null };
 buildUI(data);
 updateViewOffset();
 fitView(root);
@@ -227,19 +219,7 @@ function buildUI(d) {
     .join("");
 
   // Layers grouped; each group has a master checkbox and can be expanded
-  const GROUPS = [
-    ["Konstruksjon", ["foundation", "glulam", "clt_floor", "clt_wall", "clt_interior", "clt_loft", "clt_joinery"]],
-    ["Tak", ["clt_roof", "roof_insulation", "roof_underlay", "roof_battens", "roof_boards", "roof_trim", "gutter"]],
-    ["Fasade", ["wall_membrane", "wall_battens", "cladding", "cladding_flashing"]],
-    ["Vinduer og dører", ["glass", "glass_smoke", "door", "door_frame", "door_hardware", "window_trim", "window_sill"]],
-    ["Interiør", ["furniture", "shower", "shower_detail"]],
-    ["Kjøkken", ["clt_kitchen", "kitchen_front", "kitchen_appliance"]],
-    ["Varme", ["cookstove", "cookstove_hob", "floor_plate", "firewall", "clt_kitchen", "kitchen_front", "kitchen_appliance", "firewall"]],
-    ["Vann og avløp", ["water", "biomottak"]],
-    ["Sauna", ["sauna_lining", "stove", "chimney", "sauna_vent"]],
-    ["Energi", ["solar", "solar_mount", "solar_equipment", "heater", "heater_unit", "heater_vent", "heater_tank", "heater_inside"]],
-    ["Uteområde", ["deck", "railing", "terrain"]],
-  ];
+  const GROUPS = (d.groups ?? []).map(([name, ls]) => [name, [...ls]]);
   const known = new Set(GROUPS.flatMap(([, ls]) => ls));
   const rest = Object.keys(d.layers).filter((k) => !known.has(k));
   if (rest.length) GROUPS.push(["Annet", rest]);

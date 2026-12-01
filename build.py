@@ -16,66 +16,10 @@ from build123d import Compound, export_step
 
 import plan
 import web_export
-from model import EXTERIOR_LAYERS, INTERIOR_LAYERS, STRUCTURE_LAYERS, build, load_config
+from model import EXTERIOR_LAYERS, INTERIOR_LAYERS, LAYER_LABELS, STRUCTURE_LAYERS, build, load_config
 
 OUT = Path(__file__).parent / "out"
 WEB = Path(__file__).parent / "web"
-
-LAYER_LABELS = {
-    "foundation": "Fundament",
-    "glulam": "Limtre",
-    "clt_floor": "Gulv (massivtre)",
-    "clt_wall": "Yttervegger (massivtre)",
-    "clt_interior": "Innervegger (massivtre)",
-    "clt_roof": "Tak (massivtre)",
-    "roof_insulation": "Takisolasjon",
-    "roof_underlay": "Undertak",
-    "roof_battens": "Sløyfer og lekter",
-    "roof_boards": "Takbord",
-    "roof_trim": "Vindski, møne- og forkantbord",
-    "gutter": "Takrenner og nedløp",
-    "solar": "Solcellepaneler",
-    "solar_mount": "Skinner og beslag (solceller)",
-    "solar_equipment": "Inverter og batteri",
-    "water": "Vann (tank, pumpe, rør)",
-    "biomottak": "Avløp og biomottak",
-    "shower": "Dusj",
-    "shower_detail": "Bøtte og slange",
-    "cookstove": "Vedkomfyr",
-    "cookstove_hob": "Komfyr: kokeplate og beslag",
-    "floor_plate": "Gulvplate (ubrennbar)",
-    "firewall": "Brannmur",
-    "clt_kitchen": "Kjøkken (massivtre 60 mm)",
-    "kitchen_front": "Kjøkkenfronter",
-    "kitchen_appliance": "Vask, kokeplate, kjøleskap",
-    "heater": "Dieselvarmer (kasse, eksos)",
-    "heater_unit": "Varmeenhet",
-    "heater_vent": "Varmluft/returluft",
-    "heater_tank": "Dieseltank",
-    "heater_inside": "Styring (termostat, modem, DC-DC)",
-    "window_trim": "Vindusforinger",
-    "window_sill": "Vannbrett",
-    "wall_membrane": "Vindsperre",
-    "wall_battens": "Sløyfer og spikerslag (vegg)",
-    "cladding": "Kledning",
-    "cladding_flashing": "Endebeslag (sort)",
-    "sauna_lining": "Innerkledning og himling sauna",
-    "stove": "Badstuovn",
-    "chimney": "Pipe",
-    "sauna_vent": "Ventiler sauna",
-    "glass": "Vinduer (glass)",
-    "window_frame": "Vinduer (karm og ramme)",
-    "door": "Dører",
-    "door_frame": "Karmer og foringer",
-    "door_hardware": "Håndtak og hengsler",
-    "glass_smoke": "Røkfarget glass",
-    "furniture": "Møbler",
-    "deck": "Terrassedekke",
-    "railing": "Rekkverk og trapp",
-    "terrain": "Planert terreng",
-    "clt_loft": "Hems (massivtre)",
-    "clt_joinery": "Trapp (massivtre)",
-}
 
 CAMERAS = {
     # name: (direction the camera looks FROM, view-up)

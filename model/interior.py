@@ -7,6 +7,7 @@ from build123d import Solid
 from .core import box
 from .layout import interior_doors, rooms
 from .roof import _gable_triangle
+from .utilities import _wc
 from .walls import _check_openings
 
 
@@ -63,6 +64,9 @@ def _interior(m, z0, wall_h, walls, roof):
 
     for f in cfg.get("furniture", []):
         (x0, x1), (y0, y1) = sorted(f["x"]), sorted(f["y"])
+        if f["kind"] == "wc" and f.get("detailed", True):
+            _wc(m, f, z0)
+            continue
         h = f.get("height", FURNITURE_HEIGHT.get(f["kind"], 600))
         m.add(f.get("name", FURNITURE_NAMES.get(f["kind"], f["kind"])), "furniture",
               box(x1 - x0, y1 - y0, h, x0, y0, z0), kind=f["kind"])

@@ -1,9 +1,9 @@
-"""Water/toilet fixtures, off-grid shower and diesel air heater."""
+"""Water/toilet fixtures, macerator toilet, off-grid shower and diesel air heater."""
 
 from __future__ import annotations
 
 import math
-from build123d import Align, Cylinder, Pos
+from build123d import Align, Axis, Box, Cylinder, Ellipse, Pos, Rot, fillet, loft
 
 from .core import _pipe, blocks, box, ext_t, opening_block, wall_out
 
@@ -123,3 +123,51 @@ def _heater(m, W, z_floor):
         m.warnings.append(f"Eksos {dmin:.0f} mm fra {oname} – hold god avstand til vinduer/dører")
     m.heater = dict(model=hc["model"], wall={"back": "bakvegg", "right": "høyre gavl (stua)"}[wall],
                     exhaust_to_opening=dmin, nearest_opening=oname, box_bottom=zb, tank=hc["tank_litres"])
+
+
+# ── Macerator toilet (Seaflo-type: one-piece porcelain, grinder + pump in the base) ──
+def _wc(m, f, z0):
+    """Realistic-ish macerator toilet in the footprint f["x"] × f["y"], back towards
+    f["head"]. Shape is drawn for 360 × 475 × 440 mm (W × D × H) and scaled to the
+    footprint: pedestal, oval bowl with cavity, rear housing for grinder and pump
+    (no cistern – pressurised water), seat, closed lid and a flush button on the wall."""
+    (x0, x1), (y0, y1) = sorted(f["x"]), sorted(f["y"])
+    head = f.get("head", "-y")
+    along_y = head in ("-y", "+y")
+    W, D = (x1 - x0, y1 - y0) if along_y else (y1 - y0, x1 - x0)
+    H = f.get("height", 440)
+    sx, sy, sz = W / 360, D / 475, H / 440
+
+    def ell(cy, z, rx, ry):
+        return Pos(0, cy * sy, z * sz) * Ellipse(rx * sx, ry * sy)
+
+    def rbox(w, d, h, y, z, r):
+        b = Pos(0, y * sy, z * sz) * Box(w * sx, d * sy, h * sz, align=(Align.CENTER, Align.MIN, Align.MIN))
+        return fillet(b.edges().filter_by(Axis.Z), r * min(sx, sy))
+
+    pedestal = loft([ell(250, 0, 105, 150), ell(245, 120, 115, 160), ell(260, 200, 135, 175)])
+    bowl = loft([ell(260, 195, 135, 175), ell(272, 300, 170, 192), ell(275, 390, 180, 200)])
+    cavity = loft([ell(305, 250, 60, 80), ell(292, 340, 125, 140), ell(288, 392, 140, 155)])
+    housing = rbox(300, 135, 390, 0, 0, 45)
+    body = pedestal + bowl + housing - cavity
+    seat = loft([ell(275, 390, 178, 198), ell(275, 404, 176, 196)]) - \
+        loft([ell(290, 389, 118, 135), ell(290, 405, 118, 135)])
+    lid = loft([ell(272, 405, 172, 192), ell(272, 424, 168, 188)])
+    cover = rbox(300, 120, 50, 0, 390, 40)            # hinge cover over the housing
+
+    if head == "-y":
+        place = lambda s_: Pos((x0 + x1) / 2, y0, z0) * s_
+    elif head == "+y":
+        place = lambda s_: Pos((x0 + x1) / 2, y1, z0) * Rot(0, 0, 180) * s_
+    elif head == "-x":
+        place = lambda s_: Pos(x0, (y0 + y1) / 2, z0) * Rot(0, 0, -90) * s_
+    else:
+        place = lambda s_: Pos(x1, (y0 + y1) / 2, z0) * Rot(0, 0, 90) * s_
+    name = f.get("name", "Toalett")
+    m.add(name, "toilet", place(body), kind="wc")
+    m.add(f"{name} (sete)", "toilet", place(seat))
+    m.add(f"{name} (lokk)", "toilet", place(lid + cover))
+    # Flush button panel on the wall behind (the macerator runs only while it is pressed)
+    bz = f.get("button_height", 900)
+    m.add(f"{name} (spyleknapp)", "door_hardware",
+          place(Pos(0, 0, bz) * Box(80, 14, 120, align=(Align.CENTER, Align.MIN, Align.CENTER))))

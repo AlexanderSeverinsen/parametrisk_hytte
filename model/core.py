@@ -12,30 +12,7 @@ from build123d import Align, Box, Plane, Polygon, Pos, Solid, extrude
 MIN = (Align.MIN, Align.MIN, Align.MIN)
 
 
-# Layers in each standard render
-STRUCTURE_LAYERS = {"foundation", "glulam", "clt_floor", "clt_wall", "clt_interior", "clt_roof", "deck",
-                    "clt_joinery", "clt_loft"}
-
-
-ROOF_COVERING = {"roof_insulation", "roof_underlay", "roof_battens", "roof_boards", "roof_trim", "gutter"}
-
-
-SAUNA_LAYERS = {"clt_kitchen", "kitchen_front", "kitchen_appliance", "cookstove", "cookstove_hob", "floor_plate", "firewall", "water", "toilet", "biomottak", "shower", "shower_detail", "door_frame", "door_hardware", "glass_smoke", "sauna_lining", "stove", "chimney", "sauna_vent", "solar_equipment",
-                "heater", "heater_unit", "heater_vent", "heater_tank", "heater_inside"}
-
-
-CLADDING_LAYERS = {"wall_membrane", "wall_battens", "cladding", "solar", "solar_mount", "window_trim", "window_sill",
-                   "cladding_flashing"}
-
-
-STRUCTURE_LAYERS = STRUCTURE_LAYERS | {"railing", "terrain"}
-
-
-EXTERIOR_LAYERS = STRUCTURE_LAYERS | ROOF_COVERING | SAUNA_LAYERS | CLADDING_LAYERS | {"glass", "window_frame", "door", "furniture"}
-
-
-INTERIOR_LAYERS = EXTERIOR_LAYERS - ROOF_COVERING - CLADDING_LAYERS - {"clt_roof", "clt_loft"}
-
+from .layers import EXTERIOR_LAYERS, INTERIOR_LAYERS, LAYERS, STRUCTURE_LAYERS  # noqa: F401
 
 WALL_NAMES = {"front": "Front", "back": "Bakside", "left": "Venstre gavl", "right": "Høyre gavl"}
 

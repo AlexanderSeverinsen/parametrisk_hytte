@@ -29,10 +29,11 @@ from .walls import _exterior_walls
 
 # Public API used by build.py, web_export.py and plan.py
 from .core import EXTERIOR_LAYERS, INTERIOR_LAYERS, STRUCTURE_LAYERS, load_config, opening_block  # noqa: F401
+from .layers import LAYER_LABELS, LAYERS, web_layers  # noqa: F401
 from .layout import interior_doors  # noqa: F401
 
 __all__ = ["build", "load_config", "blocks", "ext_t", "passages", "opening_block", "interior_walls",
-           "interior_doors", "EXTERIOR_LAYERS", "INTERIOR_LAYERS", "STRUCTURE_LAYERS"]
+           "interior_doors", "LAYER_LABELS", "web_layers", "EXTERIOR_LAYERS", "INTERIOR_LAYERS", "STRUCTURE_LAYERS"]
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -92,6 +93,10 @@ def build(cfg: dict) -> Model:
     m.info["bra_m2"] = m.info["inner_floor_m2"] + m.info.get("loft_bra_m2", 0)
     if over > 1000:
         m.warnings.append("Takutstikk over 1 m – den delen teller i BYA")
+    for layer in sorted({p.layer for p in m.parts} - set(LAYERS)):
+        m.warnings.append(f"Laget «{layer}» mangler i model/layers.py – delene vises ikke")
+    for layer in sorted({p.layer for p in m.parts} - set(cfg.get("colors", {}))):
+        m.warnings.append(f"Laget «{layer}» har ingen farge under [colors] i cabin.toml")
     return m
 
 

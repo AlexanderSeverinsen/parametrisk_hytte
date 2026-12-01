@@ -81,7 +81,15 @@ def _loft(m, W, z_floor, zw, roof):
     if bra_w:
         m.warnings.append(f"Hemsen har {length * bra_w / 1e6:.1f} m² med fri høyde ≥ 1,9 m og bredde ≥ 0,6 m "
                           "– det arealet teller i BRA")
-    m.loft = dict(x0=x0, x1=x1, ya=ya, yb=yb)
+    # Free-height contours for the loft plan: where the free height reaches h (from each eave)
+    contours = {}
+    for h in (1000, 1500, 1900):
+        ys = [y for y, fh in samples if fh >= h]
+        if ys:
+            contours[h] = (min(ys), max(ys))
+    m.loft = dict(x0=x0, x1=x1, ya=ya, yb=yb, hole=hole, contours=contours, level=hf,
+                  beam=(roof["beam_y0"], roof["beam_y1"], roof["beam_bottom"] - hf),
+                  railing=(lc.get("railing", 60), lc.get("railing_height", 1000)))
 
     rh, rt = lc.get("railing_height", 1000), lc.get("railing", 60)
 
@@ -225,10 +233,10 @@ def _stair(m, st, z0, z1):
         for p in m.parts[n_before:]:
             p.solid = p.solid.mirror(plane)
     # Opening in the closed stair wall (e.g. into a wardrobe under the stair), real coordinates
-    op = st.get("wall_opening")
-    if op and closed:
+    ops = st.get("wall_openings") or ([st["wall_opening"]] if st.get("wall_opening") else [])
+    for op in ops if closed else []:
         (oa, ob), oh = sorted(op["x"]), op["height"]
         yw = y0 if closed == "y0" else y1 - th
         for p in m.parts[n_before:]:
             if p.name.startswith("Trappevegg"):
-                p.solid = p.solid - box(ob - oa, th + 2, oh, oa, yw - 1, z0)
+                p.solid = p.solid - box(ob - oa, th + 2, oh, oa, yw - 1, z0 + op.get("bottom", 0))

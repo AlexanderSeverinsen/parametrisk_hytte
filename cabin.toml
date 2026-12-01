@@ -37,6 +37,14 @@ joist         = [48, 198]  # terrassebjelker hengt mellom dragerne (topp i flukt
 joist_spacing = 600
 deck          = 28         # terrassebord – ligger ett trinn lavere enn gulvene inne
 
+# Terrassebord: Norsk Limtre Royal grå, glatt, 28 × 220 (limtre, 5 lameller, stående årringer).
+# Monteringsanvisning: 5 mm luft, bjelker c/c 600, 2 syrefaste skruer per bjelke 20 mm fra kant.
+[deck_boards]
+product    = "Norsk Limtre terrassebord Royal grå, glatt 28×220"
+board      = [28, 220]
+gap        = 5
+max_length = 4800        # lengste bord (skjøter forskjøvet, på bjelke) – sjekk leverbare lengder
+
 # Åpent terrassedekke (uten tak) langs hele sjøsiden
 [open_deck]
 x          = "full"         # hele fronten, hjørne til hjørne (eller [fra, til])
@@ -166,7 +174,10 @@ y           = [3640, 4440]      # 0,8 m bred, ved siden av mønebjelken – mell
 top_x       = 5230              # øverste trinnkant – helt inn mot veggen mot passasjen
 direction   = "-x"              # trappa stiger mot passasjeveggen; foten mot soveromsdøra
 side_exit   = 750               # man går av sidelengs mot gangen/mønet (åpning i rekkverket)
-wall_opening = { x = [5290, 5790], height = 1650 }   # åpning i trappeveggen inn til garderoben
+wall_openings = [
+  { x = [5290, 5790], height = 1650 },   # garderoben: kleshenger i den høye delen
+  { x = [5880, 6380], height = 420 },    # skohylle i den lave delen, rett fra gangen
+]
 max_rise    = 230               # maks opptrinn
 going       = 160               # inntrinn (bratt hemstrapp)
 tread_depth = 220               # trinndybde (overlapper litt)
@@ -462,7 +473,7 @@ label_at = [6500, 5100]
 name = "Stue/kjøkken"
 x = [7900, 11500]
 y = [0, 7200]
-label_at = [9750, 2300]
+label_at = [8750, 1750]
 
 #  Møbler: kind = bed | wardrobe | sofa | table | coffee_table | counter |
 #                 wc | shower | sink | stove | shelf | bench
@@ -518,34 +529,13 @@ head = "+x"
 height = 500
 
 # Soverom
-[[furniture]]
-kind = "bed"
-x = [5170, 7170]
-y = [170, 1770]
-head = "-x"
-
-[[furniture]]
-kind = "bed"
-x = [5170, 7170]
-y = [5430, 7030]
-head = "-x"
-
-# Garderobe under trappa: lukket mot gangen av trappeveggen, åpen i den høye
-# enden ved inngangsdøra – åpning i trappeveggen. Skohylle innover i det lave partiet.
-[[furniture]]
-name   = "Skohylle under trappa"
-kind   = "shelf"
-x      = [5900, 6700]
-y      = [3720, 4440]
-head   = "+y"
-height = 320
-
 # Stue/kjøkken – kjøkkenet til venstre i enden av gangen
 [[furniture]]
-name = "Spisebord"
-kind = "table"
-x = [9400, 10300]
-y = [3000, 4800]
+name   = "Salongbord"
+kind   = "coffee_table"
+x      = [9750, 10750]
+y      = [1350, 1850]
+height = 420
 
 [[furniture]]
 kind = "sofa"
@@ -553,6 +543,133 @@ x = [9200, 11300]
 y = [170, 1070]
 head = "-y"
 
+
+# ── Innredning i 60 mm massivtre (forslag) ───────────────────────────
+#  Enkle kasser av massivtre (kapp fra Splitkon), skrudd sammen; lagdelte kanter synlige.
+#  Stua i tre soner: salong ved sjøvinduet · øy/spiseplass mot gavlvinduet · kjøkken innerst.
+
+# Kjøkkenøy = bord for 6: parallelt med kjøkkenbenken (1,0 m arbeidsgang), åpne hyller
+# mot kjøkkenet, kneplass med 600 mm overheng mot gavlvinduet. 4 krakker på langsiden + 1 på hver ende.
+[[joinery]]
+name          = "Kjøkkenøy"
+kind          = "island"
+x             = [9570, 10570]   # 1000 dyp: 400 hyllekasse + 600 kneplass
+y             = [2450, 5050]    # 2600 lang; ende mot komfyren 0,9 m fra gulvplata
+height        = 900
+carcass_depth = 400
+shelves       = "-x"            # åpne hyller mot kjøkkenet
+shelf_count   = 2
+label         = "kjøkkenøy 2600 × 1000"
+
+[[joinery]]
+name        = "Barkrakk"
+kind        = "stools"
+seat_height = 650
+seat        = 360
+at          = [[10500, 2850], [10500, 3450], [10500, 4050], [10500, 4650], [10250, 2200], [10250, 5300]]
+
+# Bokhylle på stueveggen mellom ytterveggen og åpningen fra gangen – bak sofaenden,
+# synlig fra hele stua. Topp 2100 = samme linje som kjøkkenskapene.
+[[joinery]]
+name    = "Bokhylle"
+kind    = "bookshelf"
+x       = [7950, 8250]          # 300 dyp
+y       = [400, 2450]           # fri av solventilatorens innerventil i hjørnet
+height  = 2100
+bays    = 3
+shelves = 6
+label   = "bokhylle"
+
+# Senger: sengebunn på tre tverrvanger (åpne langsider = plass til lagerkasser under),
+# hodegavl mot gavlveggen. Soverom 2: 150 bred så døra (hengsel ved stueveggen) går fri.
+[[joinery]]
+name        = "Seng soverom 2"
+kind        = "bed"
+x           = [5160, 7240]
+y           = [160, 1680]
+head        = "-x"
+headboard   = 900
+deck_height = 400
+mattress    = [1500, 2000, 200]
+
+[[joinery]]
+name   = "Nattbord soverom 2"
+kind   = "nightstand"
+x      = [5230, 5630]
+y      = [1720, 2120]
+height = 450
+open   = "+x"
+
+[[joinery]]
+name        = "Seng soverom 1"
+kind        = "bed"
+x           = [5160, 7240]
+y           = [5420, 7040]
+head        = "-x"
+headboard   = 900
+deck_height = 400
+mattress    = [1600, 2000, 200]
+
+[[joinery]]
+name   = "Nattbord soverom 1"
+kind   = "nightstand"
+x      = [5230, 5630]
+y      = [4980, 5380]
+height = 450
+open   = "+x"
+
+# Hems: lav seng langs den fremre kortsiden, under skråtaket (ca. 0,4–1,1 m over madrassen).
+[[joinery]]
+name        = "Seng hems"
+kind        = "bed"
+level       = "loft"
+x           = [5495, 7515]
+y           = [1600, 3020]
+head        = "-x"
+deck_height = 250
+mattress    = [1400, 2000, 150]
+
+# Garderobe under trappa: kleshenger i den høye delen (åpning 500 × 1650 fra gangen),
+# skohylle i den lave delen (egen åpning 500 × 420), knaggrekke i gangen ved soverom 2.
+[[joinery]]
+name   = "Klesstang under trappa"
+kind   = "rail"
+from   = [5250, 4040]
+to     = [5620, 4040]
+height = 1500
+
+[[joinery]]
+name    = "Skohylle under trappa"
+kind    = "shelf"
+x       = [5260, 6400]
+y       = [3710, 4370]
+heights = [220]
+label   = "sko"
+
+[[joinery]]
+name   = "Knaggrekke gang"
+kind   = "hooks"
+x      = [6250, 6850]           # utenfor sveipet til inngangsdøra
+y      = [2440, 2468]
+height = 1650
+pegs   = 5
+out    = "+y"
+
+# Vedreol på saunaveggen ute i passasjen (under tak). Mellom saunadøra og saunaens
+# avtrekk (y 6415–6515, 1,85 m) – avtrekket holdes fritt. 2,2 m høy: øverste hylle nås
+# med strak arm. Sokkellister på tvers under hver sidevegg (full dybde, luft og vann
+# gjennom), 20 mm fra veggen så massivtreet bak tørker, vinkelbeslag i toppen mot velt.
+[[joinery]]
+name       = "Vedreol"
+kind       = "woodstore"
+level      = "deck"           # står på terrassedekket i passasjen
+x          = [2520, 2920]     # 400 dyp (33 cm ved), 20 mm luft mot saunaveggen
+y          = [4600, 6330]     # fra saunadøra til avtrekket
+height     = 2200
+bays       = 3
+log_length = 330
+fill       = [0.95, 0.75]     # nedre / øvre rom fylt
+label      = "ved"
 
 # ── Sauna ────────────────────────────────────────────────────────────
 #  Isolert «boks» inne i massivtreet (Polhus): panel → lekter → aluminiumsfolie
@@ -791,8 +908,8 @@ max_pump_distance      = 5000
 
 [[heater.inside]]
 name   = "Comfort Control (termostat) + 4G-modem"
-x      = [7950, 7975]                    # på stueveggen, bort fra varmluft og yttervegg
-y      = [2050, 2250]
+x      = [8040, 8240]                    # på endesiden av bokhylla mot åpningen fra gangen
+y      = [2450, 2475]
 z      = 1450
 height = 140
 
@@ -812,6 +929,7 @@ height = 100
 clt              = 60
 height           = 900          # benkehøyde = Bakeheart
 top_line         = 2100         # topp høyskap og overskap
+fronts           = "inset"      # innfelte fronter i flukt med massivtrekantene (kantene rammer inn dørene)
 front            = 19
 front_gap        = 3
 plinth           = 100
@@ -822,16 +940,24 @@ worktop_overhang = 20
 name   = "Høyskap"
 wall   = "x0"                   # står mot stueveggen
 face   = 7950                   # stueveggens flate
-u      = [3650, 4250]           # rett innenfor åpningen fra gangen
-module = 600
-split  = 1050                   # kjøleskap under, matskap over
-fridge = [540, 820, 540]        # integrert kjøleskap (B × H × D) – plassholder
+u      = [3650, 4350]           # rett innenfor åpningen fra gangen – 700 bredt for kjøleskapet
+module = 700
+depth  = 700                    # dypere enn benken: kjøleskapet (607) + luftspalte + innfelt dør
+splits = [900, 1820]            # faste hyller (overkant): kjøleskapet står på 900, hylla over = 900 + 850 + 10 + 60
+
+# Frittstående benkekjøleskap stilt inn i høyskapet, bak egen skapdør.
+# Fronten rett bak den innfelte skapdøra, luft opp bak.
+[kitchen.tall.fridge]
+model     = "Liebherr Re 1400 Pure"
+size      = [550, 850, 607]     # B × H × D (Liebherr)
+bottom    = 900                 # underkant = benkehøyde → hyllene i øyehøyde
+vent      = 60                  # åpen luftspalte bak hele veien (tilluft i sokkel, avtrekk i toppen)
 
 [[kitchen.base]]
 name      = "Benk stuevegg"
 wall      = "x0"
 face      = 7950
-u         = [4250, 7040]        # til bakveggen (hjørnet inngår – blindhjørne)
+u         = [4350, 7040]        # til bakveggen (hjørnet inngår – blindhjørne)
 module    = 600
 
 [[kitchen.base]]
@@ -846,7 +972,7 @@ worktop_u = [8570, 9640]
 name   = "Overskap"
 wall   = "x0"
 face   = 7950
-u      = [4250, 5450]           # ikke over gasskokeplata
+u      = [4350, 5550]           # ikke over gasskokeplata
 module = 600
 bottom = 1450                   # 550 mm over benken
 
@@ -859,6 +985,60 @@ y    = [5700, 6280]
 kind = "sink"
 x    = [8800, 9300]
 y    = [6560, 6960]
+
+# ── Solventilator: holder hytta tørr når den står tom ────────────────
+#  Sunwind AirPlus 100: solfanger med solcelledrevet vifte (6 W, 18 V) som blåser
+#  soloppvarmet uteluft inn (opptil 100 m³/t, Ø110 kanal). Bør vende mot sør –
+#  himmelretningen er ikke avklart, så den står foreløpig på fronten.
+[[air_heaters]]
+name          = "Sunwind AirPlus 100"
+wall          = "front"
+block         = "Hovedhytte"
+center        = 8290        # mellom stueveggen (7900) og stuevinduet (8700)
+bottom        = 994         # toppen (994 + 1006 = 2000) flukter med toppen av soveromsvinduet
+size          = [664, 1006, 85]   # stående: bredde × høyde × dybde (100,6 × 66,4 × 8,5 cm)
+duct          = 110
+duct_from_top = 150         # kanalen går inn nær toppen av panelet (varmest luft)
+grille        = 160         # innerventil
+return_from_bottom = 150    # rør 2 (retur av romluft i varmemodus) nær bunnen av panelet
+thermostat    = [80, 80, 25]   # termostat ved den øverste ventilen (fra manualen) – mål anslått
+thermostat_side = "+"
+
+# Avtrekk høyt på motsatt side av stua: varm, fuktig luft samles høyt. Passiv
+# tallerkenventil inne + veggrist med regnhette og insektnett ute. Ventilen kan
+# stenges når hytta er i bruk om vinteren (unngå trekk).
+[[vents]]
+name    = "Avtrekksventil stuegavl"
+kind    = "Avtrekksventil"
+wall    = "right"
+block   = "Hovedhytte"
+center  = 3600              # midt i gavlen, under mønebjelken
+height  = 3300              # senter over gulv – oppe i gavltrekanten, ca. 0,8 m under mønebjelken
+duct    = 100
+inside  = 150               # justerbar tallerkenventil Ø100
+outside = 180               # veggrist med regnhette og insektnett
+
+# ── Fliser bak vasken: hvite pariserfliser (metrofliser) 75 × 150 ────
+#  Bakveggen fra hjørnet ved stueveggen til brannmuren, fra benkeplata (900) opp til
+#  brannmurhøyden (1200). Bunnen av vindusnisjen over vasken flislegges også.
+[[wall_tiles]]
+name      = "Fliser bak vasken"
+product   = "Hvite pariserfliser 75 × 150, blank"
+wall      = "back"
+block     = "Hovedhytte"
+u         = [7950, 9640]     # stueveggen → brannmuren
+z         = [900, 1200]      # benkeplate → samme høyde som brannmuren
+thickness = 10               # flis + lim
+tile      = [150, 75]        # bredde × høyde, forskjøvet forband
+
+# Samme fliser på brannmurene: siden mot kjøkkenet (der den er synlig over/foran benken)
+# og toppen av begge. Siden mot komfyren beholdes som den er.
+[[tile_cladding]]
+name      = "Fliser brannmur"
+product   = "Hvite pariserfliser 75 × 150, blank"
+firewalls = ["Brannmur benkeende", "Brannmur bakvegg"]
+faces     = { "Brannmur benkeende" = ["-x", "top"], "Brannmur bakvegg" = ["top"] }
+thickness = 10
 
 # ── Gulv: heltre gran på massivtregulvet (Moelven, for uoppvarmede hytter) ──
 #  12–14 % trefuktighet = tilpasset uoppvarmede hytter (Moelven). Heltre eik er
@@ -1220,6 +1400,90 @@ docs = [
 ]
 
 [[products]]
+name     = "Liebherr Re 1400 Pure kjøleskap 125 l"
+supplier = "Hyttetorget"
+category = "Kjøkken"
+variant  = "RE 1400-20, frittstående benkemodell 850 × 550 × 607 mm, stilt inn i høyskapet i arbeidshøyde"
+url      = "https://www.hyttetorget.no/liebherr-re1400"
+unit     = "stk"
+quantity = "fridge"
+notes    = [
+  "Strøm: ca. 90 kWh/år – Hyttetorget målte ca. 250 Wh/døgn; 230 V via inverteren",
+  "Klimaklasse SN-T (10–43 °C): virker ikke som det skal under 10 °C – slås av når hytta står kald",
+  "Frittstående modell i skap: åpen luftspalte bak (60 mm), tilluft i sokkelen og avtrekk i toppen av skapet – sjekk Liebherrs krav i bruksanvisningen",
+  "Fronten står i flukt med skapkanten så kjøleskapsdøra kan åpnes; vendbar dørhengsling – samme side som skapdøra",
+  "Utgående vare (lagertømming) – samme garanti",
+]
+
+[[products]]
+name     = "Sunwind AirPlus 100 solventilator"
+supplier = "Bygghjemme"
+category = "Ventilasjon"
+variant  = "Solfanger med solcelledrevet vifte, 100,6 × 66,4 × 8,5 cm, 19 kg, Ø110 kanal"
+url      = "https://www.bygghjemme.no/hus-och-bygg/varme-og-ventilasjon/ventilationsventiler/tilluftsventil/solventilator-sunwind-airplus-100/p-744244"
+unit     = "stk"
+quantity = "air_heaters"
+notes    = [
+  "Blåser opptil 100 m³/t soloppvarmet uteluft inn – holder den uisolerte hytta tørr når den står tom",
+  "Går bare på egen solcelle (6 W, 18 V) – trenger ikke strøm fra anlegget",
+  "Bør vende mot sør (45–90° helning); plassert på fronten til himmelretningen er avklart",
+  "Justerbart luftinntak: lufting eller oppvarming av innluften; fleksikanal og ventil følger med",
+  "To rør gjennom veggen: rør 1 øverst (varmluft inn), rør 2 nederst (romluft tilbake i varmemodus)",
+  "Varmemodus: friskluftsventilen nederst på panelet stenges og rør 2 åpnes; luftemodus: omvendt",
+  "Termostaten monteres inne ved ventilen – vifta stopper over innstilt temperatur",
+  "Avtrekk: egen avtrekksventil høyt i stuegavlen (se eget produkt)",
+]
+
+[[products]]
+name     = "Avtrekksventil Ø100 – tallerkenventil + veggrist med regnhette"
+supplier = "Ikke valgt (f.eks. Fresh, Systemair, Biltema)"
+category = "Ventilasjon"
+variant  = "Justerbar tallerkenventil Ø100 inne, rør gjennom veggen, veggrist med regnhette og insektnett ute"
+unit     = "sett"
+quantity = "vents"
+notes    = [
+  "Høyt oppe i stuegavlen, på motsatt side av stua fra solventilatoren – fuktig luft samles høyt",
+  "Solventilatoren blåser inn opptil 100 m³/t; et passivt avtrekk Ø100 slipper lufta ut (overtrykk inne)",
+  "Justerbar/stengbar tallerkenventil: struper eller stenger avtrekket når hytta er i bruk om vinteren",
+  "Vurder tilbakeslagsspjeld i kanalen så kald luft ikke trekker inn når solventilatoren står",
+  "Insektnett og regnhette ute; tett rundt røret i massivtreet (dampåpent mot kledningen)",
+]
+
+[[products]]
+name     = "Hvite pariserfliser 75 × 150"
+supplier = "Ikke valgt"
+category = "Kjøkken"
+variant  = "Blanke metrofliser i forskjøvet forband, lys grå fuge – bakvegg ved vasken, vindusnisjen og brannmuren"
+unit     = "m²"
+quantity = "tiles"
+notes    = [
+  "Fra benkeplata opp til brannmurhøyden (1,2 m over gulv), fra stueveggen til brannmuren",
+  "Også brannmuren: siden mot kjøkkenet (over og foran benken) og toppen av begge brannmurene",
+  "Bunnen av vindusnisjen over vasken flislegges også (tar sprut); mengde inkl. 10 % kapp",
+  "Massivtre beveger seg litt: bruk fleksibelt flislim og elastisk fuge mot benkeplate, vindu og vegghjørner",
+]
+
+[[products]]
+name     = "Terrassebord Royal grå, glatt 28 × 220"
+supplier = "Norsk Limtre"
+category = "Uteområde"
+variant  = "Royalimpregnert limtre (5 lameller, stående årringer), glatt overflate"
+url      = "https://www.norsklimtre.no/produkter/terrassebord"
+price    = 494
+unit     = "m²"
+quantity = "deck_boards"
+notes    = [
+  "Pris kr 493,75 per m² inkl. mva (norsklimtre.no); leveringstid 6–8 uker for Royal",
+  "Passasjen og uteterrassen; bordene går på tvers av bjelkene (c/c 600)",
+  "5 mm luft mellom bordene, 2 syrefaste terrasseskruer per bjelke 20 mm fra kant; skrå skrue (25°) i endene",
+  "Endeved og kapp: stryk med god olje",
+  "Legg til ca. 5–10 % kapp ved bestilling",
+]
+docs = [
+  { title = "Monteringsanvisning terrassebord 28×220", url = "https://www.norsklimtre.no/s/Montering-terrassebord.pdf" },
+]
+
+[[products]]
 name     = "ESSE Bakeheart vedkomfyr"
 supplier = "ESSE Skandinavia"
 category = "Varme"
@@ -1335,6 +1599,14 @@ solar           = "#16202c"   # helsvarte paneler
 solar_mount     = "#5f6368"
 solar_equipment = "#2f5f8a"
 window_trim     = "#8b8a84"   # foringer i samme grå
+fridge          = "#f3f3f1"
+clt_furniture   = "#ead3a3"   # massivtre (gran)
+textile         = "#d8d4cc"   # lys lin
+tiles           = "#f4f4f1"   # hvite fliser
+firewood        = "#9a7247"   # kløyvd bjørk/gran
+air_heater      = "#2a2a2c"   # sort aluminiumsramme
+air_heater_glass = "#1c2a3a"  # mørk solfanger/solcelle
+air_vent        = "#e8e8e6"   # hvit innerventil   # Liebherr hvit
 floor_boards    = "#e0c99a"   # heltre gran, ubehandlet
 window_frame    = "#2b2b2d"   # alu-kledd karm/ramme, sort (innvendig farge velges fritt)
 door            = "#3c4044"   # Færder: grå antrasitt RAL 7016
@@ -1371,6 +1643,6 @@ glass        = "#9fc9e6"
 furniture    = "#b8c0c6"
 clt_joinery  = "#f0d9a8"
 clt_loft     = "#e6c995"
-deck         = "#a5835c"
+deck         = "#8b8a84"   # Royal grå (som kledningen)
 railing      = "#9a988f"   # impregnert/grå
 terrain      = "#b3a996"   # grus/pukk

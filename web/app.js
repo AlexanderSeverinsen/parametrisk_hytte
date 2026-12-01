@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
-import { applyWood } from "./wood.js?v=1796146695";
-import { buildEnvironment } from "./environment.js?v=1796146695";
+import { applyTiles, applyWood } from "./wood.js?v=1796154504";
+import { buildEnvironment } from "./environment.js?v=1796154504";
 
 const MODEL = "model/cabin.glb";
 const DATA = "model/cabin.json";
@@ -88,6 +88,7 @@ root.traverse((o) => {
     o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), edgeMat));
   }
   if (String(meta.layer).startsWith("clt") || meta.layer === "floor_boards") applyWood(o, data.finishes ?? [], data.floor);
+  if (meta.layer === "tiles") applyTiles(o, (meta.tile ?? data.tile ?? [150, 75]).map((v) => v / 1000));
 });
 scene.add(root);
 
@@ -290,9 +291,22 @@ function buildUI(d) {
   $("toggle-cutlist").onclick = () => toggle($("cutlist").hidden);
 
   // Floor plan overlay (click the drawing to zoom, Esc to close)
+  let planName = "plantegning";
+  const loadPlan = () => {
+    const f = `model/${planName}.svg`;
+    $("plan-img").src = f + "?" + Date.now();
+    $("plan-open").href = f;
+    $("plan-download").href = f;
+    $("plan-download").download = planName + ".svg";
+    document.querySelectorAll(".plan-tab").forEach((b) => b.classList.toggle("active", b.dataset.plan === planName));
+  };
+  if (!data.has_loft_plan) document.querySelector('.plan-tab[data-plan="plantegning_hems"]')?.remove();
+  document.querySelectorAll(".plan-tab").forEach((b) => {
+    b.onclick = () => { planName = b.dataset.plan; loadPlan(); };
+  });
   const showPlan = (on) => {
     $("plan").hidden = !on;
-    if (on) $("plan-img").src = "model/plantegning.svg?" + Date.now();
+    if (on) loadPlan();
   };
   $("open-plan").onclick = () => showPlan(true);
   $("close-plan").onclick = () => showPlan(false);

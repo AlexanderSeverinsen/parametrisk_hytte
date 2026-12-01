@@ -75,6 +75,8 @@ class Model:
     heater: dict | None = None
     cookstove: dict | None = None
     kitchen: dict | None = None
+    joinery: list = field(default_factory=list)
+    joinery_plan: list = field(default_factory=list)
     door_cuts: list = field(default_factory=list)
     windows: list = field(default_factory=list)
     trim: dict | None = None

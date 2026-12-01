@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from build123d import Pos, Rectangle, Solid, extrude
 
-from .core import box
+from .core import blocks, box, ext_t, opening_block
 from .layout import interior_doors, interior_walls, rooms
 from .roof import _gable_triangle
 from .utilities import _wc
@@ -111,3 +111,84 @@ def _floor_finish(m, z_floor):
         total += area
         m.add(f"Gulvbord {r['name'].lower()}", "floor_boards", solid, kind=ff["product"])
     m.info["floor_boards_m2"] = total
+
+
+# ── Wall tiles (e.g. white metro tiles behind the sink) ─────────────
+def _wall_tiles(m, W, z_floor):
+    """Tile slab on the inside face of an exterior wall over [u0, u1] × [z0, z1] above the
+    floor. Openings are cut out; a window whose bottom lies in the band also gets its
+    bottom reveal tiled (from the wall face to the window frame)."""
+    t = ext_t(m.cfg)
+    win = m.cfg.get("window", {})
+    karm_in = win.get("frame_depth", 105) - win.get("projection", 0)   # karm's inner face, from the outer CLT face
+    for tl in m.cfg.get("wall_tiles", []):
+        wall = tl["wall"]
+        (u0, u1), (za, zb) = sorted(tl["u"]), sorted(tl["z"])
+        th = tl.get("thickness", 10)
+        b = next(bl for bl in blocks(m.cfg) if bl["name"] == tl.get("block", blocks(m.cfg)[-1]["name"]))
+
+        def P(n0, n1, a0, a1, z0_, z1_):
+            """n = distance in from the inner wall face (negative = into the wall)."""
+            if wall == "back":
+                return box(a1 - a0, n1 - n0, z1_ - z0_, a0, W - t - n1, z0_)
+            if wall == "front":
+                return box(a1 - a0, n1 - n0, z1_ - z0_, a0, t + n0, z0_)
+            if wall == "left":
+                return box(n1 - n0, a1 - a0, z1_ - z0_, b["x0"] + t + n0, a0, z0_)
+            return box(n1 - n0, a1 - a0, z1_ - z0_, b["x1"] - t - n1, a0, z0_)
+        slab = P(0, th, u0, u1, z_floor + za, z_floor + zb)
+        area = (u1 - u0) * (zb - za)
+        for o in m.cfg.get("openings", []):
+            if o["wall"] != wall or o.get("level") == "gable" or (opening_block(m.cfg, o) or {}).get("name") != b["name"]:
+                continue
+            oa, ob = o["center"] - o["width"] / 2, o["center"] + o["width"] / 2
+            os_, ot = o["sill"], o["sill"] + o["height"]
+            if ob <= u0 or oa >= u1 or ot <= za or os_ >= zb:
+                continue
+            slab = slab - P(-1, th + 1, oa, ob, z_floor + os_, z_floor + ot)
+            ca, cb = max(oa, u0), min(ob, u1)
+            area -= (cb - ca) * (min(ot, zb) - max(os_, za))
+            if o["kind"] == "window" and za <= os_ < zb:      # tile the bottom reveal up to the frame
+                depth = t - karm_in
+                slab = slab + P(-depth, 0, oa, ob, z_floor + os_, z_floor + os_ + th)
+                area += (ob - oa) * depth
+        m.add(tl["name"], "tiles", slab, kind=tl.get("product", "Fliser"), tile=tl.get("tile", [150, 75]))
+        m.info["tiles_m2"] = m.info.get("tiles_m2", 0) + area / 1e6
+
+
+# ── Tiles on fire walls (the faces turned to the room, and the top) ──
+def _firewall_tiles(m, z_floor):
+    """Tile cladding on cookstove fire walls: the listed faces ("-x", "+x", "-y", "+y",
+    "top"). Where kitchen cabinets/worktop stand against a face, the tiles are cut
+    around them, so only the visible part is tiled."""
+    fws = {f["name"]: f for f in m.cfg.get("cookstove", {}).get("firewalls", [])}
+    kitchen = [p.solid for p in m.parts if p.layer in ("clt_kitchen", "kitchen_front")]
+    for tc in m.cfg.get("tile_cladding", []):
+        th = tc.get("thickness", 10)
+        for fname in tc["firewalls"]:
+            f = fws[fname]
+            (x0, x1), (y0, y1), h = sorted(f["x"]), sorted(f["y"]), f["height"]
+            z0, z1 = z_floor, z_floor + h
+            faces = {"-x": box(th, y1 - y0, h, x0 - th, y0, z0), "+x": box(th, y1 - y0, h, x1, y0, z0),
+                     "-y": box(x1 - x0, th, h, x0, y0 - th, z0), "+y": box(x1 - x0, th, h, x0, y1, z0),
+                     "top": box(x1 - x0, y1 - y0, th, x0, y0, z1)}
+            for face in tc.get("faces", {}).get(fname, []):
+                slab = faces[face]
+                if face == "top":                       # cover the side tiles' edges too
+                    sides = tc.get("faces", {}).get(fname, [])
+                    xa = x0 - (th if "-x" in sides else 0)
+                    xb = x1 + (th if "+x" in sides else 0)
+                    slab = box(xb - xa, y1 - y0, th, xa, y0, z1)
+                bb = slab.bounding_box()
+                for k in kitchen:
+                    kb = k.bounding_box()
+                    if kb.max.X > bb.min.X and kb.min.X < bb.max.X and kb.max.Y > bb.min.Y and kb.min.Y < bb.max.Y \
+                            and kb.max.Z > bb.min.Z and kb.min.Z < bb.max.Z:
+                        zc = z_floor - 1 if kb.min.Z < z_floor + 200 else kb.min.Z - 1   # cabinets: down to the floor
+                        slab = slab - box(kb.max.X - kb.min.X + 2, kb.max.Y - kb.min.Y + 2, kb.max.Z - zc + 1,
+                                          kb.min.X - 1, kb.min.Y - 1, zc)
+                if slab.volume < 1:
+                    continue
+                m.add(f"{tc['name']} – {fname.lower()} ({face})", "tiles", slab, kind=tc.get("product", "Fliser"),
+                      tile=tc.get("tile", [150, 75]))
+                m.info["tiles_m2"] = m.info.get("tiles_m2", 0) + slab.volume / th / 1e6

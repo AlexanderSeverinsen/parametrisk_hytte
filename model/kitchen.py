@@ -143,11 +143,18 @@ def _kitchen(m, z_floor):
         n = max(1, round((u1 - u0) / width))
         return [u0 + i * (u1 - u0) / n for i in range(n + 1)]
 
+    inset = kc.get("fronts", "inset") == "inset"
+
     def carcass(name, run, z0, z1, depth, front_sets, top=False, bottom=True):
+        """Sides at every module boundary, optional top/bottom. Fronts are either inset
+        (flush with the CLT edges, so the 60 mm layered edges frame every door) or
+        overlay (on the face, covering the edges). front_sets = openings (z0, z1)."""
         u0, u1, B = frame(run)
         edges = modules(u0, u1, run.get("module", 600))
-        for i, u in enumerate(edges):                     # sides at every module boundary
+        sides = []
+        for i, u in enumerate(edges):
             ua = u if i == 0 else (u - t if i == len(edges) - 1 else u - t / 2)
+            sides.append(ua)
             m.panel(f"{name} side {i+1}", "Kjøkken", t, depth, z1 - z0,
                     B(ua, ua + t, 0, depth, z0, z1), "clt_kitchen")
         if bottom:
@@ -155,15 +162,20 @@ def _kitchen(m, z_floor):
         if top:
             m.panel(f"{name} topp", "Kjøkken", t, u1 - u0, depth, B(u0, u1, 0, depth, z1 - t, z1), "clt_kitchen")
         for fz0, fz1 in front_sets:                       # fronts per module (and per height band)
-            for a, b in zip(edges, edges[1:]):
-                m.add(f"{name} front", "kitchen_front", B(a + gap, b - gap, depth, depth + ft, fz0 + gap, fz1 - gap))
+            for k, (a, b) in enumerate(zip(edges, edges[1:])):
+                if inset:
+                    a_, b_ = sides[k] + t, sides[k + 1]
+                    m.add(f"{name} front", "kitchen_front", B(a_ + gap, b_ - gap, depth - ft, depth, fz0 + gap, fz1 - gap))
+                else:
+                    m.add(f"{name} front", "kitchen_front", B(a + gap, b - gap, depth, depth + ft, fz0 + gap, fz1 - gap))
 
     for run in kc.get("base", []):
         u0, u1, B = frame(run)
         d = run.get("depth", 600)
         zt = z_floor + kc["height"]
         m.add("Sokkel", "kitchen_front", B(u0, u1, d - setback - ft, d - setback, z_floor, z_floor + plinth))
-        carcass(run["name"], run, z_floor + plinth, zt - t, d, [(z_floor + plinth, zt - t)])
+        zb0, zb1 = z_floor + plinth, zt - t
+        carcass(run["name"], run, zb0, zb1, d, [(zb0 + t, zb1) if inset else (zb0, zb1)])
         ov = kc.get("worktop_overhang", 20)
         m.panel(f"Benkeplate {run['name'].lower()}", "Kjøkken", t, run.get("worktop_u", [u0, u1])[1] - run.get("worktop_u", [u0, u1])[0],
                 d + ov, B(*run.get("worktop_u", [u0, u1]), 0, d + ov, zt - t, zt), "clt_kitchen")
@@ -171,19 +183,33 @@ def _kitchen(m, z_floor):
     for run in kc.get("tall", []):
         d = run.get("depth", 600)
         z1 = z_floor + kc["top_line"]
-        split = z_floor + run.get("split", 1000)
-        carcass(run["name"], run, z_floor + plinth, z1, d, [(z_floor + plinth, split), (split, z1)], top=True)
+        z0 = z_floor + plinth
+        splits = [z_floor + h for h in run.get("splits", [run.get("split", 1000)])]
+        fr = run.get("fridge")
+        vent = fr.get("vent", 60) if isinstance(fr, dict) else 0
         u0, u1, B = frame(run)
+        if inset:                                         # fixed CLT shelves between the doors (top at each split)
+            for zs in splits:
+                m.panel(f"{run['name']} hylle", "Kjøkken", t, u1 - u0 - 2 * t, d - vent,
+                        B(u0 + t, u1 - t, vent, d, zs - t, zs), "clt_kitchen")
+            cuts = [(z0 + t, splits[0] - t)] + [(a, b - t) for a, b in zip(splits, splits[1:])] + [(splits[-1], z1 - t)]
+        else:
+            c = [z0] + splits + [z1]
+            cuts = list(zip(c, c[1:]))
+        carcass(run["name"], run, z0, z1, d, cuts, top=True)
         m.add("Sokkel", "kitchen_front", B(u0, u1, d - setback - ft, d - setback, z_floor, z_floor + plinth))
-        if run.get("fridge"):
-            fw, fh, fd = run["fridge"]
+        if isinstance(fr, dict):
+            _fridge(m, run, fr, B, u0, u1, d, t, z_floor, z1, ft + gap if inset else 0, inset,
+                    ft=ft, setback=setback, splits=run.get("splits", [run.get("split", 1000)]))
+        elif fr:                                          # old placeholder: [B, H, D] at the bottom
+            fw, fh, fd = fr
             m.add("Kjøleskap (integrert)", "kitchen_appliance",
                   B(u0 + t + 5, u0 + t + 5 + fw, 20, 20 + fd, z_floor + plinth + t, z_floor + plinth + t + fh))
         m.kitchen["tall"].append(dict(run, depth=d))
     for run in kc.get("wall_cabinets", []):
         d = run.get("depth", 350)
         z0, z1 = z_floor + run["bottom"], z_floor + kc["top_line"]
-        carcass(run["name"], run, z0, z1, d, [(z0, z1)], top=True)
+        carcass(run["name"], run, z0, z1, d, [(z0 + t, z1 - t) if inset else (z0, z1)], top=True)
         m.kitchen["wall"].append(dict(run, depth=d))
     for f in kc.get("fixtures", []):
         (x0, x1), (y0, y1) = sorted(f["x"]), sorted(f["y"])
@@ -192,3 +218,48 @@ def _kitchen(m, z_floor):
             m.add("Oppvaskkum (stål)", "kitchen_appliance", box(x1 - x0, y1 - y0, 6, x0, y0, z - 4))
         elif f["kind"] == "hob":
             m.add("Gasskokeplate 2 bluss", "kitchen_appliance", box(x1 - x0, y1 - y0, 12, x0, y0, z))
+
+
+def _fridge(m, run, fr, B, u0, u1, d, t, z_floor, z_top, recess=0, inset=False, ft=19, setback=50, splits=()):
+    """Freestanding fridge standing on a shelf inside a tall cabinet, behind the
+    cabinet door. Front flush with the carcass edge so its own door can swing open;
+    the space behind is an open air duct (shelves stop short of the back), with
+    vent grilles in the plinth and at the top of the cabinet."""
+    fw, fh, fd = fr["size"]
+    vent = fr.get("vent", 60)
+    zb = z_floor + fr["bottom"]
+    cu = (u0 + u1) / 2
+    a, b = cu - fw / 2, cu + fw / 2
+    if fw > u1 - u0 - 2 * t - 10:
+        m.warnings.append(f"{fr['model']}: {fw} mm bredt – for bredt for {run['name'].lower()} "
+                          f"({u1 - u0 - 2 * t:.0f} mm innvendig)")
+    if fd + vent + recess > d:
+        m.warnings.append(f"{fr['model']}: trenger {fd + vent + recess} mm dybde (inkl. luftspalte og innfelt dør), "
+                          f"skapet er {d} mm")
+    if not inset:                                    # overlay fronts: shelves under and over the fridge here
+        for z in (zb - t, zb + fh + 10):
+            m.panel(f"{run['name']} hylle", "Kjøkken", t, u1 - u0 - 2 * t, d - vent,
+                    B(u0 + t, u1 - t, vent, d, z, z + t), "clt_kitchen")
+    else:
+        if fr["bottom"] not in splits:
+            m.warnings.append(f"{fr['model']}: står ikke på en hylle – bottom ({fr['bottom']}) må være en av splits {list(splits)}")
+        above = [h for h in splits if h > fr["bottom"]]
+        if above and z_floor + above[0] - t < zb + fh + 5:
+            m.warnings.append(f"{fr['model']}: hylla over kjøleskapet ligger for lavt – sett splits ≥ "
+                              f"{fr['bottom'] + fh + 10 + t}")
+    # Fridge: cabinet, door with a thin gap, recessed grip at the top of the door
+    d_cab = d                                        # carcass depth (front edge of the sides)
+    d = d - recess                                   # front stands just behind the inset cabinet door
+    v0 = d - fd
+    door = 52
+    m.add(fr["model"], "fridge", B(a, b, v0, d - door, zb, zb + fh), kind="Kjøleskap")
+    m.add(f"{fr['model']} (dør)", "fridge", B(a + 2, b - 2, d - door + 3, d, zb + 2, zb + fh - 40))
+    m.add(f"{fr['model']} (håndtaksgrep)", "kitchen_appliance", B(a + 40, b - 40, d - 12, d - 2, zb + fh - 38, zb + fh - 8))
+    m.add(f"{fr['model']} (topp)", "fridge", B(a, b, d - door + 3, d, zb + fh - 36, zb + fh))
+    # Vent grilles: intake in the plinth, exhaust at the top of the cabinet front
+    # on the face of the plinth board and of the top front (inset: flush with the carcass edge)
+    plinth_face = d_cab - setback
+    front_face = d_cab if inset else d_cab + ft
+    m.add("Ventilasjonsrist (sokkel)", "door_hardware", B(a, b, plinth_face, plinth_face + 2, z_floor + 20, z_floor + 80))
+    m.add("Ventilasjonsrist (topp)", "door_hardware", B(a, b, front_face, front_face + 2, z_top - 70, z_top - 20))
+    m.kitchen["fridge"] = dict(model=fr["model"], bottom=fr["bottom"], top=fr["bottom"] + fh)

@@ -50,13 +50,21 @@ const GLSL_NOISE = /* glsl */ `
       col = mix(col, vec3(0.45, 0.30, 0.16), smoothstep(r, r * 0.6, dist));
     }
     // lamella joint (thin darker line)
-    col *= mix(0.86, 1.0, smoothstep(0.0, 0.0025, lu) * smoothstep(w, w - 0.0025, lu));
-    // floor boards: end joints, random lengths 0.9–2.4 m, staggered per board
+    if (uBoards < 0.5) col *= mix(0.86, 1.0, smoothstep(0.0, 0.0025, lu) * smoothstep(w, w - 0.0025, lu));
+    // floor boards: each board its own tone, clear long-side and end joints.
+    // Joint width follows the screen (fwidth) so it never gets thinner than ~1 px.
     if (uBoards > 0.5) {
-      float len = 0.9 + 1.5 * wHash(vec2(k, 5.1));
-      float lv = mod(v + wHash(vec2(k, 9.7)) * 3.0, len);
-      col *= mix(0.80, 1.0, smoothstep(0.0, 0.002, lv) * smoothstep(len, len - 0.002, lv));
-      col *= 0.96 + 0.08 * wHash(vec2(k, floor((v + wHash(vec2(k, 9.7)) * 3.0) / len)));
+      float len = 0.9 + 1.5 * wHash(vec2(k, 5.1));            // random lengths 0.9–2.4 m
+      float vs = v + wHash(vec2(k, 9.7)) * 3.0;                // staggered per board
+      float lv = mod(vs, len);
+      float piece = floor(vs / len);
+      col *= 0.94 + 0.10 * wHash(vec2(k, piece));              // tone per board piece (subtle)
+      float fu = max(fwidth(u), 0.0008), fv = max(fwidth(v), 0.0008);
+      float side = min(lu, w - lu), end = min(lv, len - lv);
+      float js = 1.0 - smoothstep(0.6 * fu, 1.6 * fu, side);   // long-side joint
+      float je = 1.0 - smoothstep(0.6 * fv, 1.6 * fv, end);    // end joint
+      col *= 1.0 - 0.28 * max(js, je);                         // soft joints
+      col *= mix(1.0, 1.02, smoothstep(1.6 * fu, 6.0 * fu, lu) * (1.0 - smoothstep(6.0 * fu, 14.0 * fu, lu)));  // soft bevel highlight
     }
     return col;
   }
@@ -138,5 +146,36 @@ export function applyWood(mesh, finishes, floor = null) {
         diffuseColor.rgb = col;`);
   };
   mat.customProgramCacheKey = () => "wood-" + regions.map((r) => r.type).join(",") + (hasPanel ? "-p" : "") + (boards ? "-b" : "");
+  mesh.material = mat;
+}
+
+// White metro tiles ("pariserfliser") in running bond with light grey grout.
+// Tile size (m) from the data; grout width follows the screen so it never vanishes.
+export function applyTiles(mesh, tile = [0.15, 0.075]) {
+  const mat = mesh.material.clone();
+  const u = { uTile: { value: new THREE.Vector2(tile[0], tile[1]) } };
+  mat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, u);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vTPos;")
+      .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvTPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vTPos; uniform vec2 uTile;")
+      .replace("#include <color_fragment>", `#include <color_fragment>
+        vec3 N = normalize(cross(dFdx(vTPos), dFdy(vTPos)));
+        float a = abs(N.y) < 0.3 ? (abs(N.x) > abs(N.z) ? vTPos.z : vTPos.x) : vTPos.x;
+        float b = abs(N.y) < 0.3 ? vTPos.y : vTPos.z;
+        float row = floor(b / uTile.y);
+        float ua = a / uTile.x + 0.5 * mod(row, 2.0);
+        float fa = fract(ua) * uTile.x, fb = fract(b / uTile.y) * uTile.y;
+        float wa = max(fwidth(a), 0.0012), wb = max(fwidth(b), 0.0012);
+        float ga = 1.0 - smoothstep(0.5 * wa, 1.5 * wa, min(fa, uTile.x - fa));
+        float gb = 1.0 - smoothstep(0.5 * wb, 1.5 * wb, min(fb, uTile.y - fb));
+        float grout = max(ga, gb);
+        vec3 tileCol = vec3(0.96, 0.96, 0.94) * (0.97 + 0.04 * fract(sin(dot(vec2(floor(ua), row), vec2(12.9898, 78.233))) * 43758.5453));
+        diffuseColor.rgb = mix(tileCol, vec3(0.78, 0.78, 0.76), grout);`);
+  };
+  mat.roughness = 0.25;
+  mat.customProgramCacheKey = () => "tiles";
   mesh.material = mat;
 }

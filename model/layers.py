@@ -46,6 +46,8 @@ LAYERS = {
     "glass_smoke":       ("Røkfarget glass", "Vinduer og dører", set()),
     # Interiør og bad
     "floor_boards":      ("Gulvbord (heltre gran)", "Interiør", set()),
+    "clt_furniture":     ("Møbler i massivtre (øy, bokhylle, senger)", "Interiør", set()),
+    "textile":           ("Madrasser og puter", "Interiør", set()),
     "furniture":         ("Møbler", "Interiør", set()),
     "toilet":            ("Toalett", "Bad", set()),
     "shower":            ("Dusj", "Bad", set()),
@@ -53,7 +55,9 @@ LAYERS = {
     # Kjøkken og varme
     "clt_kitchen":       ("Kjøkken (massivtre 60 mm)", "Kjøkken", set()),
     "kitchen_front":     ("Kjøkkenfronter", "Kjøkken", set()),
-    "kitchen_appliance": ("Vask, kokeplate, kjøleskap", "Kjøkken", set()),
+    "kitchen_appliance": ("Vask, kokeplate, beslag", "Kjøkken", set()),
+    "fridge":            ("Kjøleskap", "Kjøkken", set()),
+    "tiles":             ("Fliser (pariserfliser)", "Kjøkken", set()),
     "cookstove":         ("Vedkomfyr", "Varme", set()),
     "cookstove_hob":     ("Komfyr: kokeplate og beslag", "Varme", set()),
     "floor_plate":       ("Gulvplate (ubrennbar)", "Varme", set()),
@@ -71,15 +75,19 @@ LAYERS = {
     "chimney":           ("Pipe", "Sauna", set()),
     "sauna_vent":        ("Ventiler sauna", "Sauna", set()),
     "solar_equipment":   ("Inverter og batteri", "Energi", set()),
+    "air_heater":        ("Solventilator (ramme)", "Ventilasjon", {"outside"}),
+    "air_heater_glass":  ("Solventilator (solfanger og solcelle)", "Ventilasjon", {"outside"}),
+    "air_vent":          ("Ventilasjonskanal og innerventil", "Ventilasjon", set()),
     # Uteområde
     "deck":              ("Terrassedekke", "Uteområde", {"structure", "base"}),
     "railing":           ("Rekkverk og trapp", "Uteområde", {"structure"}),
     "terrain":           ("Planert terreng", "Uteområde", {"structure"}),
+    "firewood":          ("Ved", "Uteområde", set()),
 }
 
 LAYER_LABELS = {k: v[0] for k, v in LAYERS.items()}
 GROUPS = ["Konstruksjon", "Tak", "Fasade", "Vinduer og dører", "Interiør", "Bad", "Kjøkken", "Varme",
-          "Vann og avløp", "Sauna", "Energi", "Uteområde"]
+          "Vann og avløp", "Sauna", "Energi", "Ventilasjon", "Uteområde"]
 assert {v[1] for v in LAYERS.values()} <= set(GROUPS), "ukjent gruppe i LAYERS"
 
 

@@ -201,6 +201,27 @@ def furniture_symbol(p, f):
                 p.ellipse(px, py, 230 if along_x else 170, 170 if along_x else 230, sw=8)
 
 
+def draw_joinery(p, model, level):
+    """Built-in CLT furniture (model.joinery_plan): rectangles, circles (stools), lines."""
+    for j in getattr(model, "joinery_plan", []):
+        if j["level"] != level:
+            continue
+        c = j["coords"]
+        extra = 'stroke-dasharray="40 30"' if j.get("dash") else ""
+        if j["shape"] == "rect":
+            p.rect(*c, fill=j.get("fill", "none"), stroke=FURN, sw=8, extra=extra)
+            if j.get("label"):
+                tall = abs(c[3] - c[1]) > 2.5 * abs(c[2] - c[0])
+                p.text((c[0] + c[2]) / 2, (c[1] + c[3]) / 2, j["label"], size=95, color=DIM,
+                       rotate=-90 if tall else 0)
+        elif j["shape"] == "circle":
+            p.ellipse(c[0], c[1], c[2], c[2], stroke=FURN, sw=8, fill="#fff")
+        elif j["shape"] == "line":
+            p.line((c[0], c[1]), (c[2], c[3]), stroke=FURN, sw=6, extra=extra)
+            if j.get("label"):
+                p.text((c[0] + c[2]) / 2, (c[1] + c[3]) / 2 + 90, j["label"], size=85, color=DIM)
+
+
 # ── Dimensions ───────────────────────────────────────────────────────
 
 def hdim(p, xs, y, ref_y, size=150):
@@ -245,6 +266,7 @@ def floor_plan(model, path: Path):
 
     for f in cfg.get("furniture", []):
         furniture_symbol(p, f)
+    draw_joinery(p, model, "floor")
 
     # Interior walls
     walls = interior_walls(cfg)
@@ -483,6 +505,161 @@ def floor_plan(model, path: Path):
     for k in range(5):
         p.rect(sx + k * 1000, sy, sx + (k + 1) * 1000, sy + 120,
                fill=LINE if k % 2 == 0 else "#fff", stroke=LINE, sw=8)
+    for k in range(6):
+        p.text(sx + k * 1000, sy + 300, f"{k}", size=140, color=DIM, halo=False)
+    p.text(sx + 5000 + 150, sy + 60, "m", size=140, anchor="start", color=DIM, halo=False)
+
+    path.write_text(p.svg())
+    return path
+
+
+# ── Loft plan (hemsplan) ─────────────────────────────────────────────
+def loft_plan(model, path: Path):
+    """Plan cut ~1 m above the hems floor: hems and storage loft with free-height lines,
+    stair opening with railing, ridge beam, gable window, and what is open below."""
+    cfg = model.cfg
+    if not model.loft:
+        return None
+    L, W = cfg["cabin"]["length"], cfg["cabin"]["width"]
+    t, cl = ext_t(cfg), cfg["walls"].get("cladding", 0)
+    lf, i = model.loft, model.info
+    nb = lambda v, d=1: f"{v:.{d}f}".replace(".", ",")
+    p = Plan(L, W, margin=1700, extra_bottom=2300)
+    rf = cfg["roof"]
+    c_lo, c_hi = lf["contours"].get(1000, (lf["ya"], lf["yb"]))      # gables are cut where h ≥ 1 m
+
+    # Roof outline (dashed) and ridge (dash-dot)
+    p.rect(-rf["gable_overhang"], -rf["eave_overhang"], L + rf["gable_overhang"], W + rf["eave_overhang"],
+           stroke=DIM, sw=8, extra='stroke-dasharray="120 80"')
+    p.line((-rf["gable_overhang"], W / 2), (L + rf["gable_overhang"], W / 2), stroke=DIM, sw=6,
+           extra='stroke-dasharray="200 60 30 60"')
+    p.text(L - 500, W / 2 + 120, "møne", size=100, color=DIM)
+
+    # Long walls end below the cut: thin outline. Gables (and bearing walls to the ridge) are cut.
+    for b in blocks(cfg):
+        x0, x1 = b["x0"], b["x1"]
+        p.rect(x0 - cl, -cl, x1 + cl, W + cl, stroke=FURN, sw=6)
+        for gx in (x0 - cl, x1 - t):
+            p.rect(gx, c_lo, gx + t + cl, c_hi, fill=WALL, stroke="none", sw=0)
+    for w in interior_walls(cfg):
+        if w["bearing"] and w["axis"] == "y":
+            h = w["t"] / 2
+            p.rect(w["c"] - h, max(w["a"], c_lo), w["c"] + h, min(w["b"], c_hi), fill=WALL, stroke="none", sw=0)
+
+    # Hems floor with free-height zones
+    x0, x1, ya, yb = lf["x0"], lf["x1"], lf["ya"], lf["yb"]
+    p.rect(x0, ya, x1, yb, fill="#f6eedd", stroke=LINE, sw=10)
+    p.rect(x0, ya, x1, c_lo, fill="#e6e1d8", stroke="none", sw=0)
+    p.rect(x0, c_hi, x1, yb, fill="#e6e1d8", stroke="none", sw=0)
+    for h, (y_lo, y_hi) in sorted(lf["contours"].items()):
+        for y in (y_lo, y_hi):
+            p.line((x0, y), (x1, y), stroke=DIM, sw=6, extra='stroke-dasharray="40 40"')
+        p.text(x0 + 140, y_lo + 110, f"{nb(h / 1000)} m", size=100, anchor="start", color=DIM)
+        p.text(x0 + 140, y_hi - 110, f"{nb(h / 1000)} m", size=100, anchor="start", color=DIM)
+    p.text((x0 + x1) / 2, (ya + c_lo) / 2, "under 1,0 m", size=100, color=DIM)
+    p.text((x0 + x1) / 2, (c_hi + yb) / 2, "under 1,0 m", size=100, color=DIM)
+
+    draw_joinery(p, model, "loft")
+
+    # Ridge beam hanging down into the hems
+    b0, b1, bh = lf["beam"]
+    p.rect(x0, b0, x1, b1, stroke=LINE, sw=6, extra='stroke-dasharray="25 25"')
+
+    # Stair opening with railing
+    if lf.get("hole"):
+        hx0, hx1, hy0, hy1 = lf["hole"]
+        rt = lf["railing"][0]
+        p.rect(hx0, hy0, hx1, hy1, fill="#fff", stroke=LINE, sw=8)
+        st = model.stair
+        if st:
+            mx = (lambda x: 2 * st["xe"] - x) if st.get("direction") == "-x" else (lambda x: x)
+            for k in range(1, st["n"]):
+                fx = mx(st["xs"] + (k - 1) * st["g"])
+                if hx0 < fx < hx1:
+                    p.line((fx, hy0), (fx, hy1), stroke=FURN, sw=5)
+        p.text((hx0 + hx1) / 2, (hy0 + hy1) / 2, "trapp ned", size=110, weight=600)
+        for p_ in model.parts:
+            if p_.name.startswith("Rekkverk trappeåpning"):
+                bb = p_.solid.bounding_box()
+                p.rect(bb.min.X, bb.min.Y, bb.max.X, bb.max.Y, fill=WALL_INT, stroke="none", sw=0)
+
+    # Gable window(s) in the triangle
+    bl = blocks(cfg)
+    for o in cfg.get("openings", []):
+        if o.get("level") != "gable":
+            continue
+        b = opening_block(cfg, o)
+        local = (lambda u, n, b=b: (b["x0"] + n, u)) if o["wall"] == "left" else (lambda u, n, b=b: (b["x1"] - n, u))
+        u0, u1 = o["center"] - o["width"] / 2, o["center"] + o["width"] / 2
+        gap(p, local, u0, u1, -cl, t)
+        window_symbol(p, local, u0, u1, -cl, t)
+        X = local(0, -cl - 120)[0]
+        p.text(X, (u0 + u1) / 2, o["name"].split(" mot")[0].lower(), size=100,
+               anchor="end" if o["wall"] == "left" else "start", color=DIM)
+
+    lx = (x0 + x1) / 2
+    hi15 = lf["contours"].get(1500, (W / 2, W / 2))[1]
+    ty_ = (hi15 + c_hi) / 2 + 150                        # in the band between 1,5 and 1,0 m (back side)
+    p.text(lx, ty_ + 130, "Hems", size=230, weight=700)
+    p.text(lx, ty_ - 160, f"{nb(i['loft_floor_m2'])} m² gulv · {nb(i['loft_usable_m2'])} m² over 1,0 m", size=140)
+    p.text(lx, (b0 + b1) / 2 - 230 if not lf.get("hole") or lf["hole"][3] < b0 else lf["hole"][2] - 200,
+           f"mønebjelke: fri høyde {nb(bh / 1000, 2)} m · maks {nb(i['loft_max_h'] / 1000, 2)} m",
+           size=110, color=DIM)
+
+    # Storage loft with ladder
+    if model.storage_loft:
+        sl = model.storage_loft
+        p.rect(sl["x0"], sl["y0"], sl["x1"], sl["y1"], fill="#f6eedd", stroke=LINE, sw=10)
+        p.text((sl["x0"] + sl["x1"]) / 2, (sl["y0"] + sl["y1"]) / 2 + 150, "Bodhems", size=190, weight=700)
+        p.text((sl["x0"] + sl["x1"]) / 2, (sl["y0"] + sl["y1"]) / 2 - 100,
+               f"{nb(i.get('storage_loft_m2', 0))} m² · maks {nb(i.get('storage_loft_max_h', 0) / 1000, 2)} m",
+               size=120)
+        ld = (cfg.get("storage_loft") or {}).get("ladder")
+        if ld:
+            lx0, lx1 = sorted(ld["x"])
+            fy = ld["wall_face_y"]
+            off = ld.get("offset", 150)
+            ya_, yb_ = (fy - off - 70, fy - off) if ld.get("side", "-y") == "-y" else (fy + off, fy + off + 70)
+            p.rect(lx0, ya_, lx1, yb_, stroke=LINE, sw=8)
+            for k in range(1, 4):
+                xx = lx0 + k * (lx1 - lx0) / 4
+                p.line((xx, ya_), (xx, yb_), stroke=LINE, sw=5)
+            p.text(lx1 + 100, (ya_ + yb_) / 2, "stige", size=100, anchor="start", color=DIM)
+
+    # What lies below / is open (labels only)
+    for r in model.rooms:
+        rx0, ry0, rx1, ry1 = r["bounds"]
+        cx, cy = (rx0 + rx1) / 2, (ry0 + ry1) / 2
+        inside_loft = x0 - 10 <= cx <= x1 + 10
+        in_storage = model.storage_loft and model.storage_loft["x0"] <= cx <= model.storage_loft["x1"] \
+            and model.storage_loft["y0"] <= cy <= model.storage_loft["y1"]
+        if inside_loft or in_storage:
+            continue
+        if model.sauna and r["name"] == cfg.get("sauna", {}).get("room"):
+            note = f"himling massivtre {nb(model.sauna['height'] / 1000)} m"
+        else:
+            note = "åpent til taket"
+        p.text(cx, cy + 100, r["name"], size=150, weight=600, color=DIM)
+        p.text(cx, cy - 110, note, size=110, color=DIM)
+    for a, b in passages(cfg):
+        p.text((a + b) / 2, W / 2, "passasje (tak over)", size=130, rotate=-90, color=DIM)
+
+    # Dimensions
+    hdim(p, [x0, x1, *([model.storage_loft["x0"], model.storage_loft["x1"]] if model.storage_loft else [])],
+         -cl - 650, -cl)
+    hdim(p, [0, L], -cl - 1200, -cl)
+    vdim(p, [ya, yb, *sorted({y for v in lf["contours"].values() for y in v})], L + cl + 1000, L + cl)
+    vdim(p, [0, W], -cl - 650, -cl)
+
+    # Title block
+    ty = -cl - 2500
+    p.text(0, ty, cfg["cabin"]["name"] + " – plantegning hems", size=300, weight=700, anchor="start")
+    p.text(0, ty - 380, f"snitt ca. 1 m over hemsgulvet (+{nb(lf['level'] / 1000, 2)} m over bakken)   ·   "
+           f"stiplede linjer = fri høyde til taket   ·   hems og bodhems teller ikke i BRA (fri høyde under 1,9 m)",
+           size=150, anchor="start", color=DIM)
+    sx, sy = L - 5000, ty - 150
+    for k in range(5):
+        p.rect(sx + k * 1000, sy, sx + (k + 1) * 1000, sy + 120, fill=LINE if k % 2 == 0 else "#fff", stroke=LINE, sw=8)
     for k in range(6):
         p.text(sx + k * 1000, sy + 300, f"{k}", size=140, color=DIM, halo=False)
     p.text(sx + 5000 + 150, sy + 60, "m", size=140, anchor="start", color=DIM, halo=False)

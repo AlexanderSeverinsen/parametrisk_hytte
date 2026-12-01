@@ -8,6 +8,7 @@
   "floor_level": 665,
   "wall_top": 3065,
   "piers": 24,
+  "deck_boards_m2": 45.22,
   "deck_step": 112,
   "open_deck_m2": 29.27,
   "open_deck_height": 453,
@@ -41,6 +42,7 @@
   "storage_loft_edge_h": 640.6,
   "storage_ladder_rungs": 8,
   "floor_boards_m2": 40.27,
+  "tiles_m2": 1.11,
   "solar_kwp": 0.9,
   "solar_panels": 2,
   "shower_nozzle": 2000,
@@ -57,8 +59,8 @@
   "bya_m2": 86.69,
   "wall_out": 103,
   "bra_m2": 57.52,
-  "clt_m3": 63.59,
-  "clt_gross_m2": 460.08
+  "clt_m3": 65.77,
+  "clt_gross_m2": 496.49
  },
  "areas_m2": {
   "Gulv (massivtre)": 64.8,
@@ -178,13 +180,17 @@
   "door_hardware": "Håndtak, hengsler og knapper",
   "glass_smoke": "Røkfarget glass",
   "floor_boards": "Gulvbord (heltre gran)",
+  "clt_furniture": "Møbler i massivtre (øy, bokhylle, senger)",
+  "textile": "Madrasser og puter",
   "furniture": "Møbler",
   "toilet": "Toalett",
   "shower": "Dusj",
   "shower_detail": "Bøtte og slange",
   "clt_kitchen": "Kjøkken (massivtre 60 mm)",
   "kitchen_front": "Kjøkkenfronter",
-  "kitchen_appliance": "Vask, kokeplate, kjøleskap",
+  "kitchen_appliance": "Vask, kokeplate, beslag",
+  "fridge": "Kjøleskap",
+  "tiles": "Fliser (pariserfliser)",
   "cookstove": "Vedkomfyr",
   "cookstove_hob": "Komfyr: kokeplate og beslag",
   "floor_plate": "Gulvplate (ubrennbar)",
@@ -200,16 +206,22 @@
   "chimney": "Pipe",
   "sauna_vent": "Ventiler sauna",
   "solar_equipment": "Inverter og batteri",
+  "air_heater": "Solventilator (ramme)",
+  "air_heater_glass": "Solventilator (solfanger og solcelle)",
+  "air_vent": "Ventilasjonskanal og innerventil",
   "deck": "Terrassedekke",
   "railing": "Rekkverk og trapp",
-  "terrain": "Planert terreng"
+  "terrain": "Planert terreng",
+  "firewood": "Ved"
  },
  "presets": {
   "exterior": null,
   "interior": [
+   "air_vent",
    "biomottak",
    "chimney",
    "clt_floor",
+   "clt_furniture",
    "clt_interior",
    "clt_joinery",
    "clt_kitchen",
@@ -221,9 +233,11 @@
    "door_frame",
    "door_hardware",
    "firewall",
+   "firewood",
    "floor_boards",
    "floor_plate",
    "foundation",
+   "fridge",
    "furniture",
    "glass",
    "glass_smoke",
@@ -243,14 +257,18 @@
    "solar_equipment",
    "stove",
    "terrain",
+   "textile",
+   "tiles",
    "toilet",
    "water",
    "window_frame"
   ],
   "loft": [
+   "air_vent",
    "biomottak",
    "chimney",
    "clt_floor",
+   "clt_furniture",
    "clt_interior",
    "clt_joinery",
    "clt_kitchen",
@@ -263,9 +281,11 @@
    "door_frame",
    "door_hardware",
    "firewall",
+   "firewood",
    "floor_boards",
    "floor_plate",
    "foundation",
+   "fridge",
    "furniture",
    "glass",
    "glass_smoke",
@@ -285,6 +305,8 @@
    "solar_equipment",
    "stove",
    "terrain",
+   "textile",
+   "tiles",
    "toilet",
    "water",
    "window_frame"
@@ -358,6 +380,8 @@
    "Interiør",
    [
     "floor_boards",
+    "clt_furniture",
+    "textile",
     "furniture"
    ]
   ],
@@ -374,7 +398,9 @@
    [
     "clt_kitchen",
     "kitchen_front",
-    "kitchen_appliance"
+    "kitchen_appliance",
+    "fridge",
+    "tiles"
    ]
   ],
   [
@@ -416,11 +442,20 @@
    ]
   ],
   [
+   "Ventilasjon",
+   [
+    "air_heater",
+    "air_heater_glass",
+    "air_vent"
+   ]
+  ],
+  [
    "Uteområde",
    [
     "deck",
     "railing",
-    "terrain"
+    "terrain",
+    "firewood"
    ]
   ]
  ],
@@ -428,6 +463,11 @@
   "board": 95,
   "direction": "x"
  },
+ "tile": [
+  150,
+  75
+ ],
+ "has_loft_plan": true,
  "rooms": [
   {
    "name": "Teknisk rom",
@@ -847,6 +887,103 @@
    "cost": null
   },
   {
+   "name": "Liebherr Re 1400 Pure kjøleskap 125 l",
+   "supplier": "Hyttetorget",
+   "category": "Kjøkken",
+   "variant": "RE 1400-20, frittstående benkemodell 850 × 550 × 607 mm, stilt inn i høyskapet i arbeidshøyde",
+   "url": "https://www.hyttetorget.no/liebherr-re1400",
+   "unit": "stk",
+   "quantity": "fridge",
+   "notes": [
+    "Strøm: ca. 90 kWh/år – Hyttetorget målte ca. 250 Wh/døgn; 230 V via inverteren",
+    "Klimaklasse SN-T (10–43 °C): virker ikke som det skal under 10 °C – slås av når hytta står kald",
+    "Frittstående modell i skap: åpen luftspalte bak (60 mm), tilluft i sokkelen og avtrekk i toppen av skapet – sjekk Liebherrs krav i bruksanvisningen",
+    "Fronten står i flukt med skapkanten så kjøleskapsdøra kan åpnes; vendbar dørhengsling – samme side som skapdøra",
+    "Utgående vare (lagertømming) – samme garanti"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Sunwind AirPlus 100 solventilator",
+   "supplier": "Bygghjemme",
+   "category": "Ventilasjon",
+   "variant": "Solfanger med solcelledrevet vifte, 100,6 × 66,4 × 8,5 cm, 19 kg, Ø110 kanal",
+   "url": "https://www.bygghjemme.no/hus-och-bygg/varme-og-ventilasjon/ventilationsventiler/tilluftsventil/solventilator-sunwind-airplus-100/p-744244",
+   "unit": "stk",
+   "quantity": "air_heaters",
+   "notes": [
+    "Blåser opptil 100 m³/t soloppvarmet uteluft inn – holder den uisolerte hytta tørr når den står tom",
+    "Går bare på egen solcelle (6 W, 18 V) – trenger ikke strøm fra anlegget",
+    "Bør vende mot sør (45–90° helning); plassert på fronten til himmelretningen er avklart",
+    "Justerbart luftinntak: lufting eller oppvarming av innluften; fleksikanal og ventil følger med",
+    "To rør gjennom veggen: rør 1 øverst (varmluft inn), rør 2 nederst (romluft tilbake i varmemodus)",
+    "Varmemodus: friskluftsventilen nederst på panelet stenges og rør 2 åpnes; luftemodus: omvendt",
+    "Termostaten monteres inne ved ventilen – vifta stopper over innstilt temperatur",
+    "Avtrekk: egen avtrekksventil høyt i stuegavlen (se eget produkt)"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Avtrekksventil Ø100 – tallerkenventil + veggrist med regnhette",
+   "supplier": "Ikke valgt (f.eks. Fresh, Systemair, Biltema)",
+   "category": "Ventilasjon",
+   "variant": "Justerbar tallerkenventil Ø100 inne, rør gjennom veggen, veggrist med regnhette og insektnett ute",
+   "unit": "sett",
+   "quantity": "vents",
+   "notes": [
+    "Høyt oppe i stuegavlen, på motsatt side av stua fra solventilatoren – fuktig luft samles høyt",
+    "Solventilatoren blåser inn opptil 100 m³/t; et passivt avtrekk Ø100 slipper lufta ut (overtrykk inne)",
+    "Justerbar/stengbar tallerkenventil: struper eller stenger avtrekket når hytta er i bruk om vinteren",
+    "Vurder tilbakeslagsspjeld i kanalen så kald luft ikke trekker inn når solventilatoren står",
+    "Insektnett og regnhette ute; tett rundt røret i massivtreet (dampåpent mot kledningen)"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Hvite pariserfliser 75 × 150",
+   "supplier": "Ikke valgt",
+   "category": "Kjøkken",
+   "variant": "Blanke metrofliser i forskjøvet forband, lys grå fuge – bakvegg ved vasken, vindusnisjen og brannmuren",
+   "unit": "m²",
+   "quantity": "tiles",
+   "notes": [
+    "Fra benkeplata opp til brannmurhøyden (1,2 m over gulv), fra stueveggen til brannmuren",
+    "Også brannmuren: siden mot kjøkkenet (over og foran benken) og toppen av begge brannmurene",
+    "Bunnen av vindusnisjen over vasken flislegges også (tar sprut); mengde inkl. 10 % kapp",
+    "Massivtre beveger seg litt: bruk fleksibelt flislim og elastisk fuge mot benkeplate, vindu og vegghjørner"
+   ],
+   "qty": 1.2,
+   "cost": null
+  },
+  {
+   "name": "Terrassebord Royal grå, glatt 28 × 220",
+   "supplier": "Norsk Limtre",
+   "category": "Uteområde",
+   "variant": "Royalimpregnert limtre (5 lameller, stående årringer), glatt overflate",
+   "url": "https://www.norsklimtre.no/produkter/terrassebord",
+   "price": 494,
+   "unit": "m²",
+   "quantity": "deck_boards",
+   "notes": [
+    "Pris kr 493,75 per m² inkl. mva (norsklimtre.no); leveringstid 6–8 uker for Royal",
+    "Passasjen og uteterrassen; bordene går på tvers av bjelkene (c/c 600)",
+    "5 mm luft mellom bordene, 2 syrefaste terrasseskruer per bjelke 20 mm fra kant; skrå skrue (25°) i endene",
+    "Endeved og kapp: stryk med god olje",
+    "Legg til ca. 5–10 % kapp ved bestilling"
+   ],
+   "docs": [
+    {
+     "title": "Monteringsanvisning terrassebord 28×220",
+     "url": "https://www.norsklimtre.no/s/Montering-terrassebord.pdf"
+    }
+   ],
+   "qty": 45.2,
+   "cost": 22300.0
+  },
+  {
    "name": "ESSE Bakeheart vedkomfyr",
    "supplier": "ESSE Skandinavia",
    "category": "Varme",
@@ -991,7 +1128,7 @@
     "Pris beregnes på brutto areal (inkl. utsparinger for vinduer og dører)",
     "Synlig overflate fra fabrikk maks 3150 mm bred, slipt med 80 korning"
    ],
-   "qty": 460.1,
+   "qty": 496.5,
    "cost": null
   }
  ],
@@ -1792,31 +1929,22 @@
    "net_m2": 0.44
   },
   {
-   "name": "Benk stuevegg side 6",
-   "kind": "Kjøkken",
-   "thickness": 60,
-   "length": 740,
-   "width": 600,
-   "gross_m2": 0.44,
-   "net_m2": 0.44
-  },
-  {
    "name": "Benk stuevegg bunn",
    "kind": "Kjøkken",
    "thickness": 60,
-   "length": 2790,
+   "length": 2690,
    "width": 600,
-   "gross_m2": 1.67,
-   "net_m2": 1.67
+   "gross_m2": 1.61,
+   "net_m2": 1.61
   },
   {
    "name": "Benkeplate benk stuevegg",
    "kind": "Kjøkken",
    "thickness": 60,
-   "length": 2790,
+   "length": 2690,
    "width": 620,
-   "gross_m2": 1.73,
-   "net_m2": 1.73
+   "gross_m2": 1.67,
+   "net_m2": 1.67
   },
   {
    "name": "Benk bakvegg side 1",
@@ -1864,40 +1992,58 @@
    "net_m2": 0.66
   },
   {
+   "name": "Høyskap hylle",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 640,
+   "width": 580,
+   "gross_m2": 0.37,
+   "net_m2": 0.37
+  },
+  {
+   "name": "Høyskap hylle",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 640,
+   "width": 580,
+   "gross_m2": 0.37,
+   "net_m2": 0.37
+  },
+  {
    "name": "Høyskap side 1",
    "kind": "Kjøkken",
    "thickness": 60,
    "length": 2000,
-   "width": 600,
-   "gross_m2": 1.2,
-   "net_m2": 1.2
+   "width": 700,
+   "gross_m2": 1.4,
+   "net_m2": 1.4
   },
   {
    "name": "Høyskap side 2",
    "kind": "Kjøkken",
    "thickness": 60,
    "length": 2000,
-   "width": 600,
-   "gross_m2": 1.2,
-   "net_m2": 1.2
+   "width": 700,
+   "gross_m2": 1.4,
+   "net_m2": 1.4
   },
   {
    "name": "Høyskap bunn",
    "kind": "Kjøkken",
    "thickness": 60,
-   "length": 600,
-   "width": 600,
-   "gross_m2": 0.36,
-   "net_m2": 0.36
+   "length": 700,
+   "width": 700,
+   "gross_m2": 0.49,
+   "net_m2": 0.49
   },
   {
    "name": "Høyskap topp",
    "kind": "Kjøkken",
    "thickness": 60,
-   "length": 600,
-   "width": 600,
-   "gross_m2": 0.36,
-   "net_m2": 0.36
+   "length": 700,
+   "width": 700,
+   "gross_m2": 0.49,
+   "net_m2": 0.49
   },
   {
    "name": "Overskap side 1",
@@ -1943,6 +2089,618 @@
    "width": 350,
    "gross_m2": 0.42,
    "net_m2": 0.42
+  },
+  {
+   "name": "Kjøkkenøy – benkeplate",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2600,
+   "width": 1000,
+   "gross_m2": 2.6,
+   "net_m2": 2.6
+  },
+  {
+   "name": "Kjøkkenøy – endevegg 1",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 840,
+   "width": 400,
+   "gross_m2": 0.34,
+   "net_m2": 0.34
+  },
+  {
+   "name": "Kjøkkenøy – endevegg 2",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 840,
+   "width": 400,
+   "gross_m2": 0.34,
+   "net_m2": 0.34
+  },
+  {
+   "name": "Kjøkkenøy – rygg mot krakkene",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2480,
+   "width": 840,
+   "gross_m2": 2.08,
+   "net_m2": 2.08
+  },
+  {
+   "name": "Kjøkkenøy – hylle 1",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2480,
+   "width": 340,
+   "gross_m2": 0.84,
+   "net_m2": 0.84
+  },
+  {
+   "name": "Kjøkkenøy – hylle 2",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2480,
+   "width": 340,
+   "gross_m2": 0.84,
+   "net_m2": 0.84
+  },
+  {
+   "name": "Bokhylle – side 1",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2100,
+   "width": 300,
+   "gross_m2": 0.63,
+   "net_m2": 0.63
+  },
+  {
+   "name": "Bokhylle – side 2",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2100,
+   "width": 300,
+   "gross_m2": 0.63,
+   "net_m2": 0.63
+  },
+  {
+   "name": "Bokhylle – side 3",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2100,
+   "width": 300,
+   "gross_m2": 0.63,
+   "net_m2": 0.63
+  },
+  {
+   "name": "Bokhylle – side 4",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2100,
+   "width": 300,
+   "gross_m2": 0.63,
+   "net_m2": 0.63
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Bokhylle – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 603,
+   "width": 300,
+   "gross_m2": 0.18,
+   "net_m2": 0.18
+  },
+  {
+   "name": "Seng soverom 2 – hodegavl",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1520,
+   "width": 900,
+   "gross_m2": 1.37,
+   "net_m2": 1.37
+  },
+  {
+   "name": "Seng soverom 2 – sengebunn",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2020,
+   "width": 1520,
+   "gross_m2": 3.07,
+   "net_m2": 3.07
+  },
+  {
+   "name": "Seng soverom 2 – tverrvange 1",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1320,
+   "width": 340,
+   "gross_m2": 0.45,
+   "net_m2": 0.45
+  },
+  {
+   "name": "Seng soverom 2 – tverrvange 2",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1320,
+   "width": 340,
+   "gross_m2": 0.45,
+   "net_m2": 0.45
+  },
+  {
+   "name": "Seng soverom 2 – tverrvange 3",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1320,
+   "width": 340,
+   "gross_m2": 0.45,
+   "net_m2": 0.45
+  },
+  {
+   "name": "Nattbord soverom 2 – topp",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 400,
+   "width": 400,
+   "gross_m2": 0.16,
+   "net_m2": 0.16
+  },
+  {
+   "name": "Nattbord soverom 2 – bunn",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 400,
+   "width": 400,
+   "gross_m2": 0.16,
+   "net_m2": 0.16
+  },
+  {
+   "name": "Nattbord soverom 2 – side",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 400,
+   "width": 330,
+   "gross_m2": 0.13,
+   "net_m2": 0.13
+  },
+  {
+   "name": "Nattbord soverom 2 – side",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 400,
+   "width": 330,
+   "gross_m2": 0.13,
+   "net_m2": 0.13
+  },
+  {
+   "name": "Seng soverom 1 – hodegavl",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1620,
+   "width": 900,
+   "gross_m2": 1.46,
+   "net_m2": 1.46
+  },
+  {
+   "name": "Seng soverom 1 – sengebunn",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2020,
+   "width": 1620,
+   "gross_m2": 3.27,
+   "net_m2": 3.27
+  },
+  {
+   "name": "Seng soverom 1 – tverrvange 1",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1420,
+   "width": 340,
+   "gross_m2": 0.48,
+   "net_m2": 0.48
+  },
+  {
+   "name": "Seng soverom 1 – tverrvange 2",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1420,
+   "width": 340,
+   "gross_m2": 0.48,
+   "net_m2": 0.48
+  },
+  {
+   "name": "Seng soverom 1 – tverrvange 3",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1420,
+   "width": 340,
+   "gross_m2": 0.48,
+   "net_m2": 0.48
+  },
+  {
+   "name": "Nattbord soverom 1 – topp",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 400,
+   "width": 400,
+   "gross_m2": 0.16,
+   "net_m2": 0.16
+  },
+  {
+   "name": "Nattbord soverom 1 – bunn",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 400,
+   "width": 400,
+   "gross_m2": 0.16,
+   "net_m2": 0.16
+  },
+  {
+   "name": "Nattbord soverom 1 – side",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 400,
+   "width": 330,
+   "gross_m2": 0.13,
+   "net_m2": 0.13
+  },
+  {
+   "name": "Nattbord soverom 1 – side",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 400,
+   "width": 330,
+   "gross_m2": 0.13,
+   "net_m2": 0.13
+  },
+  {
+   "name": "Seng hems – sengebunn",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2020,
+   "width": 1420,
+   "gross_m2": 2.87,
+   "net_m2": 2.87
+  },
+  {
+   "name": "Seng hems – tverrvange 1",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1220,
+   "width": 190,
+   "gross_m2": 0.23,
+   "net_m2": 0.23
+  },
+  {
+   "name": "Seng hems – tverrvange 2",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1220,
+   "width": 190,
+   "gross_m2": 0.23,
+   "net_m2": 0.23
+  },
+  {
+   "name": "Seng hems – tverrvange 3",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1220,
+   "width": 190,
+   "gross_m2": 0.23,
+   "net_m2": 0.23
+  },
+  {
+   "name": "Skohylle under trappa 1",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1140,
+   "width": 660,
+   "gross_m2": 0.75,
+   "net_m2": 0.75
+  },
+  {
+   "name": "Vedreol – sokkel 1",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 400,
+   "width": 100,
+   "gross_m2": 0.04,
+   "net_m2": 0.04
+  },
+  {
+   "name": "Vedreol – sokkel 2",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 400,
+   "width": 100,
+   "gross_m2": 0.04,
+   "net_m2": 0.04
+  },
+  {
+   "name": "Vedreol – sokkel 3",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 400,
+   "width": 100,
+   "gross_m2": 0.04,
+   "net_m2": 0.04
+  },
+  {
+   "name": "Vedreol – sokkel 4",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 400,
+   "width": 100,
+   "gross_m2": 0.04,
+   "net_m2": 0.04
+  },
+  {
+   "name": "Vedreol – side 1",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2100,
+   "width": 400,
+   "gross_m2": 0.84,
+   "net_m2": 0.84
+  },
+  {
+   "name": "Vedreol – side 2",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2100,
+   "width": 400,
+   "gross_m2": 0.84,
+   "net_m2": 0.84
+  },
+  {
+   "name": "Vedreol – side 3",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2100,
+   "width": 400,
+   "gross_m2": 0.84,
+   "net_m2": 0.84
+  },
+  {
+   "name": "Vedreol – side 4",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2100,
+   "width": 400,
+   "gross_m2": 0.84,
+   "net_m2": 0.84
+  },
+  {
+   "name": "Vedreol – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 497,
+   "width": 400,
+   "gross_m2": 0.2,
+   "net_m2": 0.2
+  },
+  {
+   "name": "Vedreol – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 497,
+   "width": 400,
+   "gross_m2": 0.2,
+   "net_m2": 0.2
+  },
+  {
+   "name": "Vedreol – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 497,
+   "width": 400,
+   "gross_m2": 0.2,
+   "net_m2": 0.2
+  },
+  {
+   "name": "Vedreol – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 497,
+   "width": 400,
+   "gross_m2": 0.2,
+   "net_m2": 0.2
+  },
+  {
+   "name": "Vedreol – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 497,
+   "width": 400,
+   "gross_m2": 0.2,
+   "net_m2": 0.2
+  },
+  {
+   "name": "Vedreol – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 497,
+   "width": 400,
+   "gross_m2": 0.2,
+   "net_m2": 0.2
+  },
+  {
+   "name": "Vedreol – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 497,
+   "width": 400,
+   "gross_m2": 0.2,
+   "net_m2": 0.2
+  },
+  {
+   "name": "Vedreol – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 497,
+   "width": 400,
+   "gross_m2": 0.2,
+   "net_m2": 0.2
+  },
+  {
+   "name": "Vedreol – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 497,
+   "width": 400,
+   "gross_m2": 0.2,
+   "net_m2": 0.2
   }
  ],
  "colors": {
@@ -1962,6 +2720,14 @@
   "solar_mount": "#5f6368",
   "solar_equipment": "#2f5f8a",
   "window_trim": "#8b8a84",
+  "fridge": "#f3f3f1",
+  "clt_furniture": "#ead3a3",
+  "textile": "#d8d4cc",
+  "tiles": "#f4f4f1",
+  "firewood": "#9a7247",
+  "air_heater": "#2a2a2c",
+  "air_heater_glass": "#1c2a3a",
+  "air_vent": "#e8e8e6",
   "floor_boards": "#e0c99a",
   "window_frame": "#2b2b2d",
   "door": "#3c4044",
@@ -1998,7 +2764,7 @@
   "furniture": "#b8c0c6",
   "clt_joinery": "#f0d9a8",
   "clt_loft": "#e6c995",
-  "deck": "#a5835c",
+  "deck": "#8b8a84",
   "railing": "#9a988f",
   "terrain": "#b3a996"
  }

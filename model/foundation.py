@@ -42,15 +42,56 @@ def _floor(m, L, W, z_pier, z_beam, ys, fl):
     # a step below the indoor floors so water stays out
     pc = m.cfg.get("passage", {})
     jb, jh = pc.get("joist", [48, 198])
-    deck = pc.get("deck", 28)
+    deck = deck_thickness(m.cfg)
     for a, b in passages(m.cfg):
         for y0, y1 in zip(ys, ys[1:]):
             y0, y1 = y0 + bb / 2, y1 - bb / 2
             for x in spaced(a, b, pc.get("joist_spacing", 600), jb):
                 m.board("Passasje", "Terrassebjelke", (jb, jh), y1 - y0, box(jb, y1 - y0, jh, x, y0, z_beam - jh))
-        m.add("Terrassedekke passasje", "deck", box(b - a, W, deck, a, 0, z_beam))
+        # joists run along y here, so passage boards (along x, ≤ 2,5 m) need no joints
+        _deck_boards(m, "Terrassebord passasje", a, b, 0, W, z_beam,
+                     [x + jb / 2 for x in spaced(a, b, pc.get("joist_spacing", 600), jb)])
         m.area("Terrassedekke", (b - a) * W / 1e6)
     m.info["deck_step"] = t - deck
+
+
+def deck_thickness(cfg):
+    """Deck board thickness: [deck_boards].board if given, else [passage].deck."""
+    db = cfg.get("deck_boards")
+    return db["board"][0] if db and "board" in db else cfg.get("passage", {}).get("deck", 28)
+
+
+def _deck_boards(m, name, x0, x1, y0, y1, z, joists=()):
+    """Individual deck boards running along x (across joists that run along y), with
+    the gap from [deck_boards]. Rows longer than the board length are split with
+    staggered joints, each joint centred on the nearest joist."""
+    db = m.cfg.get("deck_boards", {})
+    th, w = deck_thickness(m.cfg), db.get("board", [28, 220])[1]
+    gap, max_len = db.get("gap", 5), db.get("max_length", 4800)
+    joists = sorted(joists)
+    k, y = 0, y0
+    while y < y1 - 20:
+        bw = min(w, y1 - y)
+        cuts = [x0]
+        target = x0 + (max_len / 2 if k % 2 else max_len)
+        while x1 - cuts[-1] > max_len:
+            near = [j for j in joists if cuts[-1] + 600 < j <= min(target, cuts[-1] + max_len)]
+            c = near[-1] if near else cuts[-1] + max_len
+            cuts.append(c)
+            target = c + max_len
+        cuts.append(x1)
+        if len(cuts) > 2 and x1 - cuts[-2] < 1200:      # no stubby last board: move the last joint back
+            lo, hi = cuts[-3] + 1200, x1 - 1200
+            mid = (cuts[-3] + x1) / 2
+            cand = [j for j in joists if lo <= j <= hi] or [mid]
+            cuts[-2] = min(cand, key=lambda j: abs(j - mid))
+        for a, b in zip(cuts, cuts[1:]):
+            aa = a + (gap / 2 if a != x0 else 0)
+            bb_ = b - (gap / 2 if b != x1 else 0)
+            m.add(name, "deck", box(bb_ - aa, bw, th, aa, y, z), kind=db.get("product", "Terrassebord"))
+        m.info["deck_boards_m2"] = m.info.get("deck_boards_m2", 0) + (x1 - x0) * bw / 1e6
+        y += w + gap
+        k += 1
 
 
 def _open_deck(m, z_pier, z_beam, ys):
@@ -63,7 +104,7 @@ def _open_deck(m, z_pier, z_beam, ys):
     fl, pc = m.cfg["floor"], m.cfg.get("passage", {})
     bb, bh = od.get("beam", fl["beam"])
     jb, jh = pc.get("joist", [48, 198])
-    deck = pc.get("deck", 28)
+    deck = deck_thickness(m.cfg)
     L, wo = m.cfg["cabin"]["length"], wall_out(m.cfg)
     x0, x1 = (-wo, L + wo) if od["x"] == "full" else sorted(od["x"])
     depth, ins = od["depth"], od.get("pier_inset", 200)
@@ -78,16 +119,18 @@ def _open_deck(m, z_pier, z_beam, ys):
     m.info["piers"] += n
     # Joists across, between the outer beam and the cabin's front beam (top flush with the beams)
     ya, yc = yb + bb / 2, ys[0] - bb / 2
+    jx = []
     for x in spaced(x0, x1, pc.get("joist_spacing", 600), jb):
         m.board("Uteterrasse", "Terrassebjelke", (jb, jh), yc - ya, box(jb, yc - ya, jh, x, ya, z_beam - jh))
+        jx.append(x + jb / 2)
     # Boards from the outer edge up to the cladding (10 mm gap)
     d_in = wo + 10
-    m.add("Terrassedekke uteterrasse", "deck", box(x1 - x0, depth - d_in, deck, x0, -depth, z_beam))
+    _deck_boards(m, "Terrassebord uteterrasse", x0, x1, -depth, -d_in, z_beam, jx)
     m.area("Terrassedekke", (x1 - x0) * (depth - d_in) / 1e6)
     # In front of a passage there is no cladding – run the boards all the way in
     for a, b in passages(m.cfg):
         if x0 < a and b < x1:
-            m.add("Terrassedekke uteterrasse", "deck", box(b - a - 2 * wo, d_in, deck, a + wo, -d_in, z_beam))
+            _deck_boards(m, "Terrassebord uteterrasse", a + wo, b - wo, -d_in, 0, z_beam, jx)
     z_top = z_beam + deck
     # Planned (levelled) terrain under and in front of the deck – not under the cabin
     raise_ = od.get("terrain_raise", 0)

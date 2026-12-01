@@ -258,9 +258,14 @@ def quantities(model) -> dict:
             "heater": 1 if model.heater else None, "door": 1,
             "shower": 1 if model.cfg.get("shower") else None, "toilet": 1,
             "cookstove": 1 if model.cookstove else None,
+            "fridge": 1 if (getattr(model, "kitchen", None) or {}).get("fridge") else None,
             "finish_wax": round(model.info.get("finish_wax_m2", 0), 1) or None,
             "finish_oil": round(model.info.get("finish_oil_m2", 0), 1) or None,
             "floor_boards": round(model.info.get("floor_boards_m2", 0), 1) or None,
+            "air_heaters": len(model.cfg.get("air_heaters", [])) or None,
+            "vents": len(model.cfg.get("vents", [])) or None,
+            "tiles": round(model.info.get("tiles_m2", 0) * 1.1, 1) or None,
+            "deck_boards": round(model.info.get("deck_boards_m2", 0), 1) or None,
             "clt_gross_m2": i.get("clt_gross_m2"), "clt_m3": i.get("clt_m3")}
 
 
@@ -465,6 +470,11 @@ def main():
     plan.floor_plan(model, OUT / "plantegning.svg")
     web_export.export(model, cut, timber, WEB, LAYER_LABELS, products(model))
     shutil.copy(OUT / "plantegning.svg", WEB / "model" / "plantegning.svg")
+    if plan.loft_plan(model, OUT / "plantegning_hems.svg"):
+        shutil.copy(OUT / "plantegning_hems.svg", WEB / "model" / "plantegning_hems.svg")
+    else:                                    # no loft: no stale loft plan on the site
+        for f in (OUT / "plantegning_hems.svg", WEB / "model" / "plantegning_hems.svg"):
+            f.unlink(missing_ok=True)
     bust_cache(WEB / "index.html")
     print(f"\nPlantegning: {OUT / 'plantegning.svg'}")
 

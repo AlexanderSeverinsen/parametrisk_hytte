@@ -17,14 +17,15 @@ from .checks import _checks
 from .cladding import _cladding, _solar
 from .core import Model, blocks, ext_t, passages, wall_out
 from .foundation import _floor, _foundation, _open_deck
-from .interior import _floor_finish, _interior
+from .interior import _firewall_tiles, _floor_finish, _interior, _wall_tiles
+from .joinery import _joinery
 from .kitchen import _cookstove, _kitchen
 from .layout import interior_walls
 from .loft import _loft, _storage_loft
 from .openings import _doors, _window_trim
 from .roof import _roof
 from .sauna import _sauna
-from .utilities import _fixtures, _heater, _shower
+from .utilities import _air_heaters, _fixtures, _heater, _shower, _vents
 from .walls import _exterior_walls
 
 # Public API used by build.py, web_export.py and plan.py
@@ -65,10 +66,15 @@ def build(cfg: dict) -> Model:
     _cookstove(m, W, z_floor, roof)
     _kitchen(m, z_floor)
     _floor_finish(m, z_floor)
+    _joinery(m, z_floor)
+    _wall_tiles(m, W, z_floor)
+    _firewall_tiles(m, z_floor)
     _solar(m, W, z_floor)
     _shower(m, z_floor)
     _fixtures(m, z_floor)
     _heater(m, W, z_floor)
+    _air_heaters(m, W, z_floor)
+    _vents(m, W, z_floor)
     _checks(m, xs, ys, walls)
 
     _finish_areas(m, W)

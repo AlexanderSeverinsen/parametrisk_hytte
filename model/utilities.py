@@ -171,3 +171,88 @@ def _wc(m, f, z0):
     bz = f.get("button_height", 900)
     m.add(f"{name} (spyleknapp)", "door_hardware",
           place(Pos(0, 0, bz) * Box(80, 14, 120, align=(Align.CENTER, Align.MIN, Align.CENTER))))
+
+
+def _wall_place(W, wall, b, n0, n1, a0, a1, za, zb):
+    """Box on an exterior wall. n = distance out from the CLT outer face (negative = into
+    the wall), a = along the wall (absolute x for front/back, y for gables)."""
+    if wall == "front":
+        return box(a1 - a0, n1 - n0, zb - za, a0, -n1, za)
+    if wall == "back":
+        return box(a1 - a0, n1 - n0, zb - za, a0, W + n0, za)
+    if wall == "left":
+        return box(n1 - n0, a1 - a0, zb - za, b["x0"] - n1, a0, za)
+    return box(n1 - n0, a1 - a0, zb - za, b["x1"] + n0, a0, za)
+
+
+# ── Solar air heater / ventilator on a wall (Sunwind AirPlus-type) ───
+def _air_heaters(m, W, z_floor):
+    """Solar air panel with a built-in PV fan on the outside of the cladding, a duct
+    through the wall near the top of the panel, and a grille on the inside face.
+    Keeps an unheated cabin dry while nobody is there."""
+    t, wo = ext_t(m.cfg), wall_out(m.cfg)
+    for ah in m.cfg.get("air_heaters", []):
+        b = next(bl for bl in blocks(m.cfg) if bl["name"] == ah["block"])
+        wall = ah["wall"]
+        pw, ph, pd = ah["size"]                       # width, height, depth as mounted
+
+        def place(n0, n1, a0, a1, za, zb, wall=wall, b=b):
+            return _wall_place(W, wall, b, n0, n1, a0, a1, za, zb)
+
+        c = ah["center"]
+        a0, a1 = c - pw / 2, c + pw / 2
+        z0 = z_floor + ah["bottom"]
+        z1 = z0 + ph
+        n0 = wo + ah.get("standoff", 10)
+        fr = ah.get("frame", 30)
+        m.add(ah["name"], "air_heater", place(n0, n0 + pd, a0, a1, z0, z1) -
+              place(n0 + pd - 6, n0 + pd + 1, a0 + fr, a1 - fr, z0 + fr, z1 - fr), kind=ah.get("kind", "Solventilator"))
+        m.add(f"{ah['name']} (solfanger/solcelle)", "air_heater_glass",
+              place(n0 + pd - 8, n0 + pd - 4, a0 + fr, a1 - fr, z0 + fr, z1 - fr))
+        # Two ducts through cladding + CLT (manual): rør 1 at the top blows warm air in,
+        # rør 2 at the bottom returns room air in heating mode. Inside valves + thermostat.
+        d = ah.get("duct", 110)
+        g = ah.get("grille", 160)
+        zc = z1 - ah.get("duct_from_top", 150)
+        zr = z0 + ah.get("return_from_bottom", 150)
+        for label, zz in (("rør 1, varmluft inn", zc), ("rør 2, retur i varmemodus", zr)):
+            m.add(f"{ah['name']} ({label})", "air_vent", place(-t, n0, c - d / 2, c + d / 2, zz - d / 2, zz + d / 2))
+            m.add(f"{ah['name']} (innerventil {label.split(',')[0]})", "air_vent",
+                  place(-t - 12, -t, c - g / 2, c + g / 2, zz - g / 2, zz + g / 2))
+        tw = ah.get("thermostat", [80, 80, 25])
+        side = 1 if ah.get("thermostat_side", "+") == "+" else -1
+        ta = c + side * (g / 2 + 60)
+        m.add(f"{ah['name']} (termostat)", "air_vent",
+              place(-t - tw[2], -t, min(ta, ta + side * tw[0]), max(ta, ta + side * tw[0]),
+                    zc - tw[1] / 2, zc + tw[1] / 2))
+        # Clearance to openings in the same wall
+        for o in m.cfg.get("openings", []):
+            if o["wall"] != wall or (opening_block(m.cfg, o) or {}).get("name") != b["name"] or o.get("level") == "gable":
+                continue
+            u0, u1 = o["center"] - o["width"] / 2, o["center"] + o["width"] / 2
+            if a1 + 50 > u0 and a0 - 50 < u1:
+                zo0, zo1 = z_floor + o["sill"], z_floor + o["sill"] + o["height"]
+                if z1 > zo0 and z0 < zo1:
+                    m.warnings.append(f"{ah['name']}: kolliderer med {o['name'].lower()}")
+        m.info.setdefault("air_heaters", []).append(dict(name=ah["name"], wall=wall, center=c,
+                                                         duct_height=zc - z_floor, return_height=zr - z_floor))
+
+
+# ── Passive vents through an exterior wall (e.g. exhaust high on the opposite side) ──
+def _vents(m, W, z_floor):
+    """Adjustable disc valve inside, duct through the CLT and cladding, and an outside
+    wall grille with rain hood and insect net. `height` is the centre above the floor
+    (can be up in the gable triangle)."""
+    t, wo = ext_t(m.cfg), wall_out(m.cfg)
+    for v in m.cfg.get("vents", []):
+        b = next(bl for bl in blocks(m.cfg) if bl["name"] == v["block"])
+        c, zc, d = v["center"], z_floor + v["height"], v.get("duct", 100)
+        pl = lambda n0, n1, a0, a1, za, zb: _wall_place(W, v["wall"], b, n0, n1, a0, a1, za, zb)
+        m.add(f"{v['name']} (kanal Ø{d})", "air_vent", pl(-t, wo, c - d / 2, c + d / 2, zc - d / 2, zc + d / 2))
+        gi = v.get("inside", 150)
+        m.add(f"{v['name']} (tallerkenventil)", "air_vent", pl(-t - 20, -t, c - gi / 2, c + gi / 2, zc - gi / 2, zc + gi / 2),
+              kind=v.get("kind", "Ventil"))
+        go = v.get("outside", 180)
+        m.add(f"{v['name']} (veggrist m/ regnhette)", "air_heater",
+              pl(wo, wo + 45, c - go / 2, c + go / 2, zc - go / 2, zc + go / 2))
+        m.info.setdefault("vents", []).append(dict(name=v["name"], wall=v["wall"], center=c, height=v["height"]))

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hytta</title>
-  <link rel="stylesheet" href="style.css?v=1796146695">
+  <link rel="stylesheet" href="style.css?v=1796154504">
   <script type="importmap">
     {
       "imports": {
@@ -85,9 +85,13 @@
   <div id="plan" hidden role="dialog" aria-label="Plantegning">
     <div class="plan-head">
       <h2>Plantegning</h2>
+      <div class="plan-tabs" role="tablist">
+        <button class="plan-tab active" data-plan="plantegning">1. etasje</button>
+        <button class="plan-tab" data-plan="plantegning_hems">Hems</button>
+      </div>
       <div class="plan-actions">
-        <a href="model/plantegning.svg" target="_blank" rel="noopener">Åpne i ny fane</a>
-        <a href="model/plantegning.svg" download="plantegning.svg">Last ned</a>
+        <a id="plan-open" href="model/plantegning.svg" target="_blank" rel="noopener">Åpne i ny fane</a>
+        <a id="plan-download" href="model/plantegning.svg" download="plantegning.svg">Last ned</a>
         <button id="close-plan" class="link">Lukk</button>
       </div>
     </div>
@@ -104,6 +108,6 @@
 
   <div id="loading">Laster modell…</div>
 
-  <script type="module" src="app.js?v=1796146695"></script>
+  <script type="module" src="app.js?v=1796154504"></script>
 </body>
 </html>

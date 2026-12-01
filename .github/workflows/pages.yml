@@ -1,5 +1,5 @@
 # Publiserer nettsiden (web/) til GitHub Pages ved hver push til main.
-# Modellen bygges lokalt (build.py skriver web/model/), så her kopieres bare web/ ut.
+# Modellen bygges lokalt (build.py skriver web/model/), så her pakkes bare web/ og publiseres.
 name: Publiser nettside
 
 on:
@@ -15,19 +15,26 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Sjekk at nettsiden er med
+        run: ls -la web web/model
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: web
       - id: deployment
         uses: actions/deploy-pages@v4

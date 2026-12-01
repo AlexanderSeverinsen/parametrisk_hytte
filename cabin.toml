@@ -87,6 +87,24 @@ max_width  = 2400
 min_thickness = 60
 max_thickness = 360
 
+# ── Tomta: posisjon, retning og horisont (solsimulering) ─────────────
+#  Åborsdalen, Ringvassøya (Karlsøy). EUREF89 UTM33: Ø 669464.95, N 7758014.5.
+[site]
+name          = "Åborsdalen, Ringvassøya"
+lat           = 69.87450
+lon           = 19.41641
+timezone      = "Europe/Oslo"
+front_azimuth = 100         # fronten (sjøsiden, -y) vender mot øst og litt sør (kompassgrader)
+                            # → venstre gavl (sauna) mot sør (190°), stuegavlen mot nord (10°)
+year          = 2026
+# Horisont fra PVGIS (EU JRC, terrengmodell ~90 m): [kompassretning, høyde i grader].
+# Grov terrengmodell undervurderer bratte fjell nær hytta → kalibreres mot observasjoner.
+horizon = [[0, 6.1], [8, 4.6], [15, 2.3], [22, 1.5], [30, 1.5], [38, 1.5], [45, 4.6], [52, 6.5], [60, 7.3], [68, 8.4], [75, 8.4], [82, 8.4], [90, 8.8], [98, 8.0], [105, 8.0], [112, 8.0], [120, 8.0], [128, 8.0], [135, 7.3], [142, 7.3], [150, 7.3], [158, 5.7], [165, 4.2], [172, 3.1], [180, 3.1], [188, 1.9], [195, 1.5], [202, 1.5], [210, 1.1], [218, 2.3], [225, 4.6], [232, 5.3], [240, 7.6], [248, 7.6], [255, 11.8], [262, 13.8], [270, 13.8], [278, 13.8], [285, 13.4], [292, 13.4], [300, 12.6], [308, 12.6], [315, 11.8], [322, 10.3], [330, 11.1], [338, 11.1], [345, 9.9], [352, 6.9]]
+# Observasjon: sola går bak fjellet kl. 18:30 midtsommer → fjellet i vest heves tilsvarende.
+observations = [
+  { date = "06-21", time = "18:30", event = "set", spread = 60 },
+]
+
 [foundation]
 pier_diameter = 300   # betongpilarer / punktfundament
 pier_height   = 300   # høyde over bakken (= klaring under limtredragerne; ~300 mm er vanlig minimum)

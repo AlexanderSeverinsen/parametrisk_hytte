@@ -2,8 +2,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
-import { applyTiles, applyWood } from "./wood.js?v=1796154504";
-import { buildEnvironment } from "./environment.js?v=1796154504";
+import { applyTiles, applyWood } from "./wood.js?v=1796156693";
+import { compass, dayIntervals, hhmm, sunAt, sunVector } from "./sun.js?v=1796156752";
+import { buildEnvironment } from "./environment.js?v=1796156693";
 
 const MODEL = "model/cabin.glb";
 const DATA = "model/cabin.json";
@@ -52,6 +53,7 @@ sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.bias = -0.0005;
 scene.add(sun, sun.target);
+let sunFrame = null;                      // centre/radius of the model, for placing the sun light
 
 const ground = new THREE.Mesh(
   new THREE.CircleGeometry(60, 64).rotateX(-Math.PI / 2),
@@ -112,8 +114,76 @@ const setEnv = (on) => {
   envBtn.classList.toggle("active", on);
   envBtn.textContent = on ? "Omgivelser: på" : "Omgivelser: av";
 };
-envBtn.onclick = () => setEnv(!env.group.visible);
+envBtn.onclick = () => { setEnv(!env.group.visible); window.__applySun?.(); };
 if (new URLSearchParams(location.search).get("env") === "off") setEnv(false);
+
+// ── Sun at the real site: date and time sliders move the light, shadows and sky ──
+if (data.site) setupSun(data.site);
+
+function setupSun(site) {
+  const MONTHS = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"];
+  const dayLabel = (d) => { const t = new Date(Date.UTC(site.year, 0, d)); return `${t.getUTCDate()}. ${MONTHS[t.getUTCMonth()]}`; };
+  const dayEl = $("sun-day"), timeEl = $("sun-time");
+  dayEl.value = 172; timeEl.value = 15 * 60;            // start: midsummer afternoon
+  $("sun-panel").hidden = false;
+  const sunBase = sun.intensity, hemiBase = () => (env.group.visible ? 0.9 : (dark ? 1.2 : 1.6));
+  const envBase = scene.environmentIntensity;
+  let lastDay = null;
+
+  function apply() {
+    const day = +dayEl.value, min = +timeEl.value;
+    const s = sunAt(site, day, min);
+    $("sun-day-label").textContent = dayLabel(day);
+    $("sun-time-label").textContent = hhmm(min);
+    const v = new THREE.Vector3(...sunVector(s.az, s.el, site.front_azimuth));
+    if (sunFrame) {
+      sun.position.copy(sunFrame.center).addScaledVector(v, sunFrame.radius * 3);
+      sun.target.position.copy(sunFrame.center);
+    }
+    const day_ = THREE.MathUtils.clamp((s.el + 4) / 10, 0.12, 1);     // daylight (also when the sun is behind the mountain)
+    sun.intensity = s.visible ? sunBase * THREE.MathUtils.clamp(Math.sin(THREE.MathUtils.degToRad(s.el)) * 2.5, 0.3, 1) : 0;
+    hemi.intensity = hemiBase() * day_;
+    scene.environmentIntensity = envBase * day_;
+    env.setSun(v);
+    const where = `${compass(s.az)} (${Math.round(s.az)}°)`;
+    $("sun-info").textContent = s.el <= 0
+      ? `Sola er under horisonten (${s.el.toFixed(0)}°) i ${where}.`
+      : s.visible ? `Sola står ${s.el.toFixed(0)}° over horisonten i ${where}.`
+        : `Sola står ${s.el.toFixed(0)}° høyt i ${where}, men bak fjellet (${s.terrain.toFixed(0)}°) – skygge.`;
+    if (day !== lastDay) {
+      lastDay = day;
+      const iv = dayIntervals(site, day);
+      const geo = dayIntervals(site, day, (x) => x.el > 0);
+      const fmt = (ivs) => ivs.map(([a, b]) => `${hhmm(a)}–${hhmm(b)}`).join(", ");
+      const midnight = geo.length === 1 && geo[0][0] === 0 && geo[0][1] === 1440;
+      $("sun-day-info").textContent = (iv.length ? `Sol over fjellet ${fmt(iv)}.` : "Ingen direkte sol denne dagen.")
+        + (midnight ? " Midnattssol – men bak fjellet om kvelden." : geo.length ? "" : " Mørketid: sola er under horisonten hele dagen.");
+    }
+  }
+  window.__applySun = apply;
+  dayEl.oninput = timeEl.oninput = apply;
+  document.querySelectorAll("[data-sun]").forEach((b) => {
+    b.onclick = () => {
+      if (b.dataset.sun === "now") {
+        const n = new Date();
+        dayEl.value = Math.floor((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(n.getFullYear(), 0, 0)) / 86400000);
+        timeEl.value = Math.round((n.getHours() * 60 + n.getMinutes()) / 10) * 10;
+      } else dayEl.value = b.dataset.sun;
+      apply();
+    };
+  });
+  let timer = null;
+  $("sun-play").onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; $("sun-play").textContent = "▶ Spill av dagen"; return; }
+    $("sun-play").textContent = "❚❚ Stopp";
+    timer = setInterval(() => {
+      timeEl.value = (+timeEl.value + 10) % 1440;
+      apply();
+      if (+timeEl.value === 0) $("sun-play").click();
+    }, 60);
+  };
+  apply();
+}
 
 applyPreset(PRESETS[new URLSearchParams(location.search).get("view")] !== undefined
   ? new URLSearchParams(location.search).get("view") : "exterior");
@@ -149,8 +219,10 @@ function fitView(obj) {
   camera.far = 6000;
   camera.updateProjectionMatrix();
 
+  sunFrame = { center: center.clone(), radius };
   sun.position.copy(center).add(new THREE.Vector3(-radius * 1.2, radius * 2, radius * 1.5));
   sun.target.position.copy(center);
+  window.__applySun?.();
   const s = sun.shadow.camera;
   s.left = s.bottom = -radius * 1.4;
   s.right = s.top = radius * 1.4;

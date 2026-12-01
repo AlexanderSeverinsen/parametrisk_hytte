@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hytta</title>
-  <link rel="stylesheet" href="style.css?v=1796154504">
+  <link rel="stylesheet" href="style.css?v=1796156754">
   <script type="importmap">
     {
       "imports": {
@@ -46,6 +46,20 @@
         <button id="toggle-layers" class="link">Vis lag ▾</button>
       </div>
       <ul id="layers" class="layers" hidden></ul>
+    </section>
+
+    <section id="sun-panel" hidden>
+      <h2>Sol</h2>
+      <label class="sun-row"><span>Dato</span><input type="range" id="sun-day" min="1" max="365" step="1"><output id="sun-day-label"></output></label>
+      <label class="sun-row"><span>Tid</span><input type="range" id="sun-time" min="0" max="1430" step="10"><output id="sun-time-label"></output></label>
+      <div class="presets sun-buttons">
+        <button id="sun-play">▶ Spill av dagen</button>
+        <button data-sun="172">Midtsommer</button>
+        <button data-sun="80">Jevndøgn</button>
+        <button data-sun="now">Nå</button>
+      </div>
+      <p id="sun-info" class="hint"></p>
+      <p id="sun-day-info" class="hint"></p>
     </section>
 
     <section id="selection" hidden>
@@ -108,6 +122,6 @@
 
   <div id="loading">Laster modell…</div>
 
-  <script type="module" src="app.js?v=1796154504"></script>
+  <script type="module" src="app.js?v=1796156754"></script>
 </body>
 </html>

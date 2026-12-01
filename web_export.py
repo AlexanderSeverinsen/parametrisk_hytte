@@ -46,6 +46,19 @@ def panel_info(part, model) -> dict:
             "po": [round(v, 4) for v in to_scene(c.X, c.Y, c.Z)], "pt": th / 1000, "pl": layers}
 
 
+def site_data(model):
+    """Position, orientation and (calibrated) horizon for the sun controls."""
+    from zoneinfo import ZoneInfo
+    from model.sun import calibrate
+    st = model.cfg.get("site")
+    if not st:
+        return None
+    hz, _ = calibrate(st["horizon"], st.get("observations", []), st["lat"], st["lon"],
+                      ZoneInfo(st.get("timezone", "Europe/Oslo")))
+    return dict(name=st.get("name", ""), lat=st["lat"], lon=st["lon"], year=st.get("year", 2026),
+                front_azimuth=st["front_azimuth"], horizon=[list(p) for p in hz])
+
+
 def finishes(model) -> list[dict]:
     out = []
     for f in model.cfg.get("interior_finish", []):
@@ -176,6 +189,7 @@ def write_json(model, cut_rows, timber, path: Path, layer_labels, products=()):
         "floor": {k: model.cfg.get("floor_finish", {}).get(k) for k in ("board", "direction")},
         "tile": (model.cfg.get("wall_tiles") or [{}])[0].get("tile", [150, 75]),
         "has_loft_plan": bool(model.loft),
+        "site": site_data(model),
         "rooms": [dict(name=r["name"], area=round(r["area"], 1)) for r in model.rooms],
         "products": list(products),
         "covering": {k: round(v, 1) for k, v in (model.covering or {}).items()},

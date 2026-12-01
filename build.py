@@ -160,6 +160,25 @@ def cladding_parts(model) -> list[str]:
             *([f"Sort endebeslag mot passasjen: {nb(c['flashing_m'], 1)} m"] if c.get("flashing_m") else []), f"Syrefaste skruer: ca. {nb(c['screws'], 0)} stk"]
 
 
+def sun_lines(model) -> list[str]:
+    from model.sun import fmt, site_summary
+    r = site_summary(model.cfg)
+    if not r:
+        return []
+    names = {"front": "front", "bakside": "bakside", "venstre gavl": "sauna-gavl", "høyre gavl": "stuegavl"}
+    comp = lambda a: ["N", "NØ", "Ø", "SØ", "S", "SV", "V", "NV"][round((a % 360) / 45) % 8]
+    out = ["", f"Sol – {model.cfg['site'].get('name', '')} ({r['lat']:.4f}° N, {r['lon']:.4f}° Ø):",
+           "  Vegger: " + ", ".join(f"{names[k]} mot {comp(v)}" for k, v in r["walls"].items())]
+    for n in r["notes"]:
+        o = n["observation"]
+        out.append(f"  Horisont fra PVGIS, kalibrert: sola bak fjellet {o['time']} {o['date']} → fjellet i "
+                   f"{n['azimuth']:.0f}° hevet fra {n['before']:.1f}° til {n['sun_elevation']:.1f}°")
+    for row in r["rows"]:
+        out.append(f"  {row['label']:<10} sol over fjellet {fmt(row['sun']):<24} maks {row['max_el']:.0f}°   "
+                   + " · ".join(f"{names[k]} {fmt(v)}" for k, v in row["walls"].items()))
+    return out
+
+
 def window_lines(model) -> list[str]:
     if not model.windows:
         return []
@@ -336,6 +355,7 @@ def summary(model, clt_lines, board_lines) -> str:
         *covering_lines(model),
         *cladding_lines(model),
         *window_lines(model),
+        *sun_lines(model),
         *gutter_lines(model),
         *sauna_lines(model),
         *(["", "Solceller:", *[f"  {p}" for p in solar_parts(model)]] if solar_parts(model) else []),

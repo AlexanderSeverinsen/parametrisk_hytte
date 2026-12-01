@@ -205,3 +205,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   #cutlist { left: 16px; right: 16px; width: auto; bottom: calc(45vh + 28px); }
   .hint { display: none; }
 }
+
+.sun-row { display: grid; grid-template-columns: 38px 1fr 64px; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; }
+.sun-row input { width: 100%; accent-color: var(--accent); }
+.sun-row output { text-align: right; font-variant-numeric: tabular-nums; }
+.sun-buttons { margin-top: 8px; }
+#sun-info { margin: 8px 0 2px; }
+#sun-day-info { margin: 2px 0 0; }

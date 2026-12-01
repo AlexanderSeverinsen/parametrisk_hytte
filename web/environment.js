@@ -190,5 +190,9 @@ export function buildEnvironment(scene, renderer, { center, sunDir }) {
     seaGeo.computeVertexNormals();
   }
 
-  return { group, setVisible, update, height };
+  function setSun(dir) {                 // move the sky's sun (the env map keeps its first lighting)
+    u.sunPosition.value.copy(dir);
+  }
+
+  return { group, setVisible, update, height, setSun };
 }

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import shutil
 from collections import defaultdict
 from pathlib import Path
@@ -89,14 +90,15 @@ def loft_lines(model) -> list[str]:
     i = model.info
     if "loft_floor_m2" not in i:
         return []
-    bra = "teller IKKE i BRA" if i["loft_bra_m2"] == 0 else f"{nb(i['loft_bra_m2'])} m² teller i BRA"
+    bra = "teller IKKE i BRA" if not i.get("loft_bra_m2") else f"{nb(i['loft_bra_m2'])} m² teller i BRA"
     out = [
         "",
         "Hems:",
         f"  Gulvflate                {nb(i['loft_floor_m2'])} m²  (gulv {nb(i['loft_level'], 0)} mm over bakken)",
         f"  Maks fri høyde           {nb(i['loft_max_h'], 0)} mm  → {bra} (TEK17 § 5-4: grense 1 900 mm / 0,6 m)",
-        f"  Under mønebjelken        {nb(i['loft_beam_h'], 0)} mm",
-        f"  Med minst 1 m høyde      {nb(i['loft_usable_m2'])} m²",
+        *([f"  Under mønebjelken        {nb(i['loft_beam_h'], 0)} mm"] if "loft_beam_h" in i else []),
+        *([f"  Åsene over hemsgulvet    {nb(i['loft_purlin_h'], 0)} mm (underkant)"] if "loft_purlin_h" in i else []),
+        *([f"  Med minst 1 m høyde      {nb(i['loft_usable_m2'])} m²"] if "loft_usable_m2" in i else []),
     ]
     if "storage_loft_m2" in i:
         out += [f"  Bodhems (oppbevaring)    {nb(i['storage_loft_m2'])} m², maks fri høyde {nb(i['storage_loft_max_h'], 0)} mm, "
@@ -323,6 +325,10 @@ def summary(model, clt_lines, board_lines) -> str:
         f"Utvendig mål (kledning)    {nb(c['length'] + 2 * i['wall_out'], 0)} × {nb(c['width'] + 2 * i['wall_out'], 0)} mm",
         f"BYA (bebygd areal)         {nb(i['bya_m2'])} m²  (volumer + overbygd passasje; takutstikk ≤ 1 m teller ikke)",
         f"BRA (bruksareal)           {nb(i['bra_m2'])} m²  (innside yttervegger; hems og passasje teller ikke)",
+        *([f"  oppvarmet                {nb(i['heated_bra_m2'])} m²  (uten uoppvarmet bod med egen inngang – TEK17 kap. 14: ≤ 70 m²)",
+           *[f"  uoppvarmet: {u['name']:<12} {nb(u['area'])} m²" for u in model.unheated]] if model.unheated else []),
+        *([f"Uterom under tak           {nb(i['outdoor_rooms_m2'])} m²  (Karlsøy: terrasser/verandaer samlet ≤ 30 m²)"]
+          if i.get("outdoor_rooms_m2") else []),
         f"Under tak (fotavtrykk)     {nb(i['footprint_m2'])} m²",
         f"  lukkede volumer          {nb(i['enclosed_m2'])} m²",
         f"  overbygd passasje        {nb(i['passage_m2'])} m²  (terrassedekke {nb(i['deck_step'], 0)} mm under gulv inne)",
@@ -373,7 +379,7 @@ def summary(model, clt_lines, board_lines) -> str:
 
 
 # ── Images ───────────────────────────────────────────────────────────
-def render(model, cfg):
+def render(model, cfg, out_dir=OUT):
     import pyvista as pv
 
     pv.OFF_SCREEN = True
@@ -413,7 +419,7 @@ def render(model, cfg):
                 pl.enable_parallel_projection()
             pl.reset_camera()
             pl.add_text(f"{mode} – {VIEW_NAMES[view]}", font_size=10, color="black")
-            f = OUT / f"{mode}_{view}.png"
+            f = out_dir / f"{mode}_{view}.png"
             pl.screenshot(str(f))
             pl.close()
             files.append(f.name)
@@ -457,6 +463,19 @@ def show(model, cfg):
     ocp_show(*groups, port=VIEWER_PORT, reset_camera=Camera.RESET)
 
 
+def register_design(design: str, cfg: dict):
+    """web/model/designs.json: the designs the website can switch between."""
+    f = WEB / "model" / "designs.json"
+    try:
+        designs = json.loads(f.read_text())
+    except (FileNotFoundError, ValueError):
+        designs = {}
+    designs[design] = dict(name=cfg.get("design", {}).get("name", cfg["cabin"]["name"]),
+                           path="model/" if design == "cabin" else f"model/{design}/")
+    designs = {k: v for k, v in designs.items() if (WEB / v["path"] / "cabin.json").exists()}
+    f.write_text(json.dumps(designs, ensure_ascii=False, indent=1))
+
+
 def bust_cache(index: Path):
     """Give app.js/style.css a fresh ?v= so browsers never run a stale copy."""
     import re
@@ -478,28 +497,35 @@ def main():
 
     cfg = load_config(args.config)
     model = build(cfg)
-    OUT.mkdir(exist_ok=True)
+    # Each design gets its own output: cabin.toml → out/ and web/model/ (as before),
+    # designs/<name>.toml → out/<name>/ and web/model/<name>/
+    design = Path(args.config).stem
+    main_design = design == "cabin"
+    out = OUT if main_design else OUT / design
+    web_model = WEB / "model" if main_design else WEB / "model" / design
+    out.mkdir(parents=True, exist_ok=True)
 
-    export_step(Compound([p.solid for p in model.parts]), str(OUT / "hytta.step"))
-    clt_lines = clt_list(model, OUT / "massivtre_elementer.csv")
-    cut, timber, board_lines = board_list(model, OUT / "limtre.csv")
+    export_step(Compound([p.solid for p in model.parts]), str(out / "hytta.step"))
+    clt_lines = clt_list(model, out / "massivtre_elementer.csv")
+    cut, timber, board_lines = board_list(model, out / "limtre.csv")
     text = summary(model, clt_lines, board_lines)
-    (OUT / "sammendrag.txt").write_text(text + "\n")
+    (out / "sammendrag.txt").write_text(text + "\n")
     print(text)
 
-    plan.floor_plan(model, OUT / "plantegning.svg")
-    web_export.export(model, cut, timber, WEB, LAYER_LABELS, products(model))
-    shutil.copy(OUT / "plantegning.svg", WEB / "model" / "plantegning.svg")
-    if plan.loft_plan(model, OUT / "plantegning_hems.svg"):
-        shutil.copy(OUT / "plantegning_hems.svg", WEB / "model" / "plantegning_hems.svg")
+    plan.floor_plan(model, out / "plantegning.svg")
+    web_export.export(model, cut, timber, web_model, LAYER_LABELS, products(model))
+    shutil.copy(out / "plantegning.svg", web_model / "plantegning.svg")
+    if plan.loft_plan(model, out / "plantegning_hems.svg"):
+        shutil.copy(out / "plantegning_hems.svg", web_model / "plantegning_hems.svg")
     else:                                    # no loft: no stale loft plan on the site
-        for f in (OUT / "plantegning_hems.svg", WEB / "model" / "plantegning_hems.svg"):
+        for f in (out / "plantegning_hems.svg", web_model / "plantegning_hems.svg"):
             f.unlink(missing_ok=True)
+    register_design(design, cfg)
     bust_cache(WEB / "index.html")
-    print(f"\nPlantegning: {OUT / 'plantegning.svg'}")
+    print(f"\nPlantegning: {out / 'plantegning.svg'}")
 
     if not args.no_render:
-        print("Bilder:", ", ".join(render(model, cfg)))
+        print("Bilder:", ", ".join(render(model, cfg, out)))
     if args.show:
         show(model, cfg)
 

@@ -19,12 +19,23 @@ def _checks(m, xs, ys, walls):
     ridge_span = max(b - a for a, b in zip(supports, supports[1:]))
     m.info.update(beam_span=beam_span, floor_span=floor_span, ridge_span=ridge_span)
 
+    cross = cfg["roof"].get("support") == "crosswalls"
     rules = [
         ("Drager mellom pilarer", beam_span, chk.get("max_beam_span")),
         ("Spenn gulvelement", floor_span, chk.get("floor_span_ratio", 0) * cfg["floor"]["clt"] or None),
-        ("Spenn takelement (vegg–møne)", m.info["roof_span"], chk.get("roof_span_ratio", 0) * cfg["roof"]["clt"] or None),
-        ("Spenn mønebjelke", ridge_span, chk.get("ridge_span_ratio", 0) * cfg["roof"]["ridge_beam"][1] or None),
+        ("Spenn takelement (mellom tverrvegger, kontinuerlig)" if cross else
+         "Spenn takelement (vegg–ås)" if m.purlins else "Spenn takelement (vegg–møne)", m.info["roof_span"],
+         (chk.get("roof_span_ratio_continuous", 0) if cross else chk.get("roof_span_ratio", 0)) * cfg["roof"]["clt"] or None),
     ]
+    for r in m.rafters:
+        rules.append((f"Spenn {r['name'].lower()}", r["span"], chk.get("rafter_span_ratio", 0) * r["h"] or None))
+    if cross:
+        pass
+    elif m.purlins:     # each purlin carries one roof side only → slimmer than a ridge beam
+        rules.append(("Spenn mellomås", m.info["purlin_span"],
+                      chk.get("purlin_span_ratio", 19) * cfg["roof"]["purlin"][1]))
+    else:
+        rules.append(("Spenn mønebjelke", ridge_span, chk.get("ridge_span_ratio", 0) * cfg["roof"]["ridge_beam"][1] or None))
     m.info["checks"] = [(label, value, limit) for label, value, limit in rules if limit]
     for label, value, limit in m.info["checks"]:
         if value > limit:

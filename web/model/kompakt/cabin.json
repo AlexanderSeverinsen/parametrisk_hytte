@@ -1,0 +1,1727 @@
+{
+ "name": "Hytta – kompakt",
+ "size_mm": [
+  9500,
+  9500
+ ],
+ "info": {
+  "floor_level": 665,
+  "wall_top": 3065,
+  "piers": 38,
+  "deck_step": 112,
+  "deck_boards_m2": 40.78,
+  "side_deck_m2": 27.52,
+  "side_deck_height": 411,
+  "side_deck_piers": 14,
+  "side_deck_top": 511,
+  "side_deck_terrain": 100,
+  "side_deck_clearance": 158,
+  "ridge_height": 5538.88,
+  "eave_height": 2797.86,
+  "roof_footprint_m2": 110.21,
+  "roof_span": 4510,
+  "outdoor_rooms_m2": 11.52,
+  "annexes_m2": 5.12,
+  "annexes_beyond_deck_m2": 2.49,
+  "rooms_m2": 26.88,
+  "loft_bra_m2": 0.0,
+  "loft_floor_m2": 33.45,
+  "loft_max_h": 2014.84,
+  "loft_usable_m2": 33.29,
+  "loft_level": 3165,
+  "knee_wall_h": 1533.99,
+  "tiles_m2": 2.66,
+  "beam_span": 2275.0,
+  "floor_span": 3033.33,
+  "ridge_span": 9340.0,
+  "footprint_m2": 90.25,
+  "enclosed_m2": 78.73,
+  "passage_m2": 0.0,
+  "inner_floor_m2": 72.75,
+  "bya_m2": 99.32,
+  "wall_out": 103,
+  "bra_m2": 72.75,
+  "heated_bra_m2": 68.26,
+  "clt_m3": 69.39,
+  "clt_gross_m2": 512.45
+ },
+ "areas_m2": {
+  "Gulv (massivtre)": 90.2,
+  "Yttervegg (utvendig)": 78.1,
+  "Takflate": 120.6
+ },
+ "timber_m": {
+  "36x48": 226.6,
+  "48x48": 222.5,
+  "48x198": 48.7,
+  "90x225": 57.9,
+  "115x225": 3.3,
+  "115x315": 3.9,
+  "140x140": 4.3
+ },
+ "cutlist": [
+  {
+   "group": "Gulv",
+   "part": "Drager",
+   "section": "90x225",
+   "length": 9500,
+   "count": 4
+  },
+  {
+   "group": "Hems",
+   "part": "Bjelke under hems (vegg ② ↔ bad)",
+   "section": "115x225",
+   "length": 3300,
+   "count": 1
+  },
+  {
+   "group": "Tak",
+   "part": "Sperre over kjøkkenet",
+   "section": "115x315",
+   "length": 3897,
+   "count": 1
+  },
+  {
+   "group": "Taktekking",
+   "part": "Lekt",
+   "section": "36x48",
+   "length": 10300,
+   "count": 22
+  },
+  {
+   "group": "Taktekking",
+   "part": "Sløyfe",
+   "section": "48x48",
+   "length": 5856,
+   "count": 38
+  },
+  {
+   "group": "Terrasse nord",
+   "part": "Drager",
+   "section": "90x225",
+   "length": 2200,
+   "count": 1
+  },
+  {
+   "group": "Terrasse nord",
+   "part": "Drager",
+   "section": "90x225",
+   "length": 2887,
+   "count": 3
+  },
+  {
+   "group": "Terrasse nord",
+   "part": "Drager",
+   "section": "90x225",
+   "length": 4197,
+   "count": 1
+  },
+  {
+   "group": "Terrasse nord",
+   "part": "Terrassebjelke",
+   "section": "48x198",
+   "length": 1308,
+   "count": 1
+  },
+  {
+   "group": "Terrasse nord",
+   "part": "Terrassebjelke",
+   "section": "48x198",
+   "length": 1545,
+   "count": 4
+  },
+  {
+   "group": "Terrasse nord",
+   "part": "Terrassebjelke",
+   "section": "48x198",
+   "length": 2943,
+   "count": 14
+  },
+  {
+   "group": "Uterom",
+   "part": "Drager under uterom",
+   "section": "90x225",
+   "length": 2400,
+   "count": 2
+  },
+  {
+   "group": "Uterom",
+   "part": "Limtrestolpe",
+   "section": "140x140",
+   "length": 2160,
+   "count": 2
+  }
+ ],
+ "warnings": [
+  "Takbordene må skjøtes: 5856 mm fra raft til møne, lagerlengde 5100 mm"
+ ],
+ "layers": {
+  "foundation": "Fundament",
+  "glulam": "Limtre",
+  "clt_floor": "Gulv (massivtre)",
+  "clt_wall": "Yttervegger (massivtre)",
+  "clt_interior": "Innervegger (massivtre)",
+  "clt_loft": "Hems (massivtre)",
+  "clt_roof": "Tak (massivtre)",
+  "roof_underlay": "Undertak",
+  "roof_battens": "Sløyfer og lekter",
+  "roof_boards": "Takbord",
+  "roof_trim": "Vindski, møne- og forkantbord",
+  "gutter": "Takrenner og nedløp",
+  "wall_membrane": "Vindsperre",
+  "wall_battens": "Sløyfer og spikerslag (vegg)",
+  "cladding": "Kledning",
+  "glass": "Vinduer (glass)",
+  "window_frame": "Vinduer (karm og ramme)",
+  "window_trim": "Vindusforinger",
+  "window_sill": "Vannbrett",
+  "door": "Dører",
+  "door_hardware": "Håndtak, hengsler og knapper",
+  "glass_smoke": "Røkfarget glass",
+  "clt_furniture": "Møbler i massivtre (øy, bokhylle, senger)",
+  "furniture": "Møbler",
+  "clt_kitchen": "Kjøkken (massivtre 60 mm)",
+  "kitchen_front": "Kjøkkenfronter",
+  "kitchen_appliance": "Vask, kokeplate, beslag",
+  "fridge": "Kjøleskap",
+  "tiles": "Fliser (pariserfliser)",
+  "cookstove": "Vedkomfyr",
+  "cookstove_hob": "Komfyr: kokeplate og beslag",
+  "floor_plate": "Gulvplate (ubrennbar)",
+  "firewall": "Brannmur",
+  "sauna_lining": "Innerkledning og himling sauna",
+  "stove": "Badstuovn",
+  "chimney": "Pipe",
+  "solar_equipment": "Inverter og batteri",
+  "electrical": "El: teknisk skap og kabelrør",
+  "cable": "Kabler",
+  "cable_pos": "Kabler (pluss)",
+  "lighting": "Lys (spotter)",
+  "deck": "Terrassedekke",
+  "railing": "Rekkverk og trapp",
+  "terrain": "Planert terreng",
+  "generator": "Aggregat"
+ },
+ "presets": {
+  "exterior": null,
+  "interior": [
+   "air_vent",
+   "biomottak",
+   "cable",
+   "cable_pos",
+   "chimney",
+   "clt_floor",
+   "clt_furniture",
+   "clt_interior",
+   "clt_joinery",
+   "clt_kitchen",
+   "clt_wall",
+   "cookstove",
+   "cookstove_hob",
+   "deck",
+   "door",
+   "door_frame",
+   "door_hardware",
+   "electrical",
+   "firewall",
+   "firewood",
+   "floor_boards",
+   "floor_plate",
+   "foundation",
+   "fridge",
+   "furniture",
+   "generator",
+   "glass",
+   "glass_smoke",
+   "glulam",
+   "heater",
+   "heater_inside",
+   "heater_tank",
+   "heater_unit",
+   "heater_vent",
+   "kitchen_appliance",
+   "kitchen_front",
+   "lighting",
+   "railing",
+   "sauna_lining",
+   "sauna_vent",
+   "shower",
+   "shower_detail",
+   "solar_equipment",
+   "stove",
+   "terrain",
+   "textile",
+   "tiles",
+   "toilet",
+   "water",
+   "window_frame"
+  ],
+  "loft": [
+   "air_vent",
+   "biomottak",
+   "cable",
+   "cable_pos",
+   "chimney",
+   "clt_floor",
+   "clt_furniture",
+   "clt_interior",
+   "clt_joinery",
+   "clt_kitchen",
+   "clt_loft",
+   "clt_wall",
+   "cookstove",
+   "cookstove_hob",
+   "deck",
+   "door",
+   "door_frame",
+   "door_hardware",
+   "electrical",
+   "firewall",
+   "firewood",
+   "floor_boards",
+   "floor_plate",
+   "foundation",
+   "fridge",
+   "furniture",
+   "generator",
+   "glass",
+   "glass_smoke",
+   "glulam",
+   "heater",
+   "heater_inside",
+   "heater_tank",
+   "heater_unit",
+   "heater_vent",
+   "kitchen_appliance",
+   "kitchen_front",
+   "lighting",
+   "railing",
+   "sauna_lining",
+   "sauna_vent",
+   "shower",
+   "shower_detail",
+   "solar_equipment",
+   "stove",
+   "terrain",
+   "textile",
+   "tiles",
+   "toilet",
+   "water",
+   "window_frame"
+  ],
+  "framing": [
+   "clt_floor",
+   "clt_interior",
+   "clt_joinery",
+   "clt_loft",
+   "clt_roof",
+   "clt_wall",
+   "deck",
+   "foundation",
+   "glulam"
+  ],
+  "base": [
+   "clt_floor",
+   "deck",
+   "foundation",
+   "glulam"
+  ],
+  "electrical": [
+   "cable",
+   "cable_pos",
+   "clt_floor",
+   "clt_interior",
+   "clt_loft",
+   "clt_roof",
+   "clt_wall",
+   "deck",
+   "electrical",
+   "foundation",
+   "generator",
+   "lighting",
+   "solar",
+   "solar_equipment",
+   "solar_mount"
+  ]
+ },
+ "ghosts": {
+  "electrical": [
+   "clt_floor",
+   "clt_interior",
+   "clt_loft",
+   "clt_roof",
+   "clt_wall",
+   "deck",
+   "foundation"
+  ]
+ },
+ "groups": [
+  [
+   "Konstruksjon",
+   [
+    "foundation",
+    "glulam",
+    "clt_floor",
+    "clt_wall",
+    "clt_interior",
+    "clt_loft",
+    "clt_joinery"
+   ]
+  ],
+  [
+   "Tak",
+   [
+    "clt_roof",
+    "roof_insulation",
+    "roof_underlay",
+    "roof_battens",
+    "roof_boards",
+    "roof_trim",
+    "gutter"
+   ]
+  ],
+  [
+   "Fasade",
+   [
+    "wall_membrane",
+    "wall_battens",
+    "cladding",
+    "cladding_flashing"
+   ]
+  ],
+  [
+   "Vinduer og dører",
+   [
+    "glass",
+    "window_frame",
+    "window_trim",
+    "window_sill",
+    "door",
+    "door_frame",
+    "door_hardware",
+    "glass_smoke"
+   ]
+  ],
+  [
+   "Interiør",
+   [
+    "floor_boards",
+    "clt_furniture",
+    "textile",
+    "furniture"
+   ]
+  ],
+  [
+   "Bad",
+   [
+    "toilet",
+    "shower",
+    "shower_detail"
+   ]
+  ],
+  [
+   "Kjøkken",
+   [
+    "clt_kitchen",
+    "kitchen_front",
+    "kitchen_appliance",
+    "fridge",
+    "tiles"
+   ]
+  ],
+  [
+   "Varme",
+   [
+    "cookstove",
+    "cookstove_hob",
+    "floor_plate",
+    "firewall",
+    "heater",
+    "heater_unit",
+    "heater_vent",
+    "heater_tank",
+    "heater_inside"
+   ]
+  ],
+  [
+   "Vann og avløp",
+   [
+    "water",
+    "biomottak"
+   ]
+  ],
+  [
+   "Sauna",
+   [
+    "sauna_lining",
+    "stove",
+    "chimney",
+    "sauna_vent"
+   ]
+  ],
+  [
+   "Energi",
+   [
+    "solar",
+    "solar_mount",
+    "solar_equipment",
+    "electrical",
+    "cable",
+    "cable_pos",
+    "lighting",
+    "generator"
+   ]
+  ],
+  [
+   "Ventilasjon",
+   [
+    "air_heater",
+    "air_heater_glass",
+    "air_vent"
+   ]
+  ],
+  [
+   "Uteområde",
+   [
+    "deck",
+    "railing",
+    "terrain",
+    "firewood"
+   ]
+  ]
+ ],
+ "floor": {
+  "board": null,
+  "direction": null
+ },
+ "tile": [
+  150,
+  75
+ ],
+ "has_loft_plan": false,
+ "site": {
+  "name": "Åborsdalen, Ringvassøya",
+  "lat": 69.8745,
+  "lon": 19.41641,
+  "year": 2026,
+  "front_azimuth": 100,
+  "horizon": [
+   [
+    0,
+    6.1
+   ],
+   [
+    8,
+    4.6
+   ],
+   [
+    15,
+    2.3
+   ],
+   [
+    22,
+    1.5
+   ],
+   [
+    30,
+    1.5
+   ],
+   [
+    38,
+    1.5
+   ],
+   [
+    45,
+    4.6
+   ],
+   [
+    52,
+    6.5
+   ],
+   [
+    60,
+    7.3
+   ],
+   [
+    68,
+    8.4
+   ],
+   [
+    75,
+    8.4
+   ],
+   [
+    82,
+    8.4
+   ],
+   [
+    90,
+    8.8
+   ],
+   [
+    98,
+    8.0
+   ],
+   [
+    105,
+    8.0
+   ],
+   [
+    112,
+    8.0
+   ],
+   [
+    120,
+    8.0
+   ],
+   [
+    128,
+    8.0
+   ],
+   [
+    135,
+    7.3
+   ],
+   [
+    142,
+    7.3
+   ],
+   [
+    150,
+    7.3
+   ],
+   [
+    158,
+    5.7
+   ],
+   [
+    165,
+    4.2
+   ],
+   [
+    172,
+    3.1
+   ],
+   [
+    180,
+    3.1
+   ],
+   [
+    188,
+    1.9
+   ],
+   [
+    195,
+    1.5
+   ],
+   [
+    202,
+    1.5
+   ],
+   [
+    210,
+    1.1
+   ],
+   [
+    218,
+    2.3
+   ],
+   [
+    225,
+    4.8
+   ],
+   [
+    232,
+    6.0
+   ],
+   [
+    240,
+    9.5
+   ],
+   [
+    248,
+    10.6
+   ],
+   [
+    255,
+    17.8
+   ],
+   [
+    262,
+    22.1
+   ],
+   [
+    270,
+    23.0
+   ],
+   [
+    278,
+    23.1
+   ],
+   [
+    285,
+    21.9
+   ],
+   [
+    292,
+    20.9
+   ],
+   [
+    300,
+    18.0
+   ],
+   [
+    308,
+    16.3
+   ],
+   [
+    315,
+    13.8
+   ],
+   [
+    322,
+    11.1
+   ],
+   [
+    330,
+    11.2
+   ],
+   [
+    338,
+    11.1
+   ],
+   [
+    345,
+    9.9
+   ],
+   [
+    352,
+    6.9
+   ]
+  ]
+ },
+ "rooms": [
+  {
+   "name": "Rom 1",
+   "area": 3.6
+  },
+  {
+   "name": "Rom 2",
+   "area": 5.2
+  },
+  {
+   "name": "Rom 3",
+   "area": 8.0
+  },
+  {
+   "name": "Bad",
+   "area": 5.8
+  },
+  {
+   "name": "Bod (uoppvarmet)",
+   "area": 4.3
+  }
+ ],
+ "products": [
+  {
+   "name": "Takbord 28×220, Royal impregnert",
+   "supplier": "Norsk Limtre",
+   "category": "Tak",
+   "variant": "Svart, med riller",
+   "url": "https://www.norsklimtre.no/produkter/takbord",
+   "price": 525,
+   "unit": "m²",
+   "quantity": "roof_cover_m2",
+   "notes": [
+    "Furu, limt med vannfast konstruksjonslim; Royal-impregnert (trykkimpregnert + kokt i Royal-olje)",
+    "Legges langs fallet på lekter 36×48 c/c 600 og sløyfer 48×48 c/c 600",
+    "Syrefaste skruer; kuttflater oljes innen få dager",
+    "Årlig ettersyn og rengjøring; ny olje etter ca. 6–12 år",
+    "Pris fra leverandørens nettside (inkl. mva.) – sjekk om den gjelder per m² bord eller per m² tak"
+   ],
+   "docs": [
+    {
+     "title": "Monteringsanvisning",
+     "url": "https://www.norsklimtre.no/s/Montering-takbord.pdf"
+    },
+    {
+     "title": "FDV-dokumentasjon",
+     "url": "https://www.norsklimtre.no/s/FDV-kledning-tak-terrasse_2022_september-5yj3.pdf"
+    }
+   ],
+   "qty": 120.6,
+   "cost": 63300.0
+  },
+  {
+   "name": "Utvendig kledning, V-profil",
+   "supplier": "Norsk Limtre",
+   "category": "Fasade",
+   "variant": "Royal grå, 24 × 350 mm (dekkbredde 330), loddrett",
+   "url": "https://www.norsklimtre.no/produkter/utvendig-kledning",
+   "price": 487.5,
+   "unit": "m²",
+   "quantity": "cladding_m2",
+   "parts": "cladding",
+   "notes": [
+    "Limt bordkledning i gran/furu med vannfast konstruksjonslim, Royal-impregnert (pigment kokt inn på alle sider)",
+    "Krysslufting: sløyfer 30×48 loddrett + spikerslag 48×48 vannrett, c/c 600",
+    "2 syrefaste A4-skruer (60–75 mm) per bord per lekt, 20° vinkel, 40 mm fra kant",
+    "Min. 300 mm til bakken, min. 7 mm til beslag; skjøt kun over lekt, skrått 15–20°",
+    "Pris «fra» på leverandørens nettside (inkl. mva.); leveringstid 6–8 uker med Royal"
+   ],
+   "docs": [
+    {
+     "title": "Monteringsveiledning",
+     "url": "https://static1.squarespace.com/static/6144830b3419dc5f3e9022ca/t/65b3a147c1c89709289c11a0/1706271047963/Bruks-monteringsanvisning-utvendig-kledning.pdf"
+    },
+    {
+     "title": "FDV-dokumentasjon",
+     "url": "https://www.norsklimtre.no/s/FDV-kledning-tak-terrasse_2022_september-5yj3.pdf"
+    }
+   ],
+   "parts_list": [
+    "Kledning: 105,2 m² netto (uten vinduer/dører)",
+    "Kledningsbord: 118 stk, lengste 4 637 mm",
+    "Hjørnebord 24×148: 8 stk, 20,3 m",
+    "Sløyfer 30×48: 212 m",
+    "Spikerslag 48×48: 200 m",
+    "Vindsperre: ca. 118,3 m²",
+    "Foringer: 30,3 m, vannbrett: 9 stk",
+    "Syrefaste skruer: ca. 1 292 stk"
+   ],
+   "qty": 105.2,
+   "cost": 51300.0
+  },
+  {
+   "name": "Grøvikrenna T125 med nedløp N70",
+   "supplier": "Grøvik",
+   "category": "Tak",
+   "variant": "Aluminium, sort (RAL 9004)",
+   "url": "https://grovik.no/produkter/takrenner/",
+   "unit": "m renne",
+   "quantity": "gutter_m",
+   "parts": "gutters",
+   "notes": [
+    "Laget av 100 % resirkulert aluminium, NS-EN 612",
+    "Rennekroker c/c 600 med sidefeste på forkantbord; rustfrie skruer",
+    "Fall 2–3 mm per løpemeter mot nedløpet",
+    "Ett nedløp på hvert hjørne; renna faller fra midten mot begge ender",
+    "Bordtakbeslag fra takbordene ned i renna (min. 100 mm omlegg)"
+   ],
+   "docs": [
+    {
+     "title": "Monteringsanvisning",
+     "url": "https://grovik.no/wp-content/uploads/2023/09/Grovik_monteringsanvisning_digital_2.pdf"
+    },
+    {
+     "title": "Kapasitetskalkulator",
+     "url": "https://grovik.no/kapasitetskalkulator/"
+    }
+   ],
+   "parts_list": [
+    "Takrenne T125: 20,6 m",
+    "Rennekroker: 36 stk",
+    "Endebunner: 4 stk",
+    "Tilslutningstrakter: 2 stk",
+    "Nedløpsrør: ca. 6,0 m",
+    "Bend: 2 stk",
+    "Rørklemmer: 2 stk",
+    "Bordtakbeslag: 20,6 m"
+   ],
+   "qty": 20.6,
+   "cost": null
+  },
+  {
+   "name": "Terrassebord Royal grå, glatt 28 × 220",
+   "supplier": "Norsk Limtre",
+   "category": "Uteområde",
+   "variant": "Royalimpregnert limtre (5 lameller, stående årringer), glatt overflate",
+   "url": "https://www.norsklimtre.no/produkter/terrassebord",
+   "price": 494,
+   "unit": "m²",
+   "quantity": "deck_boards",
+   "notes": [
+    "Pris kr 493,75 per m² inkl. mva (norsklimtre.no); leveringstid 6–8 uker for Royal",
+    "Passasjen og uteterrassen; bordene går på tvers av bjelkene (c/c 600)",
+    "5 mm luft mellom bordene, 2 syrefaste terrasseskruer per bjelke 20 mm fra kant; skrå skrue (25°) i endene",
+    "Endeved og kapp: stryk med god olje",
+    "Legg til ca. 5–10 % kapp ved bestilling"
+   ],
+   "docs": [
+    {
+     "title": "Monteringsanvisning terrassebord 28×220",
+     "url": "https://www.norsklimtre.no/s/Montering-terrassebord.pdf"
+    }
+   ],
+   "qty": 40.8,
+   "cost": 20200.0
+  },
+  {
+   "name": "Massivtre (CLT)",
+   "supplier": "Splitkon",
+   "category": "Konstruksjon",
+   "variant": "Gulv, vegger, tak, hems og trapp",
+   "unit": "m² brutto",
+   "quantity": "clt_gross_m2",
+   "notes": [
+    "Produksjonselementer 2400–3500 × 6000–16000 mm, 60–360 mm tykke",
+    "Alle elementer tilpasset transport: maks 2,4 × 12 m",
+    "Pris beregnes på brutto areal (inkl. utsparinger for vinduer og dører)",
+    "Synlig overflate fra fabrikk maks 3150 mm bred, slipt med 80 korning"
+   ],
+   "qty": 512.4,
+   "cost": null
+  }
+ ],
+ "covering": {
+  "boards": 100,
+  "board_len": 5856.3,
+  "cover_m2": 120.6,
+  "counter_m": 222.5,
+  "battens_m": 226.6,
+  "batten_rows": 11,
+  "screws": 2200,
+  "air_gap": 48,
+  "buildup": 115,
+  "verge_m": 23.4,
+  "ridge_m": 20.6
+ },
+ "dims": [
+  {
+   "a": [
+    0,
+    0,
+    0
+   ],
+   "b": [
+    9500,
+    0,
+    0
+   ],
+   "ext": [
+    0,
+    -1200,
+    0
+   ],
+   "label": "9 500"
+  },
+  {
+   "a": [
+    9500,
+    0,
+    0
+   ],
+   "b": [
+    9500,
+    9500,
+    0
+   ],
+   "ext": [
+    1800,
+    0,
+    0
+   ],
+   "label": "9 500"
+  },
+  {
+   "a": [
+    0,
+    9500,
+    0
+   ],
+   "b": [
+    9500,
+    9500,
+    0
+   ],
+   "ext": [
+    0,
+    1500,
+    0
+   ],
+   "label": "9 500"
+  },
+  {
+   "a": [
+    0,
+    9500,
+    0
+   ],
+   "b": [
+    0,
+    9500,
+    665
+   ],
+   "ext": [
+    -1500,
+    0,
+    0
+   ],
+   "label": "gulv 665"
+  },
+  {
+   "a": [
+    0,
+    9500,
+    665
+   ],
+   "b": [
+    0,
+    9500,
+    3065
+   ],
+   "ext": [
+    -1500,
+    0,
+    0
+   ],
+   "label": "vegg 2 400"
+  },
+  {
+   "a": [
+    0,
+    4750.0,
+    0
+   ],
+   "b": [
+    0,
+    4750.0,
+    5538.87695456553
+   ],
+   "ext": [
+    -2600,
+    0,
+    0
+   ],
+   "label": "møne 5 539"
+  },
+  {
+   "a": [
+    4750.0,
+    4750.0,
+    3165
+   ],
+   "b": [
+    4750.0,
+    4750.0,
+    5179.836255215547
+   ],
+   "ext": [
+    0,
+    0,
+    0
+   ],
+   "inside": true,
+   "label": "hems under mønet 2 015"
+  },
+  {
+   "a": [
+    4750.0,
+    2860,
+    665
+   ],
+   "b": [
+    4750.0,
+    2860,
+    3065
+   ],
+   "ext": [
+    0,
+    0,
+    0
+   ],
+   "inside": true,
+   "label": "under hems 2 400"
+  },
+  {
+   "a": [
+    160,
+    4492.0735478084325,
+    3165
+   ],
+   "b": [
+    9340,
+    4492.0735478084325,
+    3165
+   ],
+   "ext": [
+    0,
+    0,
+    0
+   ],
+   "inside": true,
+   "label": "1,9 m fri høyde"
+  },
+  {
+   "a": [
+    9040,
+    4492.0735478084325,
+    3165
+   ],
+   "b": [
+    9040,
+    4492.0735478084325,
+    5065
+   ],
+   "ext": [
+    0,
+    0,
+    0
+   ],
+   "inside": true,
+   "label": "1 900"
+  },
+  {
+   "a": [
+    160,
+    5007.9264521915675,
+    3165
+   ],
+   "b": [
+    9340,
+    5007.9264521915675,
+    3165
+   ],
+   "ext": [
+    0,
+    0,
+    0
+   ],
+   "inside": true,
+   "label": "1,9 m fri høyde"
+  },
+  {
+   "a": [
+    9040,
+    5007.9264521915675,
+    3165
+   ],
+   "b": [
+    9040,
+    5007.9264521915675,
+    5065
+   ],
+   "ext": [
+    0,
+    0,
+    0
+   ],
+   "inside": true,
+   "label": "1 900"
+  },
+  {
+   "a": [
+    560,
+    4492.0735478084325,
+    3165
+   ],
+   "b": [
+    560,
+    5007.9264521915675,
+    3165
+   ],
+   "ext": [
+    0,
+    0,
+    0
+   ],
+   "inside": true,
+   "label": "≥ 1,9 m: 516 mm bred (< 600 – teller ikke)"
+  }
+ ],
+ "finishes": [],
+ "clt": [
+  {
+   "name": "Gulvelement 1",
+   "kind": "Gulv",
+   "thickness": 140,
+   "length": 9500,
+   "width": 2375,
+   "gross_m2": 22.56,
+   "net_m2": 22.56
+  },
+  {
+   "name": "Gulvelement 2",
+   "kind": "Gulv",
+   "thickness": 140,
+   "length": 9500,
+   "width": 2375,
+   "gross_m2": 22.56,
+   "net_m2": 22.56
+  },
+  {
+   "name": "Gulvelement 3",
+   "kind": "Gulv",
+   "thickness": 140,
+   "length": 9500,
+   "width": 2375,
+   "gross_m2": 22.56,
+   "net_m2": 22.56
+  },
+  {
+   "name": "Gulvelement 4",
+   "kind": "Gulv",
+   "thickness": 140,
+   "length": 9500,
+   "width": 2375,
+   "gross_m2": 22.56,
+   "net_m2": 22.56
+  },
+  {
+   "name": "Yttervegg front",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 9500,
+   "width": 2400,
+   "gross_m2": 22.8,
+   "net_m2": 11.12
+  },
+  {
+   "name": "Yttervegg bakside",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 9500,
+   "width": 2400,
+   "gross_m2": 22.8,
+   "net_m2": 15.36
+  },
+  {
+   "name": "Yttervegg venstre gavl 1",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 3469,
+   "width": 2240,
+   "gross_m2": 7.77,
+   "net_m2": 1.95
+  },
+  {
+   "name": "Yttervegg venstre gavl 2",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 4499,
+   "width": 2313,
+   "gross_m2": 10.41,
+   "net_m2": 7.39
+  },
+  {
+   "name": "Yttervegg venstre gavl 3",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 4515,
+   "width": 2313,
+   "gross_m2": 10.44,
+   "net_m2": 9.29
+  },
+  {
+   "name": "Yttervegg venstre gavl 4",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 3501,
+   "width": 2313,
+   "gross_m2": 8.1,
+   "net_m2": 6.91
+  },
+  {
+   "name": "Yttervegg høyre gavl 1",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 3501,
+   "width": 2313,
+   "gross_m2": 8.1,
+   "net_m2": 5.71
+  },
+  {
+   "name": "Yttervegg høyre gavl 2",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 4515,
+   "width": 2313,
+   "gross_m2": 10.44,
+   "net_m2": 8.93
+  },
+  {
+   "name": "Yttervegg høyre gavl 3",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 4499,
+   "width": 2313,
+   "gross_m2": 10.41,
+   "net_m2": 8.59
+  },
+  {
+   "name": "Yttervegg høyre gavl 4",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 3469,
+   "width": 2240,
+   "gross_m2": 7.77,
+   "net_m2": 1.95
+  },
+  {
+   "name": "Takelement front 1 (på langs)",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 10300,
+   "width": 1952,
+   "gross_m2": 20.11,
+   "net_m2": 20.11
+  },
+  {
+   "name": "Takelement front 2 (på langs)",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 10300,
+   "width": 1952,
+   "gross_m2": 20.11,
+   "net_m2": 20.11
+  },
+  {
+   "name": "Takelement front 3 (på langs)",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 10300,
+   "width": 1952,
+   "gross_m2": 20.11,
+   "net_m2": 20.11
+  },
+  {
+   "name": "Takelement bak 1 (på langs)",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 10300,
+   "width": 1952,
+   "gross_m2": 20.11,
+   "net_m2": 20.11
+  },
+  {
+   "name": "Takelement bak 2 (på langs)",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 10300,
+   "width": 1952,
+   "gross_m2": 20.11,
+   "net_m2": 20.11
+  },
+  {
+   "name": "Takelement bak 3 (på langs)",
+   "kind": "Tak",
+   "thickness": 160,
+   "length": 10300,
+   "width": 1952,
+   "gross_m2": 20.11,
+   "net_m2": 20.11
+  },
+  {
+   "name": "Uterom sørøst – vegg langs x",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 3469,
+   "width": 2240,
+   "gross_m2": 7.77,
+   "net_m2": 7.77
+  },
+  {
+   "name": "Uterom sørøst – vegg langs y",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 3540,
+   "width": 2400,
+   "gross_m2": 8.5,
+   "net_m2": 8.5
+  },
+  {
+   "name": "Uterom sørøst – gulv (ute)",
+   "kind": "Gulv",
+   "thickness": 80,
+   "length": 2400,
+   "width": 2400,
+   "gross_m2": 5.76,
+   "net_m2": 5.76
+  },
+  {
+   "name": "Uterom nordvest – vegg langs x",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 3469,
+   "width": 2240,
+   "gross_m2": 7.77,
+   "net_m2": 7.77
+  },
+  {
+   "name": "Uterom nordvest – vegg langs y",
+   "kind": "Yttervegg",
+   "thickness": 160,
+   "length": 3540,
+   "width": 2400,
+   "gross_m2": 8.5,
+   "net_m2": 8.5
+  },
+  {
+   "name": "Uterom nordvest – gulv (ute)",
+   "kind": "Gulv",
+   "thickness": 80,
+   "length": 2400,
+   "width": 2400,
+   "gross_m2": 5.76,
+   "net_m2": 5.76
+  },
+  {
+   "name": "Vegg ① (fra boden) 1",
+   "kind": "Innervegg",
+   "thickness": 80,
+   "length": 3469,
+   "width": 2350,
+   "gross_m2": 8.15,
+   "net_m2": 6.26
+  },
+  {
+   "name": "Vegg ① (fra boden) 2",
+   "kind": "Innervegg",
+   "thickness": 80,
+   "length": 3469,
+   "width": 1650,
+   "gross_m2": 5.72,
+   "net_m2": 3.83
+  },
+  {
+   "name": "Vegg ② (rom 3, forlengelse av uteromsveggen)",
+   "kind": "Innervegg",
+   "thickness": 100,
+   "length": 3560,
+   "width": 2400,
+   "gross_m2": 8.54,
+   "net_m2": 6.65
+  },
+  {
+   "name": "Rom 3 – vegg mot nisjen",
+   "kind": "Innervegg",
+   "thickness": 100,
+   "length": 2400,
+   "width": 1200,
+   "gross_m2": 2.88,
+   "net_m2": 2.88
+  },
+  {
+   "name": "Rom 3 – vegg ved nisjen (mot bæreveggen)",
+   "kind": "Innervegg",
+   "thickness": 100,
+   "length": 2400,
+   "width": 1000,
+   "gross_m2": 2.4,
+   "net_m2": 2.4
+  },
+  {
+   "name": "Skillevegg rom 1/2",
+   "kind": "Innervegg",
+   "thickness": 80,
+   "length": 3469,
+   "width": 2240,
+   "gross_m2": 7.77,
+   "net_m2": 6.65
+  },
+  {
+   "name": "Badvegg sør",
+   "kind": "Innervegg",
+   "thickness": 80,
+   "length": 3680,
+   "width": 2400,
+   "gross_m2": 8.83,
+   "net_m2": 8.83
+  },
+  {
+   "name": "Badvegg nord",
+   "kind": "Innervegg",
+   "thickness": 80,
+   "length": 3680,
+   "width": 2400,
+   "gross_m2": 8.83,
+   "net_m2": 8.83
+  },
+  {
+   "name": "Badvegg vest",
+   "kind": "Innervegg",
+   "thickness": 80,
+   "length": 2400,
+   "width": 1760,
+   "gross_m2": 4.22,
+   "net_m2": 4.22
+  },
+  {
+   "name": "Garderobe – bakvegg (mot boden)",
+   "kind": "Innervegg",
+   "thickness": 80,
+   "length": 2780,
+   "width": 2400,
+   "gross_m2": 6.67,
+   "net_m2": 6.67
+  },
+  {
+   "name": "Bodvegg sør",
+   "kind": "Innervegg",
+   "thickness": 80,
+   "length": 3504,
+   "width": 2320,
+   "gross_m2": 8.13,
+   "net_m2": 6.93
+  },
+  {
+   "name": "Garderobe – himling",
+   "kind": "Himling",
+   "thickness": 80,
+   "length": 2740,
+   "width": 640,
+   "gross_m2": 1.75,
+   "net_m2": 1.75
+  },
+  {
+   "name": "Hemsgulv foran (på langs, gavl–gavl)",
+   "kind": "Hemsgulv",
+   "thickness": 100,
+   "length": 9180,
+   "width": 1760,
+   "gross_m2": 16.16,
+   "net_m2": 16.16
+  },
+  {
+   "name": "Hemsgulv foran i hemsrom A (over rom 3, spenner sørgavl ↔ vegg ②)",
+   "kind": "Hemsgulv",
+   "thickness": 100,
+   "length": 2400,
+   "width": 1160,
+   "gross_m2": 2.78,
+   "net_m2": 2.78
+  },
+  {
+   "name": "Hemsgulv bak (på langs, gavl–gavl)",
+   "kind": "Hemsgulv",
+   "thickness": 100,
+   "length": 9180,
+   "width": 1580,
+   "gross_m2": 14.5,
+   "net_m2": 14.5
+  },
+  {
+   "name": "Knevegg over garderoben",
+   "kind": "Knevegg",
+   "thickness": 100,
+   "length": 2740,
+   "width": 984,
+   "gross_m2": 2.7,
+   "net_m2": 2.7
+  },
+  {
+   "name": "Hemsrom B – lav vegg mot kjøkkenet",
+   "kind": "Knevegg",
+   "thickness": 100,
+   "length": 2270,
+   "width": 1534,
+   "gross_m2": 3.48,
+   "net_m2": 3.48
+  },
+  {
+   "name": "Hemsrom A – vegg (linje A, over vegg ②)",
+   "kind": "Innervegg",
+   "thickness": 100,
+   "length": 4500,
+   "width": 2015,
+   "gross_m2": 9.07,
+   "net_m2": 5.69
+  },
+  {
+   "name": "Hemsrom B – vegg (linje B)",
+   "kind": "Innervegg",
+   "thickness": 100,
+   "length": 3340,
+   "width": 2015,
+   "gross_m2": 6.73,
+   "net_m2": 4.19
+  },
+  {
+   "name": "Benk mot badet side 1",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Benk mot badet side 2",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Benk mot badet side 3",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Benk mot badet side 4",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Benk mot badet bunn",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 1930,
+   "width": 600,
+   "gross_m2": 1.16,
+   "net_m2": 1.16
+  },
+  {
+   "name": "Benkeplate benk mot badet",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 1930,
+   "width": 620,
+   "gross_m2": 1.2,
+   "net_m2": 1.2
+  },
+  {
+   "name": "Høyskap hylle",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 640,
+   "width": 580,
+   "gross_m2": 0.37,
+   "net_m2": 0.37
+  },
+  {
+   "name": "Høyskap hylle",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 640,
+   "width": 580,
+   "gross_m2": 0.37,
+   "net_m2": 0.37
+  },
+  {
+   "name": "Høyskap side 1",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 2000,
+   "width": 700,
+   "gross_m2": 1.4,
+   "net_m2": 1.4
+  },
+  {
+   "name": "Høyskap side 2",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 2000,
+   "width": 700,
+   "gross_m2": 1.4,
+   "net_m2": 1.4
+  },
+  {
+   "name": "Høyskap bunn",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 700,
+   "width": 700,
+   "gross_m2": 0.49,
+   "net_m2": 0.49
+  },
+  {
+   "name": "Høyskap topp",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 700,
+   "width": 700,
+   "gross_m2": 0.49,
+   "net_m2": 0.49
+  },
+  {
+   "name": "Kjøkkenhylle 1",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 1930,
+   "width": 250,
+   "gross_m2": 0.48,
+   "net_m2": 0.48
+  }
+ ],
+ "colors": {
+  "foundation": "#9a9a9a",
+  "glulam": "#c4935a",
+  "clt_floor": "#e2c48f",
+  "clt_wall": "#ebd3a2",
+  "clt_interior": "#f3e3c2",
+  "clt_roof": "#d9bb86",
+  "roof_insulation": "#e6d38a",
+  "roof_underlay": "#3b4045",
+  "roof_battens": "#cfb88c",
+  "roof_boards": "#2b2724",
+  "roof_trim": "#2b2724",
+  "gutter": "#2a2a2c",
+  "solar": "#16202c",
+  "solar_mount": "#5f6368",
+  "solar_equipment": "#2f5f8a",
+  "window_trim": "#8b8a84",
+  "fridge": "#f3f3f1",
+  "clt_furniture": "#ead3a3",
+  "textile": "#d8d4cc",
+  "tiles": "#f4f4f1",
+  "firewood": "#9a7247",
+  "air_heater": "#2a2a2c",
+  "air_heater_glass": "#1c2a3a",
+  "air_vent": "#e8e8e6",
+  "floor_boards": "#e0c99a",
+  "window_frame": "#2b2b2d",
+  "door": "#3c4044",
+  "door_frame": "#d9bf93",
+  "door_hardware": "#b5b5b0",
+  "glass_smoke": "#4a4f55",
+  "window_sill": "#2a2a2c",
+  "shower": "#1d1d1f",
+  "water": "#3d7fbf",
+  "toilet": "#f2f2f2",
+  "biomottak": "#5d6b4f",
+  "shower_detail": "#5b6f84",
+  "heater": "#b9bcc0",
+  "cookstove": "#3e4144",
+  "cookstove_hob": "#b8b8b4",
+  "firewall": "#b9b4ab",
+  "clt_kitchen": "#e9cf9e",
+  "kitchen_front": "#d9d5cc",
+  "kitchen_appliance": "#9fa3a6",
+  "floor_plate": "#7b7f82",
+  "heater_unit": "#3a3a3a",
+  "heater_vent": "#d0d3d6",
+  "heater_tank": "#6b6255",
+  "heater_inside": "#2f5f8a",
+  "sauna_lining": "#ead9b5",
+  "cladding": "#8b8a84",
+  "cladding_flashing": "#1f1f21",
+  "wall_battens": "#cfb88c",
+  "wall_membrane": "#2f3337",
+  "stove": "#2b2b2b",
+  "chimney": "#1d1d1d",
+  "sauna_vent": "#9aa0a6",
+  "glass": "#9fc9e6",
+  "furniture": "#b8c0c6",
+  "clt_joinery": "#f0d9a8",
+  "clt_loft": "#e6c995",
+  "deck": "#8b8a84",
+  "generator": "#c0392b",
+  "electrical": "#e08a1e",
+  "cable": "#1b1b1b",
+  "cable_pos": "#b3261e",
+  "lighting": "#ffe9b0",
+  "railing": "#9a988f",
+  "terrain": "#b3a996"
+ }
+}

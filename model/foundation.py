@@ -179,45 +179,52 @@ def _deck_stair(m, st, z_top, y_edge, z_ground=0):
     return (sx0, sx1)
 
 
-def _deck_railing(m, rc, x0, x1, y_out, y_in, z0, gap):
-    """Clean slatted railing (posts, bottom rail, vertical slats, flat top rail) on the
-    three open sides. TEK17: height ≥ 1.0 m, openings ≤ 100 mm."""
+def railing_run(m, rc, a, b, along_x, fixed, z0, stats):
+    """One straight segment of the slatted railing from a to b (along x or y); posts occupy
+    fixed … fixed + post on the other axis."""
     pw = rc.get("post", 98)
     th, tw = rc.get("top_rail", [28, 145])
     bw, bh = rc.get("bottom_rail", [48, 98])
     sw = rc.get("slat", 48)
     H = rc.get("height", 1000)
-    gap_max = rc.get("max_opening", 100)
     bottom_gap = rc.get("bottom_gap", 50)
-    c_c = sw + gap_max - 5                          # slat spacing that keeps the opening under the limit
-    stats = dict(posts=0, slats=0, rail_m=0.0)
+    c_c = sw + rc.get("max_opening", 100) - 5       # slat spacing that keeps the opening under the limit
+    length = b - a
+    if length < 200:
+        return
+    n_posts = max(2, math.ceil(length / rc.get("post_spacing", 1500)) + 1)
+    for i in range(n_posts):
+        u = a + i * (length - pw) / (n_posts - 1)
+        sol = box(pw, pw, H - th, u, fixed, z0) if along_x else box(pw, pw, H - th, fixed, u, z0)
+        m.add("Rekkverksstolpe", "railing", sol)
+        stats["posts"] += 1
+    if along_x:
+        m.add("Håndløper", "railing", box(length, tw, th, a, fixed + pw / 2 - tw / 2, z0 + H - th))
+        m.add("Bunnsvill", "railing", box(length, bw, bh, a, fixed + pw / 2 - bw / 2, z0 + bottom_gap))
+    else:
+        m.add("Håndløper", "railing", box(tw, length, th, fixed + pw / 2 - tw / 2, a, z0 + H - th))
+        m.add("Bunnsvill", "railing", box(bw, length, bh, fixed + pw / 2 - bw / 2, a, z0 + bottom_gap))
+    stats["rail_m"] += length / 1000
+    u = a + pw + (c_c - sw)
+    z_s0, z_s1 = z0 + bottom_gap + bh, z0 + H - th
+    while u + sw < b - pw:
+        sol = box(sw, sw, z_s1 - z_s0, u, fixed + pw / 2 - sw / 2, z_s0) if along_x else \
+            box(sw, sw, z_s1 - z_s0, fixed + pw / 2 - sw / 2, u, z_s0)
+        m.add("Spile", "railing", sol)
+        stats["slats"] += 1
+        u += c_c
 
-    def run(a, b, along_x, fixed):
-        """One straight railing segment from a to b."""
-        length = b - a
-        if length < 200:
-            return
-        n_posts = max(2, math.ceil(length / rc.get("post_spacing", 1500)) + 1)
-        for i in range(n_posts):
-            u = a + i * (length - pw) / (n_posts - 1)
-            sol = box(pw, pw, H - th, u, fixed, z0) if along_x else box(pw, pw, H - th, fixed, u, z0)
-            m.add("Rekkverksstolpe", "railing", sol)
-            stats["posts"] += 1
-        if along_x:
-            m.add("Håndløper", "railing", box(length, tw, th, a, fixed + pw / 2 - tw / 2, z0 + H - th))
-            m.add("Bunnsvill", "railing", box(length, bw, bh, a, fixed + pw / 2 - bw / 2, z0 + bottom_gap))
-        else:
-            m.add("Håndløper", "railing", box(tw, length, th, fixed + pw / 2 - tw / 2, a, z0 + H - th))
-            m.add("Bunnsvill", "railing", box(bw, length, bh, fixed + pw / 2 - bw / 2, a, z0 + bottom_gap))
-        stats["rail_m"] += length / 1000
-        u = a + pw + (c_c - sw)
-        z_s0, z_s1 = z0 + bottom_gap + bh, z0 + H - th
-        while u + sw < b - pw:
-            sol = box(sw, sw, z_s1 - z_s0, u, fixed + pw / 2 - sw / 2, z_s0) if along_x else \
-                box(sw, sw, z_s1 - z_s0, fixed + pw / 2 - sw / 2, u, z_s0)
-            m.add("Spile", "railing", sol)
-            stats["slats"] += 1
-            u += c_c
+
+def _deck_railing(m, rc, x0, x1, y_out, y_in, z0, gap):
+    """Clean slatted railing (posts, bottom rail, vertical slats, flat top rail) on the
+    three open sides. TEK17: height ≥ 1.0 m, openings ≤ 100 mm."""
+    pw = rc.get("post", 98)
+    sw = rc.get("slat", 48)
+    H = rc.get("height", 1000)
+    gap_max = rc.get("max_opening", 100)
+    c_c = sw + gap_max - 5
+    stats = dict(posts=0, slats=0, rail_m=0.0)
+    run = lambda a, b, along_x, fixed: railing_run(m, rc, a, b, along_x, fixed, z0, stats)
 
     # Front edge, with a gap for the stair
     if gap:

@@ -1,0 +1,10 @@
+{
+ "cabin": {
+  "name": "Hovedforslag 11,5 × 7,2 m",
+  "path": "model/"
+ },
+ "kompakt": {
+  "name": "Kompakt 9,5 × 9,5 m",
+  "path": "model/kompakt/"
+ }
+}

@@ -27,9 +27,9 @@ def interior_walls(cfg) -> list[dict]:
         else:
             axis, c, (a, b), lo, hi = "y", w["x"], w["y"], te, W - te
         bearing = w.get("bearing", False)
-        t = ic.get("clt_bearing", 100) if bearing else ic.get("clt", 80)
+        t = w.get("t", ic.get("clt_bearing", 100) if bearing else ic.get("clt", 80))
         walls.append(dict(name=w.get("name", f"Innervegg {i+1}"), axis=axis, c=c, bearing=bearing, t=t,
-                          a=max(min(a, b), lo), b=min(max(a, b), hi)))
+                          a=max(min(a, b), lo), b=min(max(a, b), hi), to_roof=w.get("to_roof", False)))
 
     for w in walls:
         for end in ("a", "b"):

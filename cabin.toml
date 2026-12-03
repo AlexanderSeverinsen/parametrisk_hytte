@@ -15,6 +15,9 @@
 #              front
 # ──────────────────────────────────────────────────────────────────────
 
+[design]
+name = "Hovedforslag 11,5 × 7,2 m"   # navnet i designvelgeren på nettsiden
+
 [cabin]
 name        = "Hytta"
 length      = 11500   # x, utvendig mål på massivtreveggene

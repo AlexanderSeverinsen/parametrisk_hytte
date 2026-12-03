@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 
+from build123d import Pos, Rot
+
 from .core import _pipe, box, ext_t
 
 
@@ -15,9 +17,15 @@ def _cookstove(m, W, z_floor, roof):
     cs = m.cfg.get("cookstove")
     if not cs:
         return
-    x0, y0 = cs["at"]                                  # front-left corner (front faces -y)
+    # Built in a local frame (front-left corner at the origin, front facing -y), then placed:
+    # facing "-y" → `at` is the front-left corner; facing "-x" → `at` is the min corner of
+    # the footprint (back against a wall at +x, e.g. a gable).
+    facing = cs.get("facing", "-y")
+    X0, Y0 = cs["at"]
     w, d, h = cs["size"]
+    x0, y0 = 0, 0
     x1, y1 = x0 + w, y0 + d
+    n_before = len(m.parts)
     zf = z_floor
     lay, met = "cookstove", "cookstove_hob"
     lh, tp = cs.get("leg_height", 230), cs.get("top_thickness", 40)
@@ -53,6 +61,17 @@ def _cookstove(m, W, z_floor, roof):
     fp = cs["floor_plate"]
     m.add("Gulvplate (ubrennbar)", "floor_plate",
           box(w + 2 * fp["side"], d + fp["front"] + fp.get("back", 0), 8, x0 - fp["side"], y0 - fp["front"], zf))
+    # Place the stove parts in the world
+    if facing == "-x":
+        place = lambda sol: Pos(X0, Y0 + w, 0) * Rot(0, 0, -90) * sol
+        x0, y0, x1, y1 = X0, Y0, X0 + d, Y0 + w
+        fx, fy = X0 + d - cs.get("flue_from_back", 100), Y0 + w / 2
+    else:
+        place = lambda sol: Pos(X0, Y0, 0) * sol
+        x0, y0, x1, y1 = X0, Y0, X0 + w, Y0 + d
+        fx, fy = X0 + w / 2, y1 - cs.get("flue_from_back", 100)
+    for p_ in m.parts[n_before:]:
+        p_.solid = place(p_.solid)
     # Fire walls (brannmur)
     fws = []
     for fw in cs.get("firewalls", []):
@@ -72,24 +91,28 @@ def _cookstove(m, W, z_floor, roof):
     back = next((f for f in fws if f.get("covers") == "back"), None)
     if back:
         # each side: the back fire wall reaches 300 mm past the stove, or a side fire wall shields that side
-        left_ok = back["x0"] <= x0 - rules["to_combustible"] or any(
-            f.get("covers") == "side" and f["x1"] <= x0 + 1 for f in fws)
-        right_ok = back["x1"] >= x1 + rules["to_combustible"] or any(
-            f.get("covers") == "side" and f["x0"] >= x1 - 1 for f in fws)
+        a, b_ = ("y0", "y1") if facing == "-x" else ("x0", "x1")
+        s0, s1 = (y0, y1) if facing == "-x" else (x0, x1)
+        left_ok = back[a] <= s0 - rules["to_combustible"] or any(
+            f.get("covers") == "side" and f[b_] <= s0 + 1 for f in fws)
+        right_ok = back[b_] >= s1 + rules["to_combustible"] or any(
+            f.get("covers") == "side" and f[a] >= s1 - 1 for f in fws)
         if not (left_ok and right_ok):
             m.warnings.append(f"{back['name']}: må gå minst {rules['to_combustible']} mm forbi komfyren "
                               "(eller skjermes av brannmur på siden)")
     if not back:
         checks.append(("Komfyr → bakvegg (brennbar)", (W - t) - y1, rules["no_firewall"]))
-    side_free = (m.cfg["cabin"]["length"] - t) - x1
-    checks.append(("Komfyr → gavlvegg (brennbar)", side_free, rules["to_combustible"]))
+    if facing != "-x":
+        side_free = (m.cfg["cabin"]["length"] - t) - x1
+        checks.append(("Komfyr → gavlvegg (brennbar)", side_free, rules["to_combustible"]))
+    else:
+        checks.append(("Komfyr → frontvegg (brennbar)", y0 - t, rules["to_combustible"]))
     for label, v, lim in checks:
         if v < lim - 1:
             m.warnings.append(f"Vedkomfyr: {label} er {v:.0f} mm – krav {lim:.0f} mm")
 
     # Chimney: insulated from the stove top (combustible CLT wall above the fire wall)
     ch = cs["chimney"]
-    fx, fy = x0 + w / 2, y1 - cs.get("flue_from_back", 100)
     ro = ch["outer"] / 2
     zu, cos, half = roof["zu"], roof["cos"], roof["half"]
     surf = lambda y: zu(y) + (roof["dv"] * cos + roof["cover_n"]) / cos
@@ -107,11 +130,11 @@ def _cookstove(m, W, z_floor, roof):
             bb = p.solid.bounding_box()
             if bb.min.X - ro < fx < bb.max.X + ro and bb.min.Y - ro < fy < bb.max.Y + ro:
                 p.solid = p.solid - hole
-    back_gap = (W - t) - (fy + ro)
+    back_gap = ((m.cfg["cabin"]["length"] - t) - (fx + ro)) if facing == "-x" else ((W - t) - (fy + ro))
     if back_gap < ch["insulated_clearance"]:
-        m.warnings.append(f"Komfyrpipe {back_gap:.0f} mm fra bakveggen – krav {ch['insulated_clearance']} mm")
+        m.warnings.append(f"Komfyrpipe {back_gap:.0f} mm fra veggen bak – krav {ch['insulated_clearance']} mm")
     m.cookstove = dict(model=cs["model"], checks=checks, pipe_len=z_top - (zf + h), above_roof=z_top - z_roof,
-                       ridge_dist=abs(fy - half), x0=x0, y0=y0, x1=x1, y1=y1, firewalls=fws,
+                       ridge_dist=abs(fy - half), x0=x0, y0=y0, x1=x1, y1=y1, firewalls=fws, facing=facing,
                        front_vs_counter=None)
 
 

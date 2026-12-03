@@ -2,15 +2,19 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
-import { applyTiles, applyWood } from "./wood.js?v=1796156693";
+import { applyTiles, applyWood } from "./wood.js?v=1796317057";
 import { compass, dayIntervals, hhmm, sunAt, sunVector } from "./sun.js?v=1796156752";
-import { buildEnvironment } from "./environment.js?v=1796156693";
+import { buildEnvironment } from "./environment.js?v=1796317057";
 
-const MODEL = "model/cabin.glb";
-const DATA = "model/cabin.json";
+// Which design: ?design=<name> → web/model/<name>/, default the main design in web/model/
+const DESIGN = new URLSearchParams(location.search).get("design");
+const BASE = DESIGN ? `model/${DESIGN}/` : "model/";
+const MODEL = BASE + "cabin.glb";
+const DATA = BASE + "cabin.json";
 
 // Views and layer groups come from model/layers.py via cabin.json
 let PRESETS = {};
+let GHOSTS = {};
 const EDGED_LAYERS = new Set(["glulam", "clt_floor", "clt_wall", "clt_interior", "clt_roof", "clt_loft", "clt_joinery"]);
 
 const $ = (id) => document.getElementById(id);
@@ -95,6 +99,9 @@ root.traverse((o) => {
 scene.add(root);
 
 PRESETS = data.presets ?? { exterior: null };
+GHOSTS = data.ghosts ?? {};
+// Hide view buttons this design's model data doesn't have yet (e.g. built before the view existed)
+document.querySelectorAll("#presets button").forEach((b) => (b.hidden = !(b.dataset.preset in PRESETS)));
 buildUI(data);
 updateViewOffset();
 fitView(root);
@@ -239,8 +246,27 @@ function setLayer(layer, on) {
   if (selected && !selected.visible) select(null);
 }
 
+// See-through context layers (e.g. walls and floors in the "Elektrisk" view)
+const ghostMat = new THREE.MeshBasicMaterial({ color: 0x9aa3ad, transparent: true, opacity: 0.12, depthWrite: false });
+function setGhosts(layers) {
+  for (const [layer, meshes] of byLayer) {
+    const ghost = layers.includes(layer);
+    for (const m of meshes) {
+      if (ghost && !m.userData._ghost) {
+        m.userData._ghost = m.material;
+        m.material = ghostMat;
+      } else if (!ghost && m.userData._ghost) {
+        m.material = m.userData._ghost;
+        delete m.userData._ghost;
+      }
+    }
+  }
+}
+
 function applyPreset(name) {
   const keep = PRESETS[name];
+  if (selected) select(null);
+  setGhosts(GHOSTS[name] ?? []);
   for (const layer of byLayer.keys()) setLayer(layer, !keep || keep.includes(layer));
   document.querySelectorAll("#presets button").forEach((b) => b.classList.toggle("active", b.dataset.preset === name));
   window.__syncGroups?.();
@@ -273,6 +299,7 @@ function select(mesh) {
 function buildUI(d) {
   layerLabels = d.layers;
   document.title = d.name;
+  setupDesignSwitch();
   $("title").textContent = d.name;
   $("subtitle").textContent = `${fmt(d.size_mm[0] / 1000, 1)} × ${fmt(d.size_mm[1] / 1000, 1)} m`;
 
@@ -280,6 +307,8 @@ function buildUI(d) {
   const stats = [
     ["BYA", fmt(i.bya_m2, 1), "m²"],
     ["BRA", fmt(i.bra_m2, 1), "m²"],
+    ...(i.heated_bra_m2 !== undefined && Math.abs(i.heated_bra_m2 - i.bra_m2) > 0.05 ? [["Oppvarmet BRA", fmt(i.heated_bra_m2, 1), "m²"]] : []),
+    ...(i.outdoor_rooms_m2 ? [["Uterom under tak", fmt(i.outdoor_rooms_m2, 1), "m²"]] : []),
     ["Hems (ikke BRA)", fmt(i.loft_floor_m2 ?? 0, 1), "m²"],
     ["Hems maks høyde", fmt((i.loft_max_h ?? 0) / 1000, 2), "m"],
     ["Mønehøyde", fmt(i.ridge_height / 1000, 2), "m"],
@@ -365,7 +394,7 @@ function buildUI(d) {
   // Floor plan overlay (click the drawing to zoom, Esc to close)
   let planName = "plantegning";
   const loadPlan = () => {
-    const f = `model/${planName}.svg`;
+    const f = `${BASE}${planName}.svg`;
     $("plan-img").src = f + "?" + Date.now();
     $("plan-open").href = f;
     $("plan-download").href = f;
@@ -451,7 +480,8 @@ renderer.domElement.addEventListener("pointerup", (e) => {
   raycaster.setFromCamera(pointer, camera);
   const hit = raycaster
     .intersectObject(root, true)
-    .find((h) => h.object.isMesh && h.object.visible && visibleLayers.has(h.object.userData.layer));
+    .find((h) => h.object.isMesh && h.object.visible && visibleLayers.has(h.object.userData.layer)
+      && !h.object.userData._ghost);
   if (measuring) { if (hit) measurePoint(hit.point); return; }
   select(hit ? hit.object : null);
 });
@@ -539,3 +569,27 @@ renderer.setAnimationLoop(() => {
 });
 
 window.cabin = { scene, camera, controls, applyPreset, select, byLayer, env }; // for debugging
+
+
+// ── Switch between designs (web/model/designs.json, written by build.py) ──
+async function setupDesignSwitch() {
+  let designs;
+  try { designs = await (await fetch("model/designs.json?" + Date.now())).json(); } catch { return; }
+  const keys = Object.keys(designs);
+  if (keys.length < 2) return;
+  const sel = document.createElement("select");
+  sel.id = "design-switch";
+  sel.setAttribute("aria-label", "Velg design");
+  for (const k of keys) {
+    const o = document.createElement("option");
+    o.value = k; o.textContent = designs[k].name;
+    if ((DESIGN ?? "cabin") === k) o.selected = true;
+    sel.append(o);
+  }
+  sel.onchange = () => {
+    const q = new URLSearchParams(location.search);
+    sel.value === "cabin" ? q.delete("design") : q.set("design", sel.value);
+    location.search = q.toString();
+  };
+  $("title").after(sel);
+}

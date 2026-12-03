@@ -33,8 +33,8 @@ def _cladding(m, W, z_beam, z_floor, roof):
         out = []
         for o in m.cfg.get("openings", []):
             if o["wall"] == wall and (opening_block(m.cfg, o) or {}).get("name") == b["name"]:
-                out.append((o["center"] - o["width"] / 2, o["center"] + o["width"] / 2,
-                            z_floor + o["sill"], z_floor + o["sill"] + o["height"]))
+                z0 = z_floor + o["sill"] + (m.cfg["cabin"]["wall_height"] if o.get("level") == "gable" else 0)
+                out.append((o["center"] - o["width"] / 2, o["center"] + o["width"] / 2, z0, z0 + o["height"]))
         return out
 
     for b in bl:

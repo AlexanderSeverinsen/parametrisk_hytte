@@ -1,0 +1,1324 @@
+# Kompakt hytte – kvadratisk, med to overbygde uterom i motsatte hjørner (sørøst og nordvest).
+# Samme pilarer, massivtregulv, vinduer, kledning og tak som hovedforslaget.
+# Planløsningen inne kommer senere. Bygg med:
+#   .venv/bin/python build.py --config designs/kompakt.toml
+[design]
+name = "Kompakt 9,5 × 9,5 m"   # navnet i designvelgeren på nettsiden
+
+[cabin]
+name        = "Hytta – kompakt"
+length      = 9500    # x – kvadrat 9,5 × 9,5 m (24° takvinkel: hemsen i badhøyde teller ikke i BRA)
+width       = 9500    # y
+wall_height = 2400    # topp gulvelement → topp vegg (= høyden på veggelementene)
+
+[deck_boards]
+product    = "Norsk Limtre terrassebord Royal grå, glatt 28×220"
+board      = [28, 220]
+gap        = 5
+max_length = 4800        # lengste bord (skjøter forskjøvet, på bjelke) – sjekk leverbare lengder
+
+[transport]
+max_length = 12000    # maks elementstørrelse for frakt til byggeplass
+max_width  = 2400
+
+[clt]
+# Splitkon: produksjonselementer 2400–3500 × 6000–16000 mm, tykkelse 60–360 mm.
+# Mindre elementer deles fra produksjonselementene. Pris beregnes på brutto
+# areal (inkl. utsparinger for vinduer og dører).
+min_thickness = 60
+max_thickness = 360
+
+[site]
+name          = "Åborsdalen, Ringvassøya"
+lat           = 69.87450
+lon           = 19.41641
+timezone      = "Europe/Oslo"
+front_azimuth = 100         # fronten (sjøsiden, -y) vender mot øst og litt sør (kompassgrader)
+                            # → venstre gavl (sauna) mot sør (190°), stuegavlen mot nord (10°)
+year          = 2026
+# Horisont fra PVGIS (EU JRC, terrengmodell ~90 m): [kompassretning, høyde i grader].
+# Grov terrengmodell undervurderer bratte fjell nær hytta → kalibreres mot observasjoner.
+horizon = [[0, 6.1], [8, 4.6], [15, 2.3], [22, 1.5], [30, 1.5], [38, 1.5], [45, 4.6], [52, 6.5], [60, 7.3], [68, 8.4], [75, 8.4], [82, 8.4], [90, 8.8], [98, 8.0], [105, 8.0], [112, 8.0], [120, 8.0], [128, 8.0], [135, 7.3], [142, 7.3], [150, 7.3], [158, 5.7], [165, 4.2], [172, 3.1], [180, 3.1], [188, 1.9], [195, 1.5], [202, 1.5], [210, 1.1], [218, 2.3], [225, 4.6], [232, 5.3], [240, 7.6], [248, 7.6], [255, 11.8], [262, 13.8], [270, 13.8], [278, 13.8], [285, 13.4], [292, 13.4], [300, 12.6], [308, 12.6], [315, 11.8], [322, 10.3], [330, 11.1], [338, 11.1], [345, 9.9], [352, 6.9]]
+# Observasjon: sola går bak fjellet kl. 18:30 midtsommer → fjellet i vest heves tilsvarende.
+observations = [
+  { date = "06-21", time = "18:30", event = "set", spread = 60 },
+]
+
+# ── Uterom i to motsatte hjørner (sørøst og nordvest) ───────────────
+#  Fronten (-y) vender mot øst → x=0 er sør, x=L er nord. Sørøst = hjørnet (0, 0),
+#  nordvest = (L, W). Ytterveggen står igjen som et belte over åpningen (bjelke i
+#  massivtre) og bæres av en limtrestolpe på hjørnet. Gulvet i uterommet er tynnere
+#  massivtre (80) på dragerne → 60 mm lavere enn inne; asfaltbelegg (≤3 mm) + strø + terrassebord.
+[[corner_rooms]]
+name   = "Uterom sørøst"
+corner = "x0y0"
+size   = [2400, 2400]   # [langs x, langs y] målt fra ytterkant massivtre
+height = 2100           # underkant beltet over åpningen (over gulv inne)
+column = [140, 140]     # limtrestolpe på hjørnet
+floor_clt = 80          # tynnere gulvelement ute → lavere enn inne
+beam   = [90, 225]      # drager under innerkanten av uterommet, på egne pilarer
+finish = 28             # asfaltbelegg (≤3) + strø oppå massivtreet, terrassebord over → ≈ flukt med gulvet inne
+doors  = [
+  # Terrassedør fra stua ut til uterommet – samme Færder som inngangsdøra, slår ut
+  { name = "Terrassedør", wall = "y", center = 1250, width = 1000, height = 2100, style = "faerder", hinge = "end" },
+]
+
+[[corner_rooms]]
+name   = "Uterom nordvest"      # inngangsparti: hoveddør og boddør under tak
+corner = "x1y1"
+size   = [2400, 2400]
+height = 2100
+column = [140, 140]
+floor_clt = 80
+beam   = [90, 225]
+finish = 28
+doors  = [
+  { name = "Inngangsdør", wall = "x", center = 7800, width = 1000, height = 2100, style = "faerder", hinge = "end" },   # inn til hytta (østover)
+  { name = "Boddør",      wall = "y", center = 8750, width = 900,  height = 2100 },   # inn til boden – ytterst, bak garderoben
+]
+# Uoppvarmet bod langs bakveggen, sør for uterommet – bare dør ut til uterommet.
+# L-formet: nærmest inngangsdøra er bodveggen trukket 0,6 m inn, så hytta får en
+# garderobenisje (1,2 × 0,6 m) rett innenfor inngangen. Sørveggen er flyttet 0,4 m
+# for å holde oppvarmet BRA under 70 m².
+[corner_rooms.store]
+name        = "Bod"
+ceiling_clt = 80
+ceiling     = false                      # åpen til taket – skråtak 2,4 → 3,47 m (veggene rundt går til taket)
+rects       = [[4200, 6940, 7700, 9340]]   # uoppvarmet areal (veggsenterlinjer) – rektangel bak garderoben
+
+# Boden: rektangel bak garderoben (ingen dør inn fra hytta)
+
+# ── Planløsning (massivtre): servicebånd bak, ett stort rom foran ────
+#  Bak (vest): rom 2 (SV-hjørnet) og rom 1 bak bæreveggen langs 7,06 m, med skråtak.
+#  Rom 3 langs sørgavlen (L-formet, nisje foran rom 2). Døråpninger M9.
+#  Nordgavlen: bad. Resten er ett åpent rom mot sjøen og uterommet i sørøst.
+[[interior_walls]]
+name = "Vegg ① (fra boden)"        # bærevegg i linje med bodveggen, fra sørgavlen til boden – gulv til tak
+y    = 7060
+x    = [0, 4200]
+to_roof = true
+
+# Rom 3 langs sørgavlen, L-formet: øverst trekker det seg inn så det blir en nisje
+# (1,1 × 0,9 m) foran rom 2 med døra inn dit. Vegg ② flukter med uteromsveggen og bærer åsen.
+[[interior_walls]]
+name = "Vegg ② (rom 3, forlengelse av uteromsveggen)"
+x    = 2510        # 100 mm: x 2460–2560, flukt med uteromsveggen
+y    = [2560, 6120]
+t    = 100
+
+[[interior_walls]]
+name = "Rom 3 – vegg mot nisjen"
+y    = 6070
+x    = [1360, 2560]
+t    = 100
+
+[[interior_walls]]
+name = "Rom 3 – vegg ved nisjen (mot bæreveggen)"
+x    = 1410
+y    = [6020, 7060]
+t    = 100
+
+[[interior_walls]]
+name = "Skillevegg rom 1/2"        # opp til taket (skråtak i rommene)
+x    = 2510
+y    = [7060, 9500]
+to_roof = true
+
+[[interior_walls]]
+name = "Badvegg sør"
+y    = 3760
+x    = [5660, 9500]
+
+[[interior_walls]]
+name = "Badvegg nord"               # mot inngangspartiet (1,46 m til veggen ved uterommet)
+y    = 5440
+x    = [5660, 9500]
+
+[[interior_walls]]
+name = "Badvegg vest"               # i linje med garderobenisjens sidevegg
+x    = 5700
+y    = [3720, 5480]
+
+# Himling bare over garderoben (skiller nisjen fra den høye boden; kneveggen står på den)
+[[ceilings]]
+name = "Garderobe – himling"
+clt  = 80
+z    = 2400
+x    = [4200, 6940]
+y    = [7060, 7700]
+
+# ── Bærelinje bak: høy vegg fra gulv til tak (i stedet for bakre ås / knevegg) ──
+#  Vegg ① og bodveggen går fra gulvet helt opp til taket (to_roof) langs 7,06 m. Rommene bak
+#  får skråtak (2,4 → 3,46 m). Over garderobenisjen (veggen står lenger bak der) bærer et kort
+#  knevegg på himlingen over garderoben, som spenner ca. 2,7 m.
+[[knee_walls]]
+name = "Knevegg over garderoben"   # spenner 2,7 m mellom bodveggen og hjørneromsveggen
+y    = 7060
+x    = [4200, 6940]
+t    = 100
+z    = 2480
+
+# ── Hems (etasjeskille, 100 mm massivtre) ───────────────────────────
+#  I samme høyde som veggtoppen/badhimlingen (2,4 m), topp gulv 2,5 m. Badhimlingen ER en del
+#  av hemsgulvet: elementene over badet går 0,9 m ut mot kjøkkenet (plassen under = kjøkken).
+#  Fra sørgavlen til nordgavlen, bakkant i linjen ved inngangen. Over rom 3 og over kjøkkenet
+#  går gulvet ut til 2,82 m fra fronten; åpent bare mot stua i midten.
+#  Med 24° og 9,5 m: ≥ 1,9 m fri høyde bare i en stripe på 0,52 m under mønet → teller ikke i BRA.
+#  Elementene spenner på tvers (y), delt ved badlinjen (≤ 2,4 m brede). Trapp kommer senere.
+# To hele elementer på langs, gavl–gavl (9,18 m), med rett forkant hele veien (3,72 m fra
+# fronten). Skjøten ligger over bjelken/badets nordvegg. Fremre element er kontinuerlig over
+# vegg ② og badets vestvegg (spenn 2,35 / 3,1 / 3,6 m); bakre hviler langs begge langsider.
+[[ceilings]]
+name = "Hemsgulv foran (på langs, gavl–gavl)"
+loft = true
+clt  = 100
+z    = 2400
+x    = [160, 9340]
+y    = [3720, 5480]
+
+[[ceilings]]
+name = "Hemsgulv foran i hemsrom A (over rom 3, spenner sørgavl ↔ vegg ②)"
+loft = true
+clt  = 100
+z    = 2400
+x    = [160, 2560]
+y    = [2560, 3720]   # gulv i hele hemsrom A – helt fram til uteromsveggen
+
+[[ceilings]]
+name = "Hemsgulv bak (på langs, gavl–gavl)"
+loft = true
+clt  = 100
+z    = 2400
+x    = [160, 9340]
+y    = [5480, 7060]
+
+# Rom A på hemsen over rom 3: vegg på linje A fra hemsgulvet til taket (gavlform), liten dør
+# under mønet. Bærer takelementene (som spenner på langs mellom tverrveggene).
+[[loft_walls]]
+name = "Hemsrom A – vegg (linje A, over vegg ②)"
+x    = 2510
+y    = [2560, 7060]
+t    = 100
+z    = 2500
+door = { center = 4750, width = 700, height = 1600 }
+
+# Rom B på hemsen over badet/kjøkkenet: vegg på linje B til taket (bærer takelementene),
+# lav vegg mot kjøkkenet langs forkanten av hemsen.
+[[loft_walls]]
+name = "Hemsrom B – vegg (linje B)"
+x    = 7020
+y    = [3720, 7060]
+t    = 100
+z    = 2500
+door = { center = 4750, width = 700, height = 1600 }
+
+[[knee_walls]]
+name = "Hemsrom B – lav vegg mot kjøkkenet"
+y    = 3720
+x    = [7070, 9340]
+t    = 100
+z    = 2500
+
+# Sperre over kjøkkenet: bærer takelementene på linje B der veggen stopper (fra frontveggen
+# til forkanten av hemsen, rett over badets sørvegg).
+[[rafters]]
+name    = "Sperre over kjøkkenet"
+x       = 7020
+y       = [160, 3720]   # fra frontveggen til hemskanten over badets sørvegg
+section = [115, 315]
+
+# Limtrebjelke under hemsen: badets nordvegg forlenget vestover som bjelke, fra vegg ② til badet
+[[loft_beams]]
+name    = "Bjelke under hems (vegg ② ↔ bad)"
+section = [115, 225]
+x       = [2460, 5760]
+y       = 5480
+top     = 2400
+
+[[interior_doors]]
+name   = "Dør rom 2"            # i bæreveggen, inne i nisjen
+at     = [2010, 7060]
+width  = 900
+height = 2100
+kind   = "opening"
+
+[[interior_doors]]
+name   = "Dør rom 1"
+at     = [3500, 7060]
+width  = 900
+height = 2100
+kind   = "opening"
+
+[[interior_doors]]
+name   = "Dør rom 3"            # i vegg ②, mot stua
+at     = [2510, 5300]
+width  = 900
+height = 2100
+kind   = "opening"
+
+[[rooms]]
+name = "Rom 1"
+x = [2510, 4200]
+y = [7060, 9500]
+
+[[rooms]]
+name = "Rom 2"
+x = [0, 2510]
+y = [7060, 9500]
+
+[[rooms]]
+name = "Rom 3"
+x = [0, 2510]
+y = [2560, 6070]
+
+[[rooms]]
+name = "Bad"
+x = [5700, 9500]
+y = [3760, 5440]
+
+[[interior_walls]]
+name = "Garderobe – bakvegg (mot boden)"
+y    = 7700
+x    = [4160, 6940]
+
+[[interior_walls]]
+name = "Bodvegg sør"                # opp til taket mot rom 1
+x    = 4200
+y    = [7020, 9500]
+to_roof = true
+
+[[rooms]]
+name = "Bod (uoppvarmet)"
+x = [4200, 6940]
+y = [7700, 9500]
+label_at = [5550, 8600]
+
+[[furniture]]
+name   = "Garderobe (2,7 m)"
+kind   = "wardrobe"
+x      = [4250, 6940]
+y      = [7060, 7660]
+height = 2100
+
+# ── Kjøkken i stua mot badveggen (samme løsninger som hovedhytta) ────
+#  Massivtre 60 mm i korpus, innfelte fronter, benkehøyde 900 = ESSE Bakeheart.
+#  Én rett rad langs badets sørvegg (flate y 3720): vedkomfyren ved badets vesthjørne (midt i
+#  hytta – varmer stua og hemsen, skiller kjøkken og stue), trukket 0,5 m fram foran en murt,
+#  flislagt brannmur, så benk med gasskokeplate og vask (vegg i vegg med badet), høyskap med
+#  kjøleskap mot nordgavlen. Åpen hylle i stedet for overskap. Spisebord ved vinduene mot sjøen.
+[kitchen]
+clt              = 60
+height           = 900          # benkehøyde = Bakeheart
+top_line         = 2100         # topp høyskap
+fronts           = "inset"      # innfelte fronter i flukt med massivtrekantene
+front            = 19
+front_gap        = 3
+plinth           = 100
+plinth_setback   = 50
+worktop_overhang = 20
+
+[[kitchen.tall]]
+name   = "Høyskap"
+wall   = "y1"                   # mot badveggen
+face   = 3720                   # badveggens flate mot stua
+u      = [8640, 9340]           # mot nordgavlen
+module = 700
+depth  = 700                    # kjøleskapet (607) + luftspalte + innfelt dør
+splits = [900, 1820]
+
+[kitchen.tall.fridge]
+model     = "Liebherr Re 1400 Pure"
+size      = [550, 850, 607]     # B × H × D (Liebherr)
+bottom    = 900                 # underkant = benkehøyde → hyllene i øyehøyde
+vent      = 60
+
+[[kitchen.base]]
+name      = "Benk mot badet"
+wall      = "y1"
+face      = 3720
+u         = [6710, 8640]        # fra brannmuren ved komfyren til høyskapet
+module    = 650
+
+[[kitchen.fixtures]]
+kind = "hob"                    # gasskokeplate 2 bluss (sommer) – ved komfyren
+x    = [6860, 7360]
+y    = [3140, 3660]
+
+[[kitchen.fixtures]]
+kind = "sink"                   # vegg i vegg med badet
+x    = [7800, 8300]
+y    = [3260, 3660]
+
+# Åpen hylle over benken (i stedet for overskap) – roligere vegg, mindre «kjøkken»
+[[joinery]]
+name    = "Kjøkkenhylle"
+kind    = "shelf"
+x       = [6710, 8640]
+y       = [3470, 3720]
+heights = [1550]
+label   = "hylle"
+
+# ── Vedkomfyr (ESSE Bakeheart) ved badets vesthjørne ─────────────────
+#  Trukket 0,5 m fram fra badveggen: pipa går ca. 0,6 m fra hemskanten. Bak den en murt,
+#  flislagt brannmur (500 dyp) mellom komfyren og badveggen; benkeenden skjermes av en
+#  brannmur på siden. Regler som hovedhytta (Byggforsk 552.135).
+[cookstove]
+model          = "ESSE Bakeheart"
+at             = [6010, 2520]      # fremre venstre hjørne (front mot stua/sjøen)
+size           = [500, 600, 900]
+leg_height     = 230
+top_thickness  = 40
+flue_from_back = 100
+floor_plate    = { side = 100, front = 300, back = 0 }
+rules          = { to_firewall = 100, to_combustible = 300, no_firewall = 600 }
+
+[[cookstove.firewalls]]
+name   = "Brannmur bak (murt, flislagt)"
+covers = "back"
+x      = [5710, 6610]             # 300 mm forbi komfyren mot stua, til benkeenden
+y      = [3220, 3720]             # 500 dyp – fyller rommet mellom komfyren og badveggen
+height = 1200
+
+[[cookstove.firewalls]]
+name   = "Brannmur benkeende"
+covers = "side"
+x      = [6610, 6710]             # avslutter kjøkkenbenken mot komfyren
+y      = [2520, 3720]
+height = 1200
+
+[cookstove.chimney]
+system              = "Isolert stålpipe Ø150 (f.eks. Schiedel Permeter)"
+outer               = 250
+insulated_clearance = 100
+min_above_roof      = 800
+clear_horizontal    = 3000
+
+# Fliser bak benken (hvite pariserfliser, som hovedhytta) og på brannmurene
+[[wall_tiles]]
+name      = "Fliser bak benken"
+product   = "Hvite pariserfliser 75 × 150, blank"
+wall      = "plane_y"
+face      = 3720
+u         = [6710, 8640]
+z         = [900, 1200]
+thickness = 10
+tile      = [150, 75]
+
+[[tile_cladding]]
+name      = "Fliser brannmur"
+product   = "Hvite pariserfliser 75 × 150, blank"
+firewalls = ["Brannmur benkeende", "Brannmur bak (murt, flislagt)"]
+faces     = { "Brannmur benkeende" = ["+x", "top"], "Brannmur bak (murt, flislagt)" = ["-x", "top"] }
+thickness = 10
+
+# Spisebord ved vinduene mot sjøen (6 personer)
+[[furniture]]
+name = "Spisebord"
+kind = "table"
+x    = [7140, 9140]
+y    = [1000, 1900]
+
+# ── Dørtyper (som hovedforslaget) ────────────────────────────────────
+[door_styles.faerder]       # Gilje Færder glass (eXtra), antrasitt RAL 7016
+model         = "Gilje Færder glass"
+type          = "panel"
+frame         = [56, 93]    # karm [bredde, dybde] – dybde målt i Gildes snitt (1:1)
+frame_layer   = "door"      # karm malt i samme farge som døra (foring innvendig i tre)
+leaf          = 80          # dørblad 80 mm
+rebate        = 14
+threshold     = 20          # trinnfri terskel
+diamond       = 0.52        # diamantvinduets diagonal i andel av bladbredden
+diamond_top   = 0.23        # senter av vinduet målt fra toppen (andel av høyden)
+diamond_frame = 28
+groove        = [3, 8, 150] # spor i sildebein [dybde, bredde, avstand loddrett]
+handle        = "lever"
+handle_height = 1000
+hinges        = [220, 900, -650, -230]  # fire hengsler
+
+# ── Vinduer i ytterveggene (Lyssand 105 Toppsving – samme typer/mål som hovedforslaget) ──
+#  wall = front (øst, sjøen) | back (vest) | left (sørgavl) | right (nordgavl); center = x / y.
+#  Gavlene er vertikale elementer – skjøter ved y 2400 / 4713 / 7027 (sør) og 2473 / 4787 / 7100
+#  (nord), vinduene ligger mellom dem. level = "gable": sill måles fra toppen av veggen (2,4 m).
+[[openings]]
+name   = "Stuevindu"               # stort vindu mot sjøen, midt på stueveggen (som gavlvinduet i stua)
+wall   = "front"
+kind   = "window"
+center = 4300
+width  = 2400
+height = 1600
+sill   = 500
+
+[[openings]]
+name   = "Vindu spiseplass"        # over spisebordet, mot sjøen
+wall   = "front"
+kind   = "window"
+center = 8200
+width  = 2000
+height = 1400
+sill   = 700
+
+[[openings]]
+name   = "Vindu spiseplass gavl"   # lys over enden av bordet – badstua står 2 m unna
+wall   = "right"
+kind   = "window"
+center = 1300
+width  = 1000
+height = 1200
+sill   = 800
+
+[[openings]]
+name   = "Vindu bad"
+wall   = "right"
+kind   = "window"
+center = 4300
+width  = 600
+height = 600
+sill   = 1400
+
+[[openings]]
+name   = "Vindu rom 1"             # rømningsvindu
+wall   = "back"
+kind   = "window"
+center = 3350
+width  = 1000
+height = 1200
+sill   = 800
+
+[[openings]]
+name   = "Vindu rom 2"             # rømningsvindu
+wall   = "back"
+kind   = "window"
+center = 1250
+width  = 1000
+height = 1200
+sill   = 800
+
+[[openings]]
+name   = "Vindu rom 3"             # rømningsvindu, sørgavlen
+wall   = "left"
+kind   = "window"
+center = 3600
+width  = 1000
+height = 1200
+sill   = 800
+
+[[openings]]
+name   = "Vindu hemsrom A"         # sørgavlen, 0,4 m over hemsgulvet (topp gulv 2,5 m)
+wall   = "left"
+kind   = "window"
+level  = "gable"
+center = 4100
+width  = 900
+height = 700
+sill   = 500
+
+[[openings]]
+name   = "Vindu hemsrom B"         # nordgavlen, 0,4 m over hemsgulvet
+wall   = "right"
+kind   = "window"
+level  = "gable"
+center = 5900
+width  = 900
+height = 700
+sill   = 500
+
+# ── Terrasse mot nord (utenfor inngangspartiet) med badstue og aggregathus ──
+#  Dragerne i hyttas fire pilarrader forlenges ut på egne pilarer; terrassebjelker hengt
+#  mellom dragerne, terrassebord på langs (x). Topp terrasse = ferdig gulv i uterommene.
+#  Uthusene står i de ytre hjørnene, med pulttak i hyttas takvinkel (24°) som faller samme vei
+#  som takhalvdelen de står ved: badstua mot fronten (sjøen), aggregathuset mot baksiden.
+[side_deck]
+depth         = 3000          # ut fra massivtreet i nordgavlen (x 9500 → 12500)
+beam          = [90, 225]
+joist         = [48, 198]
+joist_spacing = 600
+pier_inset    = 200
+step_down     = 150           # ett trinn ned fra det overbygde inngangspartiet (terskel ute/inne under tak, snø og vann holdes ute)
+terrain_raise = 100           # planert grus/pukk under og rundt terrassen (ikke under hytta) –
+terrain_reach = 1000          # terrassen ligger da 411 mm over planert terreng (< 0,5 m: teller ikke i BYA)
+# Badstua står 2 m fra hytta og stikker 1,1 m ut over terrassekanten: samme konstruksjon
+# forlenges under den (regnes som badstugulv, ikke terrasse), med en ekstra drager langs
+# badstuas bakkant som også bærer terrassebjelkene der.
+extensions = [ { name = "Under badstua", x = [12500, 13810], y = [0, 1900] } ]
+bearers    = [ { name = "Drager under badstua", y = 1835, x = [11610, 13810] } ]
+
+# Spilerekkverk som på uteterrassen i hovedforslaget (min. 1,0 m, åpninger maks 100 mm),
+# langs de åpne kantene mellom hytta og uthusene. Bakkanten (mellom uterommet og aggregathuset)
+# er åpen – der kommer trappa ned til bakken.
+[side_deck.railing]
+height       = 1000
+post         = 98          # stolper 98×98
+post_spacing = 1500        # maks c/c stolper
+top_rail     = [28, 145]   # håndløper [tykkelse, bredde], flatt på toppen
+bottom_rail  = [48, 98]    # bunnsvill som spilene står på
+bottom_gap   = 50
+slat         = 48          # spiler 48×48
+max_opening  = 100
+segments = [
+  { name = "Front (mellom hytta og badstua)",           x = [9613, 11610], y = [0, 0] },
+  { name = "Ytterkant (mellom badstua og aggregathuset)", x = [12500, 12500], y = [1900, 8650] },
+]
+
+[[annexes]]
+name     = "Badstue"
+# Liten, vanlig badstue: 2,2 × 1,9 m utvendig → 1,94 × 1,64 m innvendig (3,2 m², ca. 6,2 m³ – passer en
+# liten vedovn). Flat himling 1,95 m, overbenk 0,95 m (1,0 m fri høyde over benken).
+# Dybden langs takfallet er holdt kort så den høye veggen holder seg under 3,5 m gesims (KPA, uthus).
+x        = [11610, 13810]     # 2 m fra hytteveggen, i hjørnet mot sjøen
+y        = [0, 1900]
+min_distance = 2000
+max_eave = 3500               # KPA-forslaget: gesims uthus maks 3,5 m over planert terreng
+wall     = 130                # bindingsverk 48×98 + kledning (innvendig panel/isolasjon senere)
+low      = 2000               # vegghøyde på lav side (mot fronten) over terrassen
+fall     = "-y"               # som fremre takhalvdel på hytta
+overhang = 300
+roof_thickness = 120          # sperrer + bord + takbord
+# Utsikt mot sjøen: stort, lavt vindu i frontveggen (mot sjøen) – benkene står langs bakveggen og
+# vender mot vinduet, så man ser ned mot sjøen både fra over- og underbenken. Ovnen i ytre hjørne
+# mot sjøen, døra flyttet til veggen mot hytta (rett ut på terrassen mellom hytta og badstua).
+openings = [
+  { name = "Glassdør",       kind = "door",   wall = "-x", center = 600,   width = 700,  height = 1850, layer = "glass_smoke" },
+  { name = "Vindu mot sjøen", kind = "window", wall = "-y", center = 12400, width = 1100, height = 1000, sill = 850 },   # topp 1,85 m: horisonten synlig fra overbenken, sjøen under fra underbenken
+]
+contents = [
+  { name = "Himling",   layer = "sauna_lining", x = [11740, 13680], y = [130, 1770],  z = 1950, height = 20 },
+  { name = "Overbenk",  layer = "sauna_lining", x = [11740, 13680], y = [1170, 1770], z = 950,  height = 40 },
+  { name = "Underbenk", layer = "sauna_lining", x = [12500, 13680], y = [770, 1170],  z = 500,  height = 40 },
+  { name = "Vedovn",    layer = "stove",        x = [13180, 13630], y = [180, 630],   height = 750 },
+]
+chimney  = { at = [13405, 405], diameter = 150, from = 750, above_roof = 800 }
+
+[[annexes]]
+name     = "Aggregathus"
+x        = [11400, 12500]     # 1,1 × 0,85 m, i hjørnet bak (ved inngangen, langt fra soverommene)
+y        = [8650, 9500]
+wall     = 100
+low      = 1000               # lav side mot baksiden
+fall     = "+y"               # som bakre takhalvdel
+overhang = 200
+roof_thickness = 100
+min_distance = 1000           # Honda EU22i: minst 1 m fra bygninger
+max_eave = 3500
+openings = [
+  { name = "Dobbel dør", kind = "door", wall = "-y", center = 11950, width = 900, height = 1150 },
+]
+contents = [
+  { name = "Honda EU22i", layer = "generator", x = [11700, 12209], y = [9000, 9290], height = 425 },
+]
+
+# ── Strøm: teknisk installasjon innerst i boden ──────────────────────
+#  Kraftpakke 1600W Lithium Heat (Hyttetorget), 12 V. Innerst i boden (lengst fra døra), mot
+#  garderobeveggen (summing dempes av klærne i garderoben, ikke mot rom 1).
+#  Oppbygd som en elektriker ville gjort det, i arbeidshøyde: alt står på en ubrennbar benk 0,6 m over
+#  gulvet (batteripolene ≈ 0,85 m, inverter/sikringsskap i øyehøyde); underskapet holdes tomt eller
+#  bare med ubrennbare ting – aggregatkabelen og kursene går ned der. Ubrennbar bakplate (12 mm
+#  fibersement), batteriene side om side på benken, Lynx-fordeleren rett over polene (korte, like lange batterikabler), inverteren
+#  over Lynx (70 mm² ≤ 1,2 m), MPPT med PV-bryter til høyre, sikringsskap 230 V til venstre der
+#  aggregatkabelen kommer opp. Brannsikkert: hele skapet (bakplate, sider, topp, sokkel) i
+#  ubrennbar fibersement (A2-s1,d0), dører i stål med luftespalter nede/oppe (ikke tegnet),
+#  kabelgjennomføringer tettet med brannfugemasse. Røykvarsler i boden.
+#  Mål fra produsentene: batteri 483×170×240, MultiPlus C 12/2000 506×236×147, MPPT 100/30
+#  130×186×70, Lynx Distributor 190×180×80. z = over gulvet; kabler (path) har absolutt z.
+#  Plass til to batterier til (maks 4 ≈ 10 kWh) på hylle over de to nederste ved utvidelse.
+[[fixtures]]
+name   = "Teknisk skap – ubrennbar bakplate (fibersement)"
+layer  = "firewall"
+x      = [4280, 5440]
+y      = [7740, 7752]
+z      = 0
+height = 1990
+
+[[fixtures]]
+name   = "Teknisk skap – side (ubrennbar, fibersement)"
+layer  = "firewall"
+x      = [4260, 4280]
+y      = [7740, 8090]
+z      = 0
+height = 1990
+
+[[fixtures]]
+name   = "Teknisk skap – side (ubrennbar, fibersement)"
+layer  = "firewall"
+x      = [5440, 5460]
+y      = [7740, 8090]
+z      = 0
+height = 1990
+
+[[fixtures]]
+name   = "Teknisk skap – topp (ubrennbar, fibersement)"
+layer  = "firewall"
+x      = [4260, 5460]
+y      = [7740, 8090]
+z      = 1990
+height = 20
+
+[[fixtures]]
+name   = "Benk for batteriene (ubrennbar, på stålramme festet i veggen)"
+layer  = "firewall"
+x      = [4280, 5440]
+y      = [7752, 8090]
+z      = 540
+height = 60
+
+[[fixtures]]
+name   = "Batteri 1 – Skanbatt 12 V 200 Ah HEAT"
+layer  = "solar_equipment"
+x      = [4400, 4883]
+y      = [7762, 7932]
+z      = 600
+height = 240
+kind   = "Skanbatt BAS12-200BH"
+
+[[fixtures]]
+name   = "Batteri 2 – Skanbatt 12 V 200 Ah HEAT"
+layer  = "solar_equipment"
+x      = [4913, 5396]
+y      = [7762, 7932]
+z      = 600
+height = 240
+kind   = "Skanbatt BAS12-200BH"
+
+[[fixtures]]
+name   = "Lynx Distributor (MEGA-sikringer)"
+layer  = "solar_equipment"
+x      = [4700, 4890]
+y      = [7752, 7832]
+z      = 990
+height = 180
+kind   = "Victron Lynx Distributor M10"
+
+[[fixtures]]
+name   = "Victron MultiPlus C12/2000/80 (inverter/lader)"
+layer  = "solar_equipment"
+x      = [4640, 4876]
+y      = [7752, 7899]
+z      = 1300
+height = 506
+kind   = "Victron MultiPlus C12/2000/80-35"
+
+[[fixtures]]
+name   = "Victron SmartSolar MPPT 100/30"
+layer  = "solar_equipment"
+x      = [5010, 5140]
+y      = [7752, 7822]
+z      = 1340
+height = 186
+kind   = "Victron SmartSolar MPPT 100/30"
+
+[[fixtures]]
+name   = "DC-bryter PV 32 A / 1000 V"
+layer  = "electrical"
+x      = [5030, 5120]
+y      = [7752, 7842]
+z      = 1660
+height = 150
+
+[[fixtures]]
+name   = "Sikringsskap 230 V (jordfeil, kurser) – ikke i pakken"
+layer  = "electrical"
+x      = [4300, 4580]
+y      = [7752, 7862]
+z      = 1390
+height = 400
+
+[[fixtures]]
+name     = "Batterikabel + batteri 1 (50 mm²)"
+layer    = "cable_pos"
+diameter = 14
+path     = [[4440, 7847, 1505], [4440, 7847, 1585], [4710, 7792, 1585], [4710, 7792, 1655]]
+
+[[fixtures]]
+name     = "Batterikabel + batteri 2 (50 mm²)"
+layer    = "cable_pos"
+diameter = 14
+path     = [[4953, 7847, 1505], [4953, 7847, 1610], [4735, 7792, 1610], [4735, 7792, 1655]]
+
+[[fixtures]]
+name     = "Batterikabel − batteri 1 (50 mm²)"
+layer    = "cable"
+diameter = 14
+path     = [[4843, 7847, 1505], [4843, 7847, 1565], [4855, 7792, 1565], [4855, 7792, 1655]]
+
+[[fixtures]]
+name     = "Batterikabel − batteri 2 (50 mm²)"
+layer    = "cable"
+diameter = 14
+path     = [[5356, 7847, 1505], [5356, 7847, 1630], [4880, 7792, 1630], [4880, 7792, 1655]]
+
+[[fixtures]]
+name     = "Inverterkabel + (70 mm²)"
+layer    = "cable_pos"
+diameter = 16
+path     = [[4680, 7822, 1965], [4680, 7822, 1905], [4715, 7792, 1905], [4715, 7792, 1835]]
+
+[[fixtures]]
+name     = "Inverterkabel − (70 mm²)"
+layer    = "cable"
+diameter = 16
+path     = [[4840, 7822, 1965], [4840, 7822, 1925], [4870, 7792, 1925], [4870, 7792, 1835]]
+
+[[fixtures]]
+name     = "MPPT-kabel + (6 mm²)"
+layer    = "cable_pos"
+diameter = 8
+path     = [[5040, 7792, 2005], [5040, 7792, 1885], [4760, 7792, 1885], [4760, 7792, 1835]]
+
+[[fixtures]]
+name     = "MPPT-kabel − (6 mm²)"
+layer    = "cable"
+diameter = 8
+path     = [[5110, 7792, 2005], [5110, 7792, 1865], [4830, 7792, 1865], [4830, 7792, 1835]]
+
+[[fixtures]]
+name     = "PV-kabel bryter → MPPT (6 mm²)"
+layer    = "cable"
+diameter = 8
+path     = [[5075, 7792, 2325], [5075, 7792, 2191]]
+
+[[fixtures]]
+name     = "PV-kabel fra panelene (opp mot taket – plassering senere)"
+layer    = "cable"
+diameter = 10
+path     = [[5075, 7792, 2475], [5075, 7792, 3505]]
+
+[[fixtures]]
+name     = "AC ut inverter → sikringsskap"
+layer    = "cable"
+diameter = 10
+path     = [[4660, 7822, 1965], [4620, 7822, 1965], [4600, 7792, 2055]]
+
+# Kurser ut til hytta (230 V) – trasé avtales senere; her bare ned i gulvet under sikringsskapet
+[[fixtures]]
+name     = "Kurser 230 V ut til hytta (trasé senere)"
+layer    = "electrical"
+diameter = 32
+path     = [[4372, 7792, 2055], [4372, 7792, 665]]
+
+# 230 V fra aggregatet til sikringsskapet (→ AC inn på MultiPlus): kabel i rør (Ø 40) opp i venstre
+# hjørne av skapet, under bodgulvet og gulvet i uterommet (z 450, mellom dragerne), ned under
+# terrassebjelkene (z 230) og opp i aggregathuset til CEE-inntaket.
+[[fixtures]]
+name     = "Kabelrør 230 V aggregat → sikringsskap"
+layer    = "electrical"
+diameter = 40
+path     = [[4330, 7790, 2055], [4330, 7790, 450], [4330, 9180, 450], [9560, 9180, 450], [9560, 9180, 230], [11540, 9180, 230], [11540, 9180, 1000]]
+
+[[fixtures]]
+name   = "CEE-inntak 16 A (aggregat inn)"
+layer  = "electrical"
+ground = true
+x      = [11500, 11560]
+y      = [9140, 9220]
+z      = 1000
+height = 120
+
+# ── Lys på hemsen (230 V) ─────────────────────────────────────────────
+#  Kursen går rett opp fra sikringsskapet i boden (åpen til taket), gjennom takelementet og videre
+#  i et fabrikkfrest spor (≈15×15 mm) på OVERSIDEN av takelementene – under undertaket, så det
+#  vanntette laget ikke får hull. Hovedsporet går langs hytta 0,4 m bak mønet; korte avstikkere
+#  over mønet til spottene foran. Ø10–12 mm borehull ned til hver spot (påbygde spotter, ikke innfelt).
+#  Spotter 0,4 m på hver side av mønet, der man kan stå (≈ 1,84 m over hemsgulvet; maks 2,0 m under mønet).
+#  Brytere: fabrikkborede loddrette kanaler i hemsveggene (linje A og B) fra veggtoppen ned til
+#  bryterbokser ved dørene – ingen synlige kabler. Alt må med i CLT-bestillingen (fresing/boring).
+[[fixtures]]
+name     = "Kurs lys hems – opp fra sikringsskapet (synlig i boden)"
+layer    = "cable"
+diameter = 10
+path     = [[4440, 7792, 2455], [4440, 7792, 3991]]
+
+[[fixtures]]
+name     = "Kurs lys hems – spor oppå takelementet (mot mønet)"
+layer    = "cable"
+diameter = 10
+path     = [[4440, 7792, 3991], [4440, 5150, 5167]]
+
+[[fixtures]]
+name     = "Kurs lys hems – hovedspor ved mønet (vest)"
+layer    = "cable"
+diameter = 10
+path     = [[4440, 5150, 5167], [1310, 5150, 5167]]
+
+[[fixtures]]
+name     = "Kurs lys hems – hovedspor ved mønet (øst)"
+layer    = "cable"
+diameter = 10
+path     = [[4440, 5150, 5167], [8200, 5150, 5167]]
+
+[[fixtures]]
+name     = "Kurs lys – avstikker over mønet (Hemsrom A)"
+layer    = "cable"
+diameter = 8
+path     = [[1310, 5150, 5167], [1310, 4750, 5345], [1310, 4350, 5167]]
+
+[[fixtures]]
+name     = "Borehull til spot (Hemsrom A)"
+layer    = "cable"
+diameter = 8
+path     = [[1310, 4350, 5167], [1310, 4350, 5002]]
+
+[[fixtures]]
+name   = "Spot – Hemsrom A"
+layer  = "lighting"
+shape  = "cylinder"
+x      = [1275, 1345]
+y      = [4315, 4385]
+z      = 4277
+height = 60
+kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
+
+[[fixtures]]
+name     = "Borehull til spot (Hemsrom A)"
+layer    = "cable"
+diameter = 8
+path     = [[1310, 5150, 5167], [1310, 5150, 5002]]
+
+[[fixtures]]
+name   = "Spot – Hemsrom A"
+layer  = "lighting"
+shape  = "cylinder"
+x      = [1275, 1345]
+y      = [5115, 5185]
+z      = 4277
+height = 60
+kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
+
+[[fixtures]]
+name     = "Kurs lys – avstikker over mønet (Oppholdsrom hems)"
+layer    = "cable"
+diameter = 8
+path     = [[3660, 5150, 5167], [3660, 4750, 5345], [3660, 4350, 5167]]
+
+[[fixtures]]
+name     = "Borehull til spot (Oppholdsrom hems)"
+layer    = "cable"
+diameter = 8
+path     = [[3660, 4350, 5167], [3660, 4350, 5002]]
+
+[[fixtures]]
+name   = "Spot – Oppholdsrom hems"
+layer  = "lighting"
+shape  = "cylinder"
+x      = [3625, 3695]
+y      = [4315, 4385]
+z      = 4277
+height = 60
+kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
+
+[[fixtures]]
+name     = "Borehull til spot (Oppholdsrom hems)"
+layer    = "cable"
+diameter = 8
+path     = [[3660, 5150, 5167], [3660, 5150, 5002]]
+
+[[fixtures]]
+name   = "Spot – Oppholdsrom hems"
+layer  = "lighting"
+shape  = "cylinder"
+x      = [3625, 3695]
+y      = [5115, 5185]
+z      = 4277
+height = 60
+kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
+
+[[fixtures]]
+name     = "Kurs lys – avstikker over mønet (Oppholdsrom hems)"
+layer    = "cable"
+diameter = 8
+path     = [[5870, 5150, 5167], [5870, 4750, 5345], [5870, 4350, 5167]]
+
+[[fixtures]]
+name     = "Borehull til spot (Oppholdsrom hems)"
+layer    = "cable"
+diameter = 8
+path     = [[5870, 4350, 5167], [5870, 4350, 5002]]
+
+[[fixtures]]
+name   = "Spot – Oppholdsrom hems"
+layer  = "lighting"
+shape  = "cylinder"
+x      = [5835, 5905]
+y      = [4315, 4385]
+z      = 4277
+height = 60
+kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
+
+[[fixtures]]
+name     = "Borehull til spot (Oppholdsrom hems)"
+layer    = "cable"
+diameter = 8
+path     = [[5870, 5150, 5167], [5870, 5150, 5002]]
+
+[[fixtures]]
+name   = "Spot – Oppholdsrom hems"
+layer  = "lighting"
+shape  = "cylinder"
+x      = [5835, 5905]
+y      = [5115, 5185]
+z      = 4277
+height = 60
+kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
+
+[[fixtures]]
+name     = "Kurs lys – avstikker over mønet (Hemsrom B)"
+layer    = "cable"
+diameter = 8
+path     = [[8200, 5150, 5167], [8200, 4750, 5345], [8200, 4350, 5167]]
+
+[[fixtures]]
+name     = "Borehull til spot (Hemsrom B)"
+layer    = "cable"
+diameter = 8
+path     = [[8200, 4350, 5167], [8200, 4350, 5002]]
+
+[[fixtures]]
+name   = "Spot – Hemsrom B"
+layer  = "lighting"
+shape  = "cylinder"
+x      = [8165, 8235]
+y      = [4315, 4385]
+z      = 4277
+height = 60
+kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
+
+[[fixtures]]
+name     = "Borehull til spot (Hemsrom B)"
+layer    = "cable"
+diameter = 8
+path     = [[8200, 5150, 5167], [8200, 5150, 5002]]
+
+[[fixtures]]
+name   = "Spot – Hemsrom B"
+layer  = "lighting"
+shape  = "cylinder"
+x      = [8165, 8235]
+y      = [5115, 5185]
+z      = 4277
+height = 60
+kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
+
+[[fixtures]]
+name     = "Bryterkanal i hemsveggen (linje A) – boret på fabrikken"
+layer    = "cable"
+diameter = 8
+path     = [[2510, 5150, 5167], [2510, 5250, 5122], [2510, 5250, 4957], [2510, 5250, 4165]]
+
+[[fixtures]]
+name   = "Bryter (dimmer) – Hemsrom A"
+layer  = "electrical"
+x      = [2445, 2460]
+y      = [5210, 5290]
+z      = 3460
+height = 80
+
+[[fixtures]]
+name   = "Bryter (dimmer) – Oppholdsrom hems"
+layer  = "electrical"
+x      = [2560, 2575]
+y      = [5210, 5290]
+z      = 3460
+height = 80
+
+[[fixtures]]
+name     = "Bryterkanal i hemsveggen (linje B) – boret på fabrikken"
+layer    = "cable"
+diameter = 8
+path     = [[7020, 5150, 5167], [7020, 5250, 5122], [7020, 5250, 4957], [7020, 5250, 4165]]
+
+[[fixtures]]
+name   = "Bryter (dimmer) – Hemsrom B"
+layer  = "electrical"
+x      = [7070, 7085]
+y      = [5210, 5290]
+z      = 3460
+height = 80
+
+[foundation]
+pier_diameter = 300   # betongpilarer / punktfundament
+pier_height   = 300   # høyde over bakken (= klaring under limtredragerne; ~300 mm er vanlig minimum)
+piers_x       = 5     # ≤ 2,4 m mellom pilarene
+piers_y       = 4     # 4 dragere → gulvet spenner ca. 3,1 m
+pier_inset    = 200   # senter pilar fra ytterkant
+
+[floor]
+beam        = [90, 225]   # [bredde, høyde] limtredragere på pilarene, i lengderetningen
+clt         = 140         # tykkelse gulvelement (spenner på tvers, mellom dragerne)
+panel_width = 2400        # maks bredde per gulvelement
+
+[walls]
+gable             = "vertical"   # gavlene som vertikale elementer fra gulv til tak (ingen gavltrekant/vannrett skjøt)
+gable_panel_width = 2400         # maks bredde per gavlelement (transport)
+clt               = 160   # tykkelse yttervegger (uisolert hytte – tykkere massivtre, som laft)
+bevel_top         = true  # langveggene skråskjæres i toppen på fabrikk (24°): taket ligger an på hele veggtykkelsen
+min_edge_distance = 100   # minste avstand fra åpning til elementkant / neste åpning
+min_lintel        = 200   # minste massivtre over en åpning
+
+[interior]
+clt         = 80          # ikke-bærende innervegger
+clt_bearing = 100         # bærende innervegger (merket bearing = true)
+
+[roof]
+pitch          = 24          # 24°: stripen under mønet med ≥ 1,9 m fri høyde i hemsen blir < 0,6 m (teller ikke)
+clt            = 160         # takelementer på langs, kontinuerlige over tverrveggene (spenn 2,35 / 4,46 / 2,32 m)
+ridge_beam     = [190, 630]  # brukes bare med support = "ridge"
+support        = "crosswalls"  # tverrveggtak: ingen ås, ingen mønebjelke, ingen skyv på langveggene
+element_direction = "along"  # takelementer gavl–gavl (10,3 m), 3 strimler per takside
+crosswalls_x   = [2510, 7020]  # linje A (uterom SØ / hemsrom A / rom 1-2) og linje B (hemsrom B / hjørnerom NV)
+# Overslag (sk ≈ 3,5 kN/m², μ 0,8, g 1,2 kN/m²; 160 mm 5-lag, bare lag i sterk retning):
+#  midtfelt 4,46 m fritt opplagt: σ ≈ 3,8 MPa (≈ 25 %), nedbøyning inkl. kryp ≈ 10 mm (L/470) – kontinuerlig mindre.
+# Tidligere åsetak (ås 140×405, purlin_offset 3000) – ikke i bruk med crosswalls:
+purlin         = [140, 405]
+purlin_offset  = 3000
+purlin_bearing = 120
+eave_overhang  = 600         # takutstikk foran og bak (horisontalt, fra massivtreet; ~500 fra kledningen)
+gable_overhang = 400         # takutstikk over gavlene (~300 fra kledningen)
+
+[roof_covering]
+insulation             = 0          # hytta isoleres ikke (bevisst valg)
+underlay_thickness     = 3          # undertak (vanntett, dampåpent, UV-bestandig)
+counter_batten         = [48, 48]   # sløyfer [bredde, høyde] – høyden = luftespalten
+counter_batten_spacing = 600
+batten                 = [48, 36]   # lekter [bredde langs fallet, høyde]
+batten_spacing         = 600
+board                  = [28, 220]  # takbord [tykkelse, bredde]
+board_cover            = 210        # dekkbredde per bord (sjekk mot leverandør)
+board_gap              = 5          # synlig spalte mellom bordene
+board_length           = 5100       # lagerlengde
+screws_per_crossing    = 2          # syrefaste skruer per bord per lekt
+ridge_gap              = 25         # luftespalte under mønebordene
+ridge_cap_width        = 200
+min_air_gap            = 48
+
+[checks]
+purlin_span_ratio = 19     # mellomås: spenn ≤ 19 × høyde (bærer én takside)
+max_beam_span     = 2400   # drager mellom pilarer
+floor_span_ratio  = 30     # gulvelement: spenn ≤ 30 × tykkelse
+roof_span_ratio   = 25     # takelement:  spenn ≤ 25 × tykkelse
+roof_span_ratio_continuous = 30   # takelement kontinuerlig over flere felt (overslag over: L/470 ved 4,46 m)
+rafter_span_ratio = 15     # sperre: spenn ≤ 15 × høyde
+ridge_span_ratio  = 15     # mønebjelke:  spenn ≤ 15 × høyde
+
+[cladding]
+insulation             = 0          # hytta isoleres ikke (bevisst valg)
+skip_passage           = true       # ingen kledning i passasjen – synlig massivtre under tak
+membrane               = 1          # vindsperre (dampåpen) – beskytter massivtreet mot slagregn
+counter_batten         = [48, 30]   # sløyfer loddrett [bredde, tykkelse] – luftespalten
+counter_batten_spacing = 600
+batten                 = [48, 48]   # spikerslag vannrett [høyde, tykkelse]
+batten_spacing         = 600
+board                  = [24, 350]  # kledningsbord [tykkelse, bredde], V-profil
+board_cover            = 330        # dekkbredde
+board_gap              = 3          # synlig V-fuge
+board_length           = 5100
+corner_board           = [24, 148]  # hjørnebord [tykkelse, bredde], to bord i L på hvert hjørne (Royal grå)
+flashing               = [2, 30]    # sort endebeslag mot passasjen [tykkelse, omlegg]
+below_floor            = 50         # kledningen går 50 mm under gulvelementet (dryppkant)
+deck_gap               = 25         # klaring over terrassedekket i passasjen
+
+[window]
+product      = "Lyssand 105 Toppsving (tre/alu)"
+frame_depth  = 105    # karmdybde
+frame_width  = 55     # karm sett forfra
+sash_width   = 43     # ramme sett forfra (karm + ramme ≈ 98 mm synlig)
+sash_depth   = 70
+sash_offset  = 4      # rammen ligger nesten i flukt med karmens utside
+glass        = 44     # 3-lags glass
+joint        = 12     # fuge rundt karmen (10–15 mm iht. Lyssand) – tetting/list ikke bestemt
+projection   = 30     # karmen står 30 mm ut forbi massivtreet → 85 mm synlig massivtre inne
+
+[window_trim]
+lining          = 24     # utvendig foring i lysåpningen, fra massivtreet ut til kledningsliv
+sill_projection = 35     # vannbrett stikker ut forbi kledningen (dryppkant)
+sill_overhang   = 25     # vannbrett går forbi foringen på hver side
+sill_thickness  = 3      # beslag (aluminium/stål)
+
+[gutters]
+system           = "T125"      # T100 | T120 | T125 | T150 (sjekk med Grøviks kapasitetskalkulator)
+diameter         = 125
+downpipe         = 70          # N70 (Ø70) passer T100/T120/T125, N85 til T150
+colour           = "Sort (RAL 9004)"
+hook_spacing     = 600
+fall             = 2.5         # mm per meter mot nedløpet
+fascia           = [28, 200]   # forkantbord på enden av takelementene
+clamp_spacing    = 2000
+collector        = false       # løv-/vannsamler på nedløpene (true for regnvannsoppsamling)
+collector_height = 1100
+pipe_end_height  = 300
+runoff           = 0.8         # andel av nedbøren som kan samles fra tretak (anslag)
+#  Ett nedløp på hvert hjørne – renna faller fra midten mot begge ender
+downpipes = [                    # på hjørnene som ikke er uterom (nordøst og sørvest)
+  { side = "front", x = 9350 },
+  { side = "back",  x = 150 },
+]
+
+[[products]]
+name     = "Takbord 28×220, Royal impregnert"
+supplier = "Norsk Limtre"
+category = "Tak"
+variant  = "Svart, med riller"
+url      = "https://www.norsklimtre.no/produkter/takbord"
+price    = 525
+unit     = "m²"
+quantity = "roof_cover_m2"
+notes    = [
+  "Furu, limt med vannfast konstruksjonslim; Royal-impregnert (trykkimpregnert + kokt i Royal-olje)",
+  "Legges langs fallet på lekter 36×48 c/c 600 og sløyfer 48×48 c/c 600",
+  "Syrefaste skruer; kuttflater oljes innen få dager",
+  "Årlig ettersyn og rengjøring; ny olje etter ca. 6–12 år",
+  "Pris fra leverandørens nettside (inkl. mva.) – sjekk om den gjelder per m² bord eller per m² tak",
+]
+docs = [
+  { title = "Monteringsanvisning", url = "https://www.norsklimtre.no/s/Montering-takbord.pdf" },
+  { title = "FDV-dokumentasjon", url = "https://www.norsklimtre.no/s/FDV-kledning-tak-terrasse_2022_september-5yj3.pdf" },
+]
+
+[[products]]
+name     = "Utvendig kledning, V-profil"
+supplier = "Norsk Limtre"
+category = "Fasade"
+variant  = "Royal grå, 24 × 350 mm (dekkbredde 330), loddrett"
+url      = "https://www.norsklimtre.no/produkter/utvendig-kledning"
+price    = 487.5
+unit     = "m²"
+quantity = "cladding_m2"
+parts    = "cladding"
+notes    = [
+  "Limt bordkledning i gran/furu med vannfast konstruksjonslim, Royal-impregnert (pigment kokt inn på alle sider)",
+  "Krysslufting: sløyfer 30×48 loddrett + spikerslag 48×48 vannrett, c/c 600",
+  "2 syrefaste A4-skruer (60–75 mm) per bord per lekt, 20° vinkel, 40 mm fra kant",
+  "Min. 300 mm til bakken, min. 7 mm til beslag; skjøt kun over lekt, skrått 15–20°",
+  "Pris «fra» på leverandørens nettside (inkl. mva.); leveringstid 6–8 uker med Royal",
+]
+docs = [
+  { title = "Monteringsveiledning", url = "https://static1.squarespace.com/static/6144830b3419dc5f3e9022ca/t/65b3a147c1c89709289c11a0/1706271047963/Bruks-monteringsanvisning-utvendig-kledning.pdf" },
+  { title = "FDV-dokumentasjon", url = "https://www.norsklimtre.no/s/FDV-kledning-tak-terrasse_2022_september-5yj3.pdf" },
+]
+
+[[products]]
+name     = "Grøvikrenna T125 med nedløp N70"
+supplier = "Grøvik"
+category = "Tak"
+variant  = "Aluminium, sort (RAL 9004)"
+url      = "https://grovik.no/produkter/takrenner/"
+unit     = "m renne"
+quantity = "gutter_m"
+parts    = "gutters"
+notes    = [
+  "Laget av 100 % resirkulert aluminium, NS-EN 612",
+  "Rennekroker c/c 600 med sidefeste på forkantbord; rustfrie skruer",
+  "Fall 2–3 mm per løpemeter mot nedløpet",
+  "Ett nedløp på hvert hjørne; renna faller fra midten mot begge ender",
+  "Bordtakbeslag fra takbordene ned i renna (min. 100 mm omlegg)",
+]
+docs = [
+  { title = "Monteringsanvisning", url = "https://grovik.no/wp-content/uploads/2023/09/Grovik_monteringsanvisning_digital_2.pdf" },
+  { title = "Kapasitetskalkulator", url = "https://grovik.no/kapasitetskalkulator/" },
+]
+
+[[products]]
+name     = "Terrassebord Royal grå, glatt 28 × 220"
+supplier = "Norsk Limtre"
+category = "Uteområde"
+variant  = "Royalimpregnert limtre (5 lameller, stående årringer), glatt overflate"
+url      = "https://www.norsklimtre.no/produkter/terrassebord"
+price    = 494
+unit     = "m²"
+quantity = "deck_boards"
+notes    = [
+  "Pris kr 493,75 per m² inkl. mva (norsklimtre.no); leveringstid 6–8 uker for Royal",
+  "Passasjen og uteterrassen; bordene går på tvers av bjelkene (c/c 600)",
+  "5 mm luft mellom bordene, 2 syrefaste terrasseskruer per bjelke 20 mm fra kant; skrå skrue (25°) i endene",
+  "Endeved og kapp: stryk med god olje",
+  "Legg til ca. 5–10 % kapp ved bestilling",
+]
+docs = [
+  { title = "Monteringsanvisning terrassebord 28×220", url = "https://www.norsklimtre.no/s/Montering-terrassebord.pdf" },
+]
+
+[[products]]
+name     = "Massivtre (CLT)"
+supplier = "Splitkon"
+category = "Konstruksjon"
+variant  = "Gulv, vegger, tak, hems og trapp"
+unit     = "m² brutto"
+quantity = "clt_gross_m2"
+notes    = [
+  "Produksjonselementer 2400–3500 × 6000–16000 mm, 60–360 mm tykke",
+  "Alle elementer tilpasset transport: maks 2,4 × 12 m",
+  "Pris beregnes på brutto areal (inkl. utsparinger for vinduer og dører)",
+  "Synlig overflate fra fabrikk maks 3150 mm bred, slipt med 80 korning",
+]
+
+[output]
+views = ["iso", "front", "right", "top"]   # også: back, left, iso_back
+interior_views = ["iso", "top"]            # innvendig visning (uten tak)
+image_size = [1400, 1000]
+
+[colors]
+foundation   = "#9a9a9a"
+glulam       = "#c4935a"
+clt_floor    = "#e2c48f"
+clt_wall     = "#ebd3a2"
+clt_interior = "#f3e3c2"
+clt_roof     = "#d9bb86"
+roof_insulation = "#e6d38a"
+roof_underlay   = "#3b4045"
+roof_battens    = "#cfb88c"
+roof_boards     = "#2b2724"   # Royal svart
+roof_trim       = "#2b2724"
+gutter          = "#2a2a2c"   # RAL 9004
+solar           = "#16202c"   # helsvarte paneler
+solar_mount     = "#5f6368"
+solar_equipment = "#2f5f8a"
+window_trim     = "#8b8a84"   # foringer i samme grå
+fridge          = "#f3f3f1"
+clt_furniture   = "#ead3a3"   # massivtre (gran)
+textile         = "#d8d4cc"   # lys lin
+tiles           = "#f4f4f1"   # hvite fliser
+firewood        = "#9a7247"   # kløyvd bjørk/gran
+air_heater      = "#2a2a2c"   # sort aluminiumsramme
+air_heater_glass = "#1c2a3a"  # mørk solfanger/solcelle
+air_vent        = "#e8e8e6"   # hvit innerventil   # Liebherr hvit
+floor_boards    = "#e0c99a"   # heltre gran, ubehandlet
+window_frame    = "#2b2b2d"   # alu-kledd karm/ramme, sort (innvendig farge velges fritt)
+door            = "#3c4044"   # Færder: grå antrasitt RAL 7016
+door_frame      = "#d9bf93"   # lys tre (karm/foring)
+door_hardware   = "#b5b5b0"   # rustfritt / messing
+glass_smoke     = "#4a4f55"   # røkfarget glass
+window_sill     = "#2a2a2c"   # vannbrett sort, som renner
+shower          = "#1d1d1f"   # sortmalt stål
+water           = "#3d7fbf"
+toilet          = "#f2f2f2"
+biomottak       = "#5d6b4f"
+shower_detail   = "#5b6f84"
+heater          = "#b9bcc0"   # aluminium
+cookstove       = "#3e4144"   # ESSE grafitt
+cookstove_hob   = "#b8b8b4"   # stål/forkrommet
+firewall        = "#b9b4ab"   # brannmur (f.eks. pusset/flislagt)
+clt_kitchen     = "#e9cf9e"   # massivtre 60 mm
+kitchen_front   = "#d9d5cc"   # kjøpte fronter (farge ikke valgt)
+kitchen_appliance = "#9fa3a6"
+floor_plate     = "#7b7f82"   # ubrennbar gulvplate
+heater_unit     = "#3a3a3a"
+heater_vent     = "#d0d3d6"
+heater_tank     = "#6b6255"
+heater_inside   = "#2f5f8a"
+sauna_lining    = "#ead9b5"   # osp/or-panel
+cladding        = "#8b8a84"   # Royal grå
+cladding_flashing = "#1f1f21" # sort beslag
+wall_battens    = "#cfb88c"
+wall_membrane   = "#2f3337"
+stove           = "#2b2b2b"
+chimney         = "#1d1d1d"   # Schiedel svart RAL 9005
+sauna_vent      = "#9aa0a6"
+glass        = "#9fc9e6"
+furniture    = "#b8c0c6"
+clt_joinery  = "#f0d9a8"
+clt_loft     = "#e6c995"
+deck         = "#8b8a84"   # Royal grå (som kledningen)
+generator    = "#c0392b"   # Honda rød
+electrical   = "#e08a1e"   # el-skap og kabelrør (oransje for å synes)
+cable        = "#1b1b1b"   # kabler (minus / AC / PV)
+cable_pos    = "#b3261e"   # pluss-kabler
+lighting     = "#ffe9b0"   # lys (spotter)
+railing      = "#9a988f"   # impregnert/grå
+terrain      = "#b3a996"   # grus/pukk

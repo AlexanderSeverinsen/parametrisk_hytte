@@ -22,10 +22,10 @@ FONT = "Helvetica, Arial, sans-serif"
 
 
 class Plan:
-    def __init__(self, L, W, margin, extra_bottom):
+    def __init__(self, L, W, margin, extra_bottom, extra_right=0):
         self.L, self.W, self.m = L, W, margin
         self.ox, self.oy = margin, margin + W
-        self.width = L + 2 * margin
+        self.width = L + 2 * margin + extra_right
         self.height = W + 2 * margin + extra_bottom
         self.items: list[str] = []
 
@@ -257,7 +257,9 @@ def floor_plan(model, path: Path):
     front_ext = 0
     if model.open_deck:
         front_ext = -model.open_deck["y0"] + (model.info.get("deck_stair_run", 0))
-    p = Plan(L, W, margin=1700, extra_bottom=2000 + front_ext)
+    sd = model.side_deck
+    right_ext = max([sd["x1"]] + [a["rect"][1] for a in model.annexes]) - L if sd else 0
+    p = Plan(L, W, margin=1700, extra_bottom=2000 + front_ext + (900 if L < 10000 else 0), extra_right=right_ext)
 
     # Rooms (background)
     for r in model.rooms:
@@ -307,6 +309,40 @@ def floor_plan(model, path: Path):
                f"Uteterrasse {od and model.info['open_deck_m2']:.1f} m² · rekkverk 1,0 m".replace(".", ","),
                size=140, color=DIM)
 
+    # Open deck along the gable with outbuildings (sauna, generator house) – mono-pitch roofs
+    if sd:
+        p.rect(sd["x0"], sd["y0"], sd["x1"], sd["y1"], fill="#f3ece2", stroke=LINE, sw=8)
+        for k in range(1, int((sd["y1"] - sd["y0"]) // 225)):
+            p.line((sd["x0"], sd["y0"] + k * 225), (sd["x1"], sd["y0"] + k * 225), stroke="#d9cfc2", sw=5)
+        p.text((sd["x0"] + sd["x1"]) / 2, W * 0.65 + 80, "Terrasse", size=170, weight=600)
+        p.text((sd["x0"] + sd["x1"]) / 2, W * 0.65 - 150,
+               f"{model.info['side_deck_m2']:.1f} m²".replace(".", ","), size=120, color=DIM)
+    if sd and sd.get("railing"):
+        pw = sd["railing"]["post"]
+        for x0, x1, y0, y1, along_x, fixed in sd["railing"]["segments"]:
+            if along_x:
+                p.rect(x0, fixed, x1, fixed + pw, fill="#9a988f", stroke="none", sw=0)
+            else:
+                p.rect(fixed, y0, fixed + pw, y1, fill="#9a988f", stroke="none", sw=0)
+    for a in model.annexes:
+        x0, x1, y0, y1 = a["rect"]
+        tw = a["wall"]
+        p.rect(x0, y0, x1, y1, fill=WALL_INT, stroke="none", sw=0)
+        p.rect(x0 + tw, y0 + tw, x1 - tw, y1 - tw, fill=ROOM_FILL, stroke="none", sw=0)
+        for o in a["openings"]:
+            u0, u1 = o["center"] - o["width"] / 2, o["center"] + o["width"] / 2
+            if o["wall"] in ("-y", "+y"):
+                yy = y0 if o["wall"] == "-y" else y1 - tw
+                p.rect(u0, yy, u1, yy + tw, fill="#fff", stroke=LINE, sw=5)
+            else:
+                xx = x0 if o["wall"] == "-x" else x1 - tw
+                p.rect(xx, u0, xx + tw, u1, fill="#fff", stroke=LINE, sw=5)
+        big = (x1 - x0) > 1500
+        p.text((x0 + x1) / 2, (y0 + y1) / 2 + (60 if big else 20), a["name"], size=150 if big else 95, weight=600)
+        if big:
+            p.text((x0 + x1) / 2, (y0 + y1) / 2 - 150, f"{a['area']:.1f} m² · pulttak".replace(".", ","),
+                   size=100, color=DIM)
+
     # Roofed passage: deck boards, and the roof outline (dashed) over everything
     rf = cfg["roof"]
     for a, b in passages(cfg):
@@ -325,6 +361,58 @@ def floor_plan(model, path: Path):
         for g0, g1 in ((x0 - cl, x0 + t), (x1 - t, x1 + cl)):
             for y in (t, W - t):
                 p.line((g0, y), (g1, y), stroke="#fff", sw=10)
+
+    # Diagonal walls
+    for dw in getattr(model, "diagonal_walls", []):
+        (xa, ya), (xb, yb), tw = dw["a"], dw["b"], dw["t"]
+        L_ = math.hypot(xb - xa, yb - ya)
+        ux, uy = (xb - xa) / L_, (yb - ya) / L_
+        nx, ny = -uy * tw / 2, ux * tw / 2
+        ex, ey = ux * tw / 2, uy * tw / 2
+        p.poly([(xa - ex + nx, ya - ey + ny), (xb + ex + nx, yb + ey + ny), (xb + ex - nx, yb + ey - ny),
+                (xa - ex - nx, ya - ey - ny)], fill=WALL_INT, stroke="none", sw=0)
+
+    # Covered outdoor rooms in corners: open floor with deck boards, inner walls, corner column,
+    # the CLT band above the opening shown dashed
+    for r in getattr(model, "corner_rooms", []):
+        x0, x1, y0, y1 = r["rect"]
+        cx0, cy0 = x0 == 0, y0 == 0
+        ex0, ex1 = (x0 - cl - 5, x1) if cx0 else (x0, x1 + cl + 5)
+        ey0, ey1 = (y0 - cl - 5, y1) if cy0 else (y0, y1 + cl + 5)
+        p.rect(ex0, ey0, ex1, ey1, fill="#f3ece2", stroke="none", sw=0)
+        for k in range(1, int((x1 - x0) // 225) + 1):
+            xx = x0 + k * 225
+            if xx < x1:
+                p.line((xx, y0), (xx, y1), stroke="#d9cfc2", sw=5)
+        # inner walls (heated side)
+        if cy0:
+            p.rect(t if cx0 else x0 - t, y1, x1 + t if cx0 else L - t, y1 + t, fill=WALL, stroke="none", sw=0)
+        else:
+            p.rect(t if cx0 else x0 - t, y0 - t, x1 + t if cx0 else L - t, y0, fill=WALL, stroke="none", sw=0)
+        if cx0:
+            p.rect(x1, t if cy0 else y0 - t, x1 + t, y1 + t if cy0 else W - t, fill=WALL, stroke="none", sw=0)
+        else:
+            p.rect(x0 - t, t if cy0 else y0 - t, x0, y1 + t if cy0 else W - t, fill=WALL, stroke="none", sw=0)
+        # band above (dashed) along the two open edges, and the glulam column
+        bx = (x0, x1)
+        yb = 0 if cy0 else W
+        xb = 0 if cx0 else L
+        p.line((x0, yb), (x1, yb), stroke=LINE, sw=8, extra='stroke-dasharray="60 40"')
+        p.line((xb, y0), (xb, y1), stroke=LINE, sw=8, extra='stroke-dasharray="60 40"')
+        cw = 140
+        px0 = x0 if cx0 else x1 - cw
+        py0 = y0 if cy0 else y1 - cw
+        p.rect(px0, py0, px0 + cw, py0 + cw, fill="#c4935a", stroke=LINE, sw=6)
+        for d in getattr(model, "corner_doors", []):
+            if d["room"] != r["name"]:
+                continue
+            local = (lambda u, n: (u, n)) if d["wall"] == "x" else (lambda u, n: (n, u))
+            gap(p, local, d["u0"], d["u1"], d["n0"], d["n1"])
+            out_face = d["n1"] if d["out_side"] > 0 else d["n0"]       # exterior doors open outwards
+            door_symbol(p, local, d["u0"], d["u1"], out_face, d["out_side"], d.get("hinge", "start"))
+        p.text((x0 + x1) / 2, (y0 + y1) / 2 + 110, r["name"].replace("Uterom ", "Uterom\u00a0"), size=150, weight=600)
+        p.text((x0 + x1) / 2, (y0 + y1) / 2 - 120,
+               f"{r['area']:.1f} m² under tak · {r['drop']:.0f} mm lavere".replace(".", ","), size=110, color=DIM)
 
     # Interior doors
     for d in interior_doors(cfg, walls):
@@ -428,15 +516,26 @@ def floor_plan(model, path: Path):
     if model.cookstove:
         c = model.cookstove
         fp = cfg["cookstove"]["floor_plate"]
-        p.rect(c["x0"] - fp["side"], c["y0"] - fp["front"], c["x1"] + fp["side"], c["y1"] + fp.get("back", 0),
-               fill="#e4e5e6", stroke="none", sw=0)
+        fx_ = c.get("facing", "-y") == "-x"
+        if fx_:
+            p.rect(c["x0"] - fp["front"], c["y0"] - fp["side"], c["x1"] + fp.get("back", 0), c["y1"] + fp["side"],
+                   fill="#e4e5e6", stroke="none", sw=0)
+        else:
+            p.rect(c["x0"] - fp["side"], c["y0"] - fp["front"], c["x1"] + fp["side"], c["y1"] + fp.get("back", 0),
+                   fill="#e4e5e6", stroke="none", sw=0)
         for fw in c["firewalls"]:
             p.rect(fw["x0"], fw["y0"], fw["x1"], fw["y1"], fill="#b9b4ab", stroke=LINE, sw=6)
         p.rect(c["x0"], c["y0"], c["x1"], c["y1"], fill="#3a3a3a", stroke=LINE, sw=8)
         cx_ = (c["x0"] + c["x1"]) / 2
-        p.ellipse(cx_, c["y0"] + (c["y1"] - c["y0"]) * 0.42, 200, 200, stroke="#fff", sw=8)
-        p.text(cx_, c["y0"] - 420, "ESSE Bakeheart", size=110, color=DIM)
-        p.text(cx_, c["y0"] - 560, "brannmur bak og mot benk", size=90, color=DIM)
+        if fx_:
+            cy_ = (c["y0"] + c["y1"]) / 2
+            p.ellipse(c["x0"] + (c["x1"] - c["x0"]) * 0.42, cy_, 200, 200, stroke="#fff", sw=8)
+            p.text(cx_, c["y0"] - 330, "ESSE Bakeheart", size=110, color=DIM)
+            p.text(cx_, c["y0"] - 470, "brannmur bak og mot benk", size=90, color=DIM)
+        else:
+            p.ellipse(cx_, c["y0"] + (c["y1"] - c["y0"]) * 0.42, 200, 200, stroke="#fff", sw=8)
+            p.text(cx_, c["y0"] - 420, "ESSE Bakeheart", size=110, color=DIM)
+            p.text(cx_, c["y0"] - 560, "brannmur bak og mot benk", size=90, color=DIM)
 
     # Stair: treads, walking line and arrow pointing up
     if model.stair:
@@ -487,7 +586,7 @@ def floor_plan(model, path: Path):
     for side, ref in (("left", -cl), ("right", L + cl)):
         out = -1 if side == "left" else 1
         if edges[side]:
-            vdim(p, [0, W, *edges[side]], ref + out * 650, ref)
+            vdim(p, [0, W, *edges[side]], ref + out * 650 + (right_ext if side == "right" else 0), ref)
     vdim(p, [0, W], -cl - (1200 if edges["left"] else 650), -cl)
 
     # Title block
@@ -495,13 +594,20 @@ def floor_plan(model, path: Path):
     i = model.info
     nb = lambda v: f"{v:.1f}".replace(".", ",")
     p.text(0, ty, cfg["cabin"]["name"] + " – plantegning", size=300, weight=700, anchor="start")
-    p.text(0, ty - 380, f"BYA {nb(i['bya_m2'])} m²   ·   BRA {nb(i['bra_m2'])} m²   ·   "
-           f"hems {nb(i.get('loft_floor_m2', 0))} m² (ikke BRA)   ·   "
-           f"massivtre: yttervegg {t} mm, innervegg {cfg['interior']['clt']} / bærende "
-           f"{cfg['interior']['clt_bearing']} mm   ·   mål i mm til utside massivtre",
-           size=150, anchor="start", color=DIM)
+    areas = (f"BYA {nb(i['bya_m2'])} m²   ·   BRA {nb(i['bra_m2'])} m²   ·   "
+             + (f"oppvarmet {nb(i['heated_bra_m2'])} m²   ·   " if model.unheated else "")
+             + (f"uterom {nb(i['outdoor_rooms_m2'])} m² under tak   ·   " if i.get("outdoor_rooms_m2") else "")
+             + (f"hems {nb(i.get('loft_floor_m2', 0))} m² (ikke BRA)" if i.get("loft_floor_m2") else "").rstrip(" ·"))
+    build_ = (f"massivtre: yttervegg {t} mm, innervegg {cfg['interior']['clt']} / bærende "
+              f"{cfg['interior']['clt_bearing']} mm   ·   mål i mm til utside massivtre")
+    narrow = L < 10000                       # small cabins: two text lines, scale bar below
+    if narrow:
+        p.text(0, ty - 380, areas.rstrip(" ·"), size=150, anchor="start", color=DIM)
+        p.text(0, ty - 600, build_, size=150, anchor="start", color=DIM)
+    else:
+        p.text(0, ty - 380, areas + "   ·   " + build_, size=150, anchor="start", color=DIM)
     # Scale bar 0–5 m
-    sx, sy = L - 5000, ty - 150
+    sx, sy = (0, ty - 1150) if narrow else (L - 5000, ty - 150)
     for k in range(5):
         p.rect(sx + k * 1000, sy, sx + (k + 1) * 1000, sy + 120,
                fill=LINE if k % 2 == 0 else "#fff", stroke=LINE, sw=8)

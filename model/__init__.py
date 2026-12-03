@@ -14,10 +14,12 @@ from __future__ import annotations
 import math
 
 from .checks import _checks
+from .annex import _annexes, _side_deck
+from .corners import _corner_rooms
 from .cladding import _cladding, _solar
 from .core import Model, blocks, ext_t, passages, wall_out
 from .foundation import _floor, _foundation, _open_deck
-from .interior import _firewall_tiles, _floor_finish, _interior, _wall_tiles
+from .interior import _ceilings, _diagonal_walls, _knee_walls, _loft_beams, _loft_walls, _rafters, _firewall_tiles, _floor_finish, _interior, _wall_tiles
 from .joinery import _joinery
 from .kitchen import _cookstove, _kitchen
 from .layout import interior_walls
@@ -53,12 +55,21 @@ def build(cfg: dict) -> Model:
     xs, ys = _foundation(m, L, W, fd)
     _floor(m, L, W, z_pier, z_beam, ys, fl)
     _open_deck(m, z_pier, z_beam, ys)
+    _side_deck(m, z_pier, z_beam, ys)
     walls = interior_walls(cfg)
     _exterior_walls(m, W, z_floor, c["wall_height"])
     roof = _roof(m, L, W, z_wall, walls)
     _cladding(m, W, z_beam, z_floor, roof)
+    _corner_rooms(m, L, W, z_pier, z_beam, z_floor, roof)
     _window_trim(m, W, z_floor)
+    _annexes(m, z_beam)
     _interior(m, z_floor, c["wall_height"], walls, roof)
+    _ceilings(m, z_floor)
+    _diagonal_walls(m, z_floor)
+    _knee_walls(m, z_floor)
+    _loft_beams(m, z_floor)
+    _loft_walls(m, z_floor)
+    _rafters(m, z_floor)
     _loft(m, W, z_floor, z_wall, roof)
     _storage_loft(m, W, z_floor, z_wall, roof)
     _doors(m, W, z_floor)
@@ -85,6 +96,10 @@ def build(cfg: dict) -> Model:
         passage_m2=sum((b - a) * W for a, b in passages(cfg)) / 1e6,
         inner_floor_m2=sum((b["x1"] - b["x0"] - 2 * t) * (W - 2 * t) for b in bl) / 1e6,
     )
+    # Covered outdoor rooms in corners are not enclosed (BYA yes, BRA no)
+    lost = sum(r["lost_inner"] for r in m.corner_rooms) / 1e6
+    m.info["inner_floor_m2"] -= lost
+    m.info["enclosed_m2"] -= sum(r["area"] for r in m.corner_rooms)
     # BYA: everything under roof (volumes + roofed passage), measured to the outside of the
     # exterior walls incl. cladding; overhangs ≤ 1 m beyond that are not counted.
     # BRA: measured to the inside of the exterior walls, interior walls included; hems/passage excluded.
@@ -95,9 +110,19 @@ def build(cfg: dict) -> Model:
     # Open terraces more than 0.5 m above the ground count in BYA
     if m.info.get("open_deck_height", 0) > 500:
         m.info["bya_m2"] += m.info["open_deck_m2"]
+    if m.info.get("side_deck_height", 0) > 500:
+        m.info["bya_m2"] += m.info["side_deck_m2"]
+    # Outbuildings: the part standing on a deck that already counts is not counted twice
+    m.info["bya_m2"] += (m.info.get("annexes_beyond_deck_m2", 0) if m.info.get("side_deck_height", 0) > 500
+                         else m.info.get("annexes_m2", 0))
     m.info["wall_out"] = wo
     over = max(cfg["roof"]["eave_overhang"], cfg["roof"]["gable_overhang"]) - wo
     m.info["bra_m2"] = m.info["inner_floor_m2"] + m.info.get("loft_bra_m2", 0)
+    # Heated BRA (TEK17 kap. 14: ≤ 70 m² for fritidsbolig without energy requirements):
+    # minus unheated rooms with their own outside door (e.g. a bod off the outdoor room)
+    m.info["heated_bra_m2"] = m.info["bra_m2"] - sum(u["area"] for u in m.unheated)
+    if m.unheated and m.info["heated_bra_m2"] > 70:
+        m.warnings.append(f"Oppvarmet BRA er {m.info['heated_bra_m2']:.1f} m² – over 70 m² gjelder energikravene")
     if over > 1000:
         m.warnings.append("Takutstikk over 1 m – den delen teller i BYA")
     for layer in sorted({p.layer for p in m.parts} - set(LAYERS)):

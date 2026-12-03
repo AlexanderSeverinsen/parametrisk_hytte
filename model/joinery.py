@@ -47,32 +47,38 @@ def _clt(m, name, kind, t, solid, a, b):
 
 # ── Kitchen island with open shelves on the kitchen side, knee space on the other ──
 def _island(m, it, z0, t, level):
+    """Long side along y (shelves "-x"/"+x") or along x (shelves "-y"/"+y")."""
     (x0, x1), (y0, y1) = sorted(it["x"]), sorted(it["y"])
     h = it.get("height", 900)
     cd = it.get("carcass_depth", 400)                 # open shelf block on the `shelves` side
     side = it.get("shelves", "-x")
     ztop = z0 + h
     name = it["name"]
-    # Shelf block footprint (along the long side facing the kitchen)
-    if side == "-x":
-        cx0, cx1 = x0, x0 + cd
-    else:
-        cx0, cx1 = x1 - cd, x1
-    _clt(m, f"{name} – benkeplate", "Innredning", t, box(x1 - x0, y1 - y0, t, x0, y0, ztop - t), x1 - x0, y1 - y0)
-    for i, yy in enumerate((y0, y1 - t)):            # end panels carry the top and the shelves
-        _clt(m, f"{name} – endevegg {i+1}", "Innredning", t, box(cx1 - cx0, t, h - t, cx0, yy, z0), cx1 - cx0, h - t)
-    bx = cx1 - t if side == "-x" else cx0            # back panel = knee wall for the stools
-    _clt(m, f"{name} – rygg mot krakkene", "Innredning", t, box(t, y1 - y0 - 2 * t, h - t, bx, y0 + t, z0),
-         y1 - y0 - 2 * t, h - t)
-    sx0, sx1 = (cx0, cx1 - t) if side == "-x" else (cx0 + t, cx1)
+    along_x = side in ("-y", "+y")
+    # local frame: u along the island, v across (depth), mapped back to x/y
+    (u0, u1), (v0, v1) = ((x0, x1), (y0, y1)) if along_x else ((y0, y1), (x0, x1))
+    def B(ua, ub, va, vb, za, zb):
+        return box(ub - ua, vb - va, zb - za, ua, va, za) if along_x else box(vb - va, ub - ua, zb - za, va, ua, za)
+    neg = side in ("-x", "-y")
+    cv0, cv1 = (v0, v0 + cd) if neg else (v1 - cd, v1)
+    _clt(m, f"{name} – benkeplate", "Innredning", t, B(u0, u1, v0, v1, ztop - t, ztop), v1 - v0, u1 - u0)
+    for i, uu in enumerate((u0, u1 - t)):            # end panels carry the top and the shelves
+        _clt(m, f"{name} – endevegg {i+1}", "Innredning", t, B(uu, uu + t, cv0, cv1, z0, ztop - t), cv1 - cv0, h - t)
+    bv = cv1 - t if neg else cv0                     # back panel = knee wall for the stools
+    _clt(m, f"{name} – rygg mot krakkene", "Innredning", t, B(u0 + t, u1 - t, bv, bv + t, z0, ztop - t),
+         u1 - u0 - 2 * t, h - t)
+    sv0, sv1 = (cv0, cv1 - t) if neg else (cv0 + t, cv1)
     n = it.get("shelf_count", 2)
     for k in range(n):                               # bottom shelf 100 above floor, then evenly up
         zs = z0 + 100 + k * (h - t - 100) / n
-        _clt(m, f"{name} – hylle {k+1}", "Innredning", t, box(sx1 - sx0, y1 - y0 - 2 * t, t, sx0, y0 + t, zs),
-             sx1 - sx0, y1 - y0 - 2 * t)
+        _clt(m, f"{name} – hylle {k+1}", "Innredning", t, B(u0 + t, u1 - t, sv0, sv1, zs, zs + t),
+             sv1 - sv0, u1 - u0 - 2 * t)
     _plan(m, level, "rect", x0, y0, x1, y1, fill="#efe6d6", label=it.get("label", name))
-    _plan(m, level, "rect", cx0, y0, cx1, y1, dash=True)
-    m.info["island"] = dict(length=y1 - y0, depth=x1 - x0, height=h)
+    if along_x:
+        _plan(m, level, "rect", x0, cv0, x1, cv1, dash=True)
+    else:
+        _plan(m, level, "rect", cv0, y0, cv1, y1, dash=True)
+    m.info["island"] = dict(length=u1 - u0, depth=v1 - v0, height=h)
 
 
 def _stools(m, it, z0, t, level):

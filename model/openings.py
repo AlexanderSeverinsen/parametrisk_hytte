@@ -64,6 +64,11 @@ def _doors(m, W, z_floor):
     walls = interior_walls(m.cfg)
     ext = [dict(o) for o in m.cfg.get("openings", []) if o.get("style")]
     inn = [d for d in interior_doors(m.cfg, walls) if d.get("style") and d["wall"]]
+    # Doors in the inner walls of corner outdoor rooms: exterior doors, opening out into the outdoor room
+    inn += [dict(name=d["name"], style=d["style"], hinge=d["hinge"], height=d["height"], at=None, u0=d["u0"], u1=d["u1"],
+                 swing="+" if d["out_side"] > 0 else "-",
+                 wall=dict(axis=d["wall"], c=(d["n0"] + d["n1"]) / 2, t=d["n1"] - d["n0"]))
+            for d in m.corner_doors if d.get("style")]
     rect = lambda a0, a1, za, zb: [(a0, za), (a1, za), (a1, zb), (a0, zb)]
     for o in ext + inn:
         st = styles[o["style"]]
@@ -167,10 +172,11 @@ def _window_trim(m, W, z_floor):
         bl_ = blocks(m.cfg)
         on_passage = (wall == "left" and b["name"] != bl_[0]["name"]) or \
                      (wall == "right" and b["name"] != bl_[-1]["name"])
-        if (on_passage and m.cfg["cladding"].get("skip_passage")) or o.get("level") == "gable":
+        if on_passage and m.cfg["cladding"].get("skip_passage"):
             continue
         u0, u1 = o["center"] - o["width"] / 2, o["center"] + o["width"] / 2
-        z0, z1 = z_floor + o["sill"], z_floor + o["sill"] + o["height"]
+        z0 = z_floor + o["sill"] + (m.cfg["cabin"]["wall_height"] if o.get("level") == "gable" else 0)
+        z1 = z0 + o["height"]
 
         def place(n0, n1, a0, a1, za, zb, wall=wall, b=b):
             """n = distance out from the CLT face, a = along the wall."""

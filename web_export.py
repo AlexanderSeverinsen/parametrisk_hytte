@@ -163,6 +163,33 @@ def dimensions(model) -> list[dict]:
         dict(a=[0, W, zf], b=[0, W, zw], ext=[-1500, 0, 0], label=f"vegg {zw - zf:,.0f}".replace(",", " ")),
         dict(a=[0, W / 2, 0], b=[0, W / 2, zr], ext=[-2600, 0, 0], label=f"møne {zr:,.0f}".replace(",", " ")),
     ]
+    if model.loft_slabs:            # hems as CLT slabs: height under the ridge and the 1,9 m lines
+        import math
+        sl = model.loft_slabs
+        x0, x1 = min(s_["x0"] for s_ in sl), max(s_["x1"] for s_ in sl)
+        y0, y1 = min(s_["y0"] for s_ in sl), max(s_["y1"] for s_ in sl)
+        top = max(s_["top"] for s_ in sl)                       # above the floor
+        tan = math.tan(math.radians(model.cfg["roof"]["pitch"]))
+        wall_h = c["wall_height"]
+        zl = zf + top
+        ridge_free = wall_h + W / 2 * tan - top
+        xm = (x0 + x1) / 2
+        dims.append(dict(a=[xm, W / 2, zl], b=[xm, W / 2, zl + ridge_free], ext=[0, 0, 0], inside=True,
+                         label=f"hems under mønet {ridge_free:,.0f}".replace(",", " ")))
+        dims.append(dict(a=[xm, y0 + 300, zf], b=[xm, y0 + 300, zf + top - 100], ext=[0, 0, 0], inside=True,
+                         label=f"under hems {top - 100:,.0f}".replace(",", " ")))
+        d19 = (1900 + top - wall_h) / tan                     # distance from the eave where free height = 1,9 m
+        band = W - 2 * d19
+        for yy in (d19, W - d19):
+            if y0 < yy < y1:
+                dims.append(dict(a=[x0, yy, zl], b=[x1, yy, zl], ext=[0, 0, 0], inside=True,
+                                 label="1,9 m fri høyde"))
+                dims.append(dict(a=[x1 - 300, yy, zl], b=[x1 - 300, yy, zl + 1900], ext=[0, 0, 0], inside=True,
+                                 label="1 900"))
+        if band > 0:
+            dims.append(dict(a=[x0 + 400, d19, zl], b=[x0 + 400, W - d19, zl], ext=[0, 0, 0], inside=True,
+                             label="≥ 1,9 m: " + f"{band:,.0f}".replace(",", " ") + " mm bred"
+                                   + (" (< 600 – teller ikke)" if band < 600 else "")))
     if model.loft:
         lf = model.loft
         x = (lf["x0"] + lf["x1"]) / 2
@@ -202,8 +229,8 @@ def write_json(model, cut_rows, timber, path: Path, layer_labels, products=()):
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False))
 
 
-def export(model, cut_rows, timber, web_dir: Path, layer_labels, products=()):
-    out = web_dir / "model"
+def export(model, cut_rows, timber, out: Path, layer_labels, products=()):
+    """Write the GLB and JSON for one design into `out` (e.g. web/model or web/model/<design>)."""
     out.mkdir(parents=True, exist_ok=True)
     write_glb(model, out / "cabin.glb")
     write_json(model, cut_rows, timber, out / "cabin.json", layer_labels, products)

@@ -76,6 +76,15 @@ class Model:
     cookstove: dict | None = None
     kitchen: dict | None = None
     joinery: list = field(default_factory=list)
+    corner_rooms: list = field(default_factory=list)
+    side_deck: dict | None = None
+    annexes: list = field(default_factory=list)
+    corner_doors: list = field(default_factory=list)
+    purlins: list = field(default_factory=list)
+    diagonal_walls: list = field(default_factory=list)
+    loft_slabs: list = field(default_factory=list)
+    rafters: list = field(default_factory=list)
+    unheated: list = field(default_factory=list)
     joinery_plan: list = field(default_factory=list)
     door_cuts: list = field(default_factory=list)
     windows: list = field(default_factory=list)

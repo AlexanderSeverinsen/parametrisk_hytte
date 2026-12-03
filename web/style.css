@@ -212,3 +212,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sun-buttons { margin-top: 8px; }
 #sun-info { margin: 8px 0 2px; }
 #sun-day-info { margin: 2px 0 0; }
+
+#design-switch { margin: 6px 0 2px; width: 100%; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line, #444);
+  background: transparent; color: inherit; font: inherit; font-size: 13px; }

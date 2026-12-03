@@ -2,13 +2,59 @@
 
 from __future__ import annotations
 
+import math
+
 from build123d import Solid
 
-from .core import blocks, box, ext_t, opening_block, split_equal, wall_label
+from .core import blocks, box, ext_t, opening_block, split_equal, wall_label, yz_prism
 from .openings import _window_unit
 
 
 # ── Exterior walls ───────────────────────────────────────────────────
+def _vertical_gable(m, b, wall, label, W, t, z0, wall_h, wlen, ops, place):
+    """Gable as vertical CLT elements from the floor up to the roof underside (tops cut
+    to the roof pitch in the factory): no horizontal joint at the wall top and no separate
+    gable triangle. Elements ≤ walls.gable_panel_width wide, split evenly."""
+    tan = math.tan(math.radians(m.cfg["roof"]["pitch"]))
+    zw = z0 + wall_h
+    half = W / 2
+    zu = lambda y: zw + min(y, W - y) * tan                  # roof underside (same as roof.py)
+    x_at = b["x0"] if wall == "left" else b["x1"] - t
+    pw = min(m.cfg["walls"].get("gable_panel_width", 2400), m.cfg["transport"]["max_width"])
+    # Joints at the edges of corner outdoor rooms on this gable, the rest split evenly
+    cuts = [0.0, wlen]
+    for c in m.cfg.get("corner_rooms", []):
+        on_this = c["corner"].startswith("x0") == (wall == "left")
+        if on_this:
+            edge = c["size"][1] - t if c["corner"].endswith("y0") else W - c["size"][1] - t
+            if 0 < edge < wlen:
+                cuts.append(edge)
+    cuts = sorted(set(cuts))
+    pieces = []
+    for a, c in zip(cuts, cuts[1:]):
+        pieces += [(a + u, seg) for u, seg in split_equal(c - a, pw)]
+    for i, (u, seg) in enumerate(pieces):
+        ya, yb = t + u, t + u + seg
+        pts = [(ya, z0), (yb, z0), (yb, zu(yb))]
+        if ya < half < yb:
+            pts.append((half, zu(half)))
+        pts.append((ya, zu(ya)))
+        solid = yz_prism(pts, x_at, t)
+        area = sum((p0[0] * p1[1] - p1[0] * p0[1]) for p0, p1 in zip(pts, pts[1:] + pts[:1])) / 2 / 1e6
+        for o in ops:
+            a, c = max(o["u0"], u), min(o["u1"], u + seg)
+            if c <= a:
+                continue
+            if a > o["u0"] or c < o["u1"]:
+                m.warnings.append(f"{o['name']}: elementskjøt går gjennom åpningen")
+            solid = solid - place(wall, c - a, t + 2, o["height"], a, -1, o["sill"])
+            area -= (c - a) * o["height"] / 1e6
+        top = max(zu(ya), zu(yb), zu(half) if ya < half < yb else 0)
+        m.panel(f"Yttervegg {label.lower()} {i+1}", "Yttervegg", t, seg, top - z0, solid, "clt_wall",
+                net_m2=abs(area))
+
+
+
 def _check_openings(m, wall_name, wlen, wall_h, ops):
     edge = m.cfg["walls"].get("min_edge_distance", 100)
     lintel = m.cfg["walls"].get("min_lintel", 200)
@@ -48,14 +94,27 @@ def _exterior_walls(m, W, z0, wall_h):
             wlen = x1 - x0 if long_wall else W - 2 * t
             offset = x0 if long_wall else t      # opening centres are absolute (x or y)
             label = wall_label(m.cfg, b, wall)
-            ops = [dict(o, u0=o["center"] - offset - o["width"] / 2, u1=o["center"] - offset + o["width"] / 2)
+            vertical = not long_wall and m.cfg["walls"].get("gable") == "vertical"
+            ops = [dict(o, u0=o["center"] - offset - o["width"] / 2, u1=o["center"] - offset + o["width"] / 2,
+                        sill=o["sill"] + (wall_h if o.get("level") == "gable" else 0))
                    for o in m.cfg.get("openings", [])
-                   if o["wall"] == wall and o.get("level") != "gable"
+                   if o["wall"] == wall and (o.get("level") != "gable" or vertical)
                    and (opening_block(m.cfg, o) or {}).get("name") == b["name"]]
-            ops = _check_openings(m, label, wlen, wall_h, ops)
+            if not vertical:
+                ops = _check_openings(m, label, wlen, wall_h, ops)
 
-            for i, (u, seg) in enumerate(split_equal(wlen, max_len)):
+            if vertical:
+                _vertical_gable(m, b, wall, label, W, t, z0, wall_h, wlen, ops, place)
+            bevel = long_wall and m.cfg["walls"].get("bevel_top", False)
+            tan_r = math.tan(math.radians(m.cfg["roof"]["pitch"]))
+            for i, (u, seg) in enumerate([] if vertical else split_equal(wlen, max_len)):
                 solid = place(wall, seg, t, wall_h, u, 0, 0)
+                if bevel:
+                    # Top edge milled to the roof pitch at the factory: the roof element bears on
+                    # the full wall thickness (outer edge at wall height, inner edge t·tan higher)
+                    zw_ = z0 + wall_h
+                    yo, yi = (0, t) if wall == "front" else (W, W - t)
+                    solid = solid + yz_prism([(yo, zw_), (yi, zw_), (yi, zw_ + t * tan_r)], x0 + u, seg)
                 open_area = 0.0
                 for o in ops:
                     a, c = max(o["u0"], u), min(o["u1"], u + seg)

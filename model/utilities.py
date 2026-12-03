@@ -9,6 +9,26 @@ from .core import _pipe, blocks, box, ext_t, opening_block, wall_out
 
 
 # ── Generic fixtures (water tank, pump, biomottak, pipes …) ──────────
+CUT_LAYERS = {"clt_roof", "clt_wall", "clt_interior", "clt_loft", "clt_floor"}
+
+
+def _cut_clt(m, cutter):
+    """Mill/drill a fixture's path or box into the CLT elements it passes through (factory CNC:
+    cable grooves, drilled channels, recesses for boxes), so it shows on the elements."""
+    cb = cutter.bounding_box()
+    for p in m.parts:
+        if p.layer not in CUT_LAYERS:
+            continue
+        bb = p.solid.bounding_box()
+        if bb.max.X < cb.min.X or bb.min.X > cb.max.X or bb.max.Y < cb.min.Y or bb.min.Y > cb.max.Y \
+                or bb.max.Z < cb.min.Z or bb.min.Z > cb.max.Z:
+            continue
+        cut = p.solid - cutter
+        if abs(cut.volume - p.solid.volume) > 1:
+            p.solid = cut
+            m.info["clt_cuts"] = m.info.get("clt_cuts", 0) + 1
+
+
 def _fixtures(m, z_floor):
     for f in m.cfg.get("fixtures", []):
         z0 = (0 if f.get("ground") else z_floor) + f.get("z", 0)
@@ -18,6 +38,12 @@ def _fixtures(m, z_floor):
             for a, b in zip(pts, pts[1:]):
                 seg = _pipe(tuple(a), tuple(b), f["diameter"] / 2)
                 sol = seg if sol is None else sol + seg
+            if f.get("cut"):                              # groove / drilled channel, `cut` = its diameter
+                cutter = None
+                for a, b in zip(pts, pts[1:]):
+                    seg = _pipe(tuple(a), tuple(b), f["cut"] / 2)
+                    cutter = seg if cutter is None else cutter + seg
+                _cut_clt(m, cutter)
             m.add(f["name"], f["layer"], sol)
             continue
         (x0, x1), (y0, y1) = sorted(f["x"]), sorted(f["y"])
@@ -26,6 +52,8 @@ def _fixtures(m, z_floor):
                                                                    align=(Align.CENTER, Align.CENTER, Align.MIN))
         else:
             sol = box(x1 - x0, y1 - y0, f["height"], x0, y0, z0)
+        if f.get("cut"):                                  # recess milled for the box (e.g. switch box)
+            _cut_clt(m, sol)
         m.add(f["name"], f["layer"], sol, kind=f.get("kind", ""))
 
 

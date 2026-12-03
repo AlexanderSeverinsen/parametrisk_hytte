@@ -46,19 +46,64 @@ def _roof(m, L, W, zw, walls):
         yy = y if y <= half else W - y
         return zw + yy * tan
 
-    # Ridge beam (glulam), between the gables, touching the roof underside at its edges
-    bb, bh = rf["ridge_beam"]
-    beam_top = zu(half - bb / 2)
-    beam_bottom = beam_top - bh
-    roof = dict(zu=zu, tan=tan, zw=zw, W=W, beam_bottom=beam_bottom,
-                beam_y0=half - bb / 2, beam_y1=half + bb / 2)
     bl = blocks(m.cfg)
     bx0, bx1 = bl[0]["x0"] + t, bl[-1]["x1"] - t
-    m.board("Tak", "Mønebjelke", (bb, bh), bx1 - bx0, box(bx1 - bx0, bb, bh, bx0, half - bb / 2, beam_bottom))
+    purlins = rf.get("support") == "purlins"
+    if purlins:
+        # Two purlins (mellomåser), one on each roof side, set into pockets in the gables;
+        # the roof elements rest on the eave walls and the purlins and meet at the ridge.
+        pb, ph = rf["purlin"]
+        off = rf["purlin_offset"]                  # horizontal, outer face of the long wall → purlin centre
+        bearing = rf.get("purlin_bearing", 120)    # how far the purlin ends go into the gables
+        m.purlins = []
+        sides = rf.get("purlin_sides", ["front", "bak"])
+        for side, yc in [(sd, y_) for sd, y_ in (("front", off), ("bak", W - off)) if sd in sides]:
+            top = zu(yc - pb / 2) if yc < half else zu(yc + pb / 2)   # under the lower edge of the slope
+            # `purlin_x` = [start, end]: the purlin may start/stop on an interior wall instead of a gable
+            px0, px1 = rf.get("purlin_x", [bx0 - bearing, bx1 + bearing])
+            sol = box(px1 - px0, pb, ph, px0, yc - pb / 2, top - ph)
+            m.board("Tak", f"Mellomås {side}", (pb, ph), px1 - px0, sol)
+            m.purlins.append(dict(side=side, y=yc, bottom=top - ph, top=top, x0=px0, x1=px1))
+        roof = dict(zu=zu, tan=tan, zw=zw, W=W, beam_bottom=zu(half), beam_y0=half, beam_y1=half)
+        # Intermediate supports under the purlin (e.g. an interior wall carried up to it)
+        px0, px1 = rf.get("purlin_x", [bx0 - bearing, bx1 + bearing])
+        sup = sorted([max(bx0, px0 + bearing), min(bx1, px1 - bearing)] + [p_["x"] for p_ in rf.get("purlin_posts", [])])
+        roof_span = max((off - t / 2) / cos, (half - off) / cos)
+        kw = m.cfg.get("knee_walls", [])
+        if "bak" not in sides and kw:          # back side carried by a knee wall instead of a purlin
+            kd = min(W - k["y"] for k in kw)
+            roof_span = max(roof_span, (kd - t / 2) / cos)
+        m.info.update(purlin_span=max(b_ - a_ for a_, b_ in zip(sup, sup[1:])), purlin_offset=off,
+                      ridge_cantilever=(half - off) / cos)
+        # Posts carrying the purlin on top of interior walls
+        for pp in rf.get("purlin_posts", []):
+            pr = m.purlins[0]
+            pw, pt_ = pp.get("width", 300), pp.get("t", 100)
+            z0 = m.info["floor_level"] + pp.get("z", m.cfg["cabin"]["wall_height"])   # e.g. on top of the hems floor
+            m.panel(pp.get("name", "Stolpe under ås"), "Innervegg", pt_, pw, pr["bottom"] - z0,
+                    box(pt_, pw, pr["bottom"] - z0, pp["x"] - pt_ / 2, pr["y"] - pw / 2, z0), "clt_interior")
+    elif rf.get("support") == "crosswalls":
+        # Roof elements laid lengthwise (parallel to the ridge), continuous over transverse
+        # walls (gables + interior walls carried up to the roof): no purlin, no ridge beam,
+        # no outward thrust on the eave walls.
+        m.purlins = []
+        roof = dict(zu=zu, tan=tan, zw=zw, W=W, beam_bottom=zu(half), beam_y0=half, beam_y1=half)
+        lines = sorted([bx0 - t / 2, bx1 + t / 2] + list(rf.get("crosswalls_x", [])))
+        roof_span = max(b_ - a_ for a_, b_ in zip(lines, lines[1:]))
+        m.info.update(crosswall_spans=[b_ - a_ for a_, b_ in zip(lines, lines[1:])])
+    else:
+        # Ridge beam (glulam), between the gables, touching the roof underside at its edges
+        bb, bh = rf["ridge_beam"]
+        beam_top = zu(half - bb / 2)
+        beam_bottom = beam_top - bh
+        roof = dict(zu=zu, tan=tan, zw=zw, W=W, beam_bottom=beam_bottom,
+                    beam_y0=half - bb / 2, beam_y1=half + bb / 2)
+        m.board("Tak", "Mønebjelke", (bb, bh), bx1 - bx0, box(bx1 - bx0, bb, bh, bx0, half - bb / 2, beam_bottom))
+        roof_span = (half - t) / cos
 
     # Gable triangles on top of every gable wall (full width, under the roof).
     # They carry the ridge beam – also on both sides of a passage.
-    for b in bl:
+    for b in ([] if m.cfg["walls"].get("gable") == "vertical" else bl):    # vertical gables include the triangle
         for wall, x in (("left", b["x0"]), ("right", b["x1"] - t)):
             pts = [(0, zw), (W, zw), (half, zu(half))]
             label = wall_label(m.cfg, b, wall).replace("gavl", "").replace("Gavl", "").strip(" –")
@@ -78,16 +123,63 @@ def _roof(m, L, W, zw, walls):
                     m.add(o["name"], "glass", box(10, yb - ya, o["height"], x + (t - 10) / 2, ya, za))
                 if za + o["height"] > beam_bottom - 30 and ya < half + bb / 2 and yb > half - bb / 2:
                     m.warnings.append(f"{o['name']}: kolliderer med mønebjelken")
-            m.panel(f"Gavltrekant {label.lower()}", "Gavltrekant", t, W, zu(half) - zw, tri,
-                    "clt_wall", net_m2=net)
+            th_ = zu(half) - zw
+            mw = m.cfg["transport"]["max_width"]
+            if th_ <= mw:
+                m.panel(f"Gavltrekant {label.lower()}", "Gavltrekant", t, W, th_, tri, "clt_wall", net_m2=net)
+            else:            # too tall to transport: a lower band (≤ max width high) and a small top triangle
+                zc = zw + mw - 100
+                lower = tri - box(t + 2, W + 2, th_, x - 1, -1, zc)
+                upper = tri - box(t + 2, W + 2, zc - zw + 1, x - 1, -1, zw - 1)
+                yc = (zc - zw) / tan
+                m.panel(f"Gavltrekant {label.lower()} – nedre", "Gavltrekant", t, W, zc - zw, lower, "clt_wall",
+                        net_m2=(W + (W - 2 * yc)) / 2 * (zc - zw) / 1e6)
+                m.panel(f"Gavltrekant {label.lower()} – topp", "Gavltrekant", t, W - 2 * yc, zu(half) - zc, upper,
+                        "clt_wall", net_m2=(W - 2 * yc) * (zu(half) - zc) / 2 / 1e6)
 
-    # Roof elements: from eave to ridge, side by side along x
+    # Slots milled in the gable elements, open from the top, so the purlins drop in from
+    # above before the roof goes on. Blind from the inside (bearing depth), the outer layer
+    # stays whole: tight facade, purlin end grain protected behind the cladding.
+    if purlins:
+        brg, (pb, ph) = rf.get("purlin_bearing", 120), rf["purlin"]
+        joints_hit = []
+        for pr in m.purlins:
+            for p_ in m.parts:
+                if p_.layer == "clt_wall" and "gavl" in p_.name.lower():
+                    bb_ = p_.solid.bounding_box()
+                    if bb_.min.Y - 1 < pr["y"] < bb_.max.Y + 1:
+                        if pr["y"] - pb / 2 < bb_.min.Y + 50 or pr["y"] + pb / 2 > bb_.max.Y - 50:
+                            joints_hit.append(f"{pr['side']} ({p_.name})")
+                        z_top = zu(pr["y"]) + 300                     # above the element's top edge
+                        for xa in [x_ for x_ in (pr["x0"], pr["x1"] - brg) if bb_.min.X - brg - 10 < x_ < bb_.max.X + 10]:
+                            p_.solid = p_.solid - box(brg + 5, pb + 10, z_top - (pr["bottom"] - 5),
+                                                      xa - (5 if xa == pr["x0"] else 0),
+                                                      pr["y"] - pb / 2 - 5, pr["bottom"] - 5)
+        for j in joints_hit:
+            m.warnings.append(f"Mellomås {j}: sporet ligger for nær en elementskjøt i gavlen – flytt åsen eller skjøten")
+
+    # Roof elements: from eave to ridge, side by side along x – or lengthwise strips
+    # (gable to gable) stacked up the slope when the roof spans between cross walls
     slope = (half - y0) / cos
     total = L + 2 * gx
+    along = rf.get("element_direction") == "along"
+    mw, ml = m.cfg["transport"]["max_width"], m.cfg["transport"].get("max_length", 12000)
     for side, ya, yb in (("front", y0, half), ("bak", half, W - y0)):
-        pts = [(ya, zu(ya)), (yb, zu(yb)), (yb, zu(yb) + dv), (ya, zu(ya) + dv)]
-        for i, (x, w) in enumerate(split_equal(total, m.cfg["transport"]["max_width"])):
-            m.panel(f"Takelement {side} {i+1}", "Tak", rt, slope, w, yz_prism(pts, x - gx, w), "clt_roof")
+        if along:
+            for i, (s0, sw) in enumerate(split_equal(slope, mw)):
+                # strip from s0 to s0 + sw measured along the slope from the eave
+                a = ya + s0 * cos if side == "front" else yb - (s0 + sw) * cos
+                b = a + sw * cos
+                pts = [(a, zu(a)), (b, zu(b)), (b, zu(b) + dv), (a, zu(a) + dv)]
+                if side == "front" and b > half - 1:
+                    pts = [(a, zu(a)), (half, zu(half)), (half, zu(half) + dv), (a, zu(a) + dv)]
+                m.panel(f"Takelement {side} {i+1} (på langs)", "Tak", rt, total, sw, yz_prism(pts, -gx, total), "clt_roof")
+            if total > ml:
+                m.warnings.append(f"Takelement på langs: {total:.0f} mm er lengre enn transportgrensen {ml} mm")
+        else:
+            pts = [(ya, zu(ya)), (yb, zu(yb)), (yb, zu(yb) + dv), (ya, zu(ya) + dv)]
+            for i, (x, w) in enumerate(split_equal(total, mw)):
+                m.panel(f"Takelement {side} {i+1}", "Tak", rt, slope, w, yz_prism(pts, x - gx, w), "clt_roof")
         m.area("Takflate", slope * total / 1e6)
 
     ztop = lambda y: zu(y) + dv                     # top of the CLT roof
@@ -99,7 +191,7 @@ def _roof(m, L, W, zw, walls):
         ridge_height=ztop(half) + top_n / cos,
         eave_height=zu(y0),
         roof_footprint_m2=total * (W - 2 * y0) / 1e6,
-        roof_span=(half - t) / cos,
+        roof_span=roof_span,
     )
     return roof
 

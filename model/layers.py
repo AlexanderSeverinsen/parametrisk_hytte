@@ -9,6 +9,7 @@ Tags:
   outside   – roof covering and cladding: hidden in the interior views
   loft      – hems floor: hidden in "innvendig", shown in "med hems"
   base      – shown in "gulv og fundament"
+  electrical – shown in "elektrisk" (with walls/floors see-through for context)
 """
 
 LAYERS = {
@@ -33,8 +34,8 @@ LAYERS = {
     "wall_battens":      ("Sløyfer og spikerslag (vegg)", "Fasade", {"outside"}),
     "cladding":          ("Kledning", "Fasade", {"outside"}),
     "cladding_flashing": ("Endebeslag (sort)", "Fasade", {"outside"}),
-    "solar":             ("Solcellepaneler", "Energi", {"outside"}),
-    "solar_mount":       ("Skinner og beslag (solceller)", "Energi", {"outside"}),
+    "solar":             ("Solcellepaneler", "Energi", {"outside", "electrical"}),
+    "solar_mount":       ("Skinner og beslag (solceller)", "Energi", {"outside", "electrical"}),
     # Vinduer og dører
     "glass":             ("Vinduer (glass)", "Vinduer og dører", set()),
     "window_frame":      ("Vinduer (karm og ramme)", "Vinduer og dører", set()),
@@ -74,7 +75,11 @@ LAYERS = {
     "stove":             ("Badstuovn", "Sauna", set()),
     "chimney":           ("Pipe", "Sauna", set()),
     "sauna_vent":        ("Ventiler sauna", "Sauna", set()),
-    "solar_equipment":   ("Inverter og batteri", "Energi", set()),
+    "solar_equipment":   ("Inverter og batteri", "Energi", {"electrical"}),
+    "electrical":        ("El: teknisk skap og kabelrør", "Energi", {"electrical"}),
+    "cable":             ("Kabler", "Energi", {"electrical"}),
+    "cable_pos":         ("Kabler (pluss)", "Energi", {"electrical"}),
+    "lighting":          ("Lys (spotter)", "Energi", {"electrical"}),
     "air_heater":        ("Solventilator (ramme)", "Ventilasjon", {"outside"}),
     "air_heater_glass":  ("Solventilator (solfanger og solcelle)", "Ventilasjon", {"outside"}),
     "air_vent":          ("Ventilasjonskanal og innerventil", "Ventilasjon", set()),
@@ -83,6 +88,7 @@ LAYERS = {
     "railing":           ("Rekkverk og trapp", "Uteområde", {"structure"}),
     "terrain":           ("Planert terreng", "Uteområde", {"structure"}),
     "firewood":          ("Ved", "Uteområde", set()),
+    "generator":         ("Aggregat", "Energi", {"electrical"}),
 }
 
 LAYER_LABELS = {k: v[0] for k, v in LAYERS.items()}
@@ -100,12 +106,17 @@ STRUCTURE_LAYERS = tagged("structure")
 INTERIOR_LAYERS = EXTERIOR_LAYERS - tagged("outside") - tagged("loft")
 LOFT_LAYERS = EXTERIOR_LAYERS - tagged("outside")
 BASE_LAYERS = tagged("base")
+ELECTRICAL_LAYERS = tagged("electrical")
+# Shown see-through in the "Elektrisk" view, so the installation can be read in its context
+GHOST_LAYERS = {"clt_floor", "clt_wall", "clt_interior", "clt_roof", "clt_loft", "foundation", "deck"}
 
 
 def web_layers() -> dict:
     """Views and layer groups for the website (cabin.json)."""
     return {
         "presets": {"exterior": None, "interior": sorted(INTERIOR_LAYERS), "loft": sorted(LOFT_LAYERS),
-                    "framing": sorted(STRUCTURE_LAYERS - {"railing", "terrain"}), "base": sorted(BASE_LAYERS)},
+                    "framing": sorted(STRUCTURE_LAYERS - {"railing", "terrain"}), "base": sorted(BASE_LAYERS),
+                    "electrical": sorted(ELECTRICAL_LAYERS | GHOST_LAYERS)},
+        "ghosts": {"electrical": sorted(GHOST_LAYERS)},
         "groups": [[g, [k for k, v in LAYERS.items() if v[1] == g]] for g in GROUPS],
     }

@@ -25,12 +25,20 @@
   "annexes_beyond_deck_m2": 2.49,
   "rooms_m2": 26.88,
   "loft_bra_m2": 0.0,
-  "loft_floor_m2": 33.45,
+  "loft_floor_m2": 33.03,
   "loft_max_h": 2014.84,
-  "loft_usable_m2": 33.29,
+  "loft_usable_m2": 32.87,
   "loft_level": 3165,
   "knee_wall_h": 1533.99,
+  "stair_steps": 11,
+  "stair_rise": 227.27,
+  "stair_going": 170,
+  "stair_angle": 53.2,
+  "stair_x0": 2590,
   "tiles_m2": 2.66,
+  "solar_kwp": 0.44,
+  "solar_panels": 2,
+  "clt_cuts": 32,
   "beam_span": 2275.0,
   "floor_span": 3033.33,
   "ridge_span": 9340.0,
@@ -42,8 +50,8 @@
   "wall_out": 103,
   "bra_m2": 72.75,
   "heated_bra_m2": 68.26,
-  "clt_m3": 69.39,
-  "clt_gross_m2": 512.45
+  "clt_m3": 69.56,
+  "clt_gross_m2": 515.34
  },
  "areas_m2": {
   "Gulv (massivtre)": 90.2,
@@ -162,6 +170,7 @@
   "clt_wall": "Yttervegger (massivtre)",
   "clt_interior": "Innervegger (massivtre)",
   "clt_loft": "Hems (massivtre)",
+  "clt_joinery": "Trapp (massivtre)",
   "clt_roof": "Tak (massivtre)",
   "roof_underlay": "Undertak",
   "roof_battens": "Sløyfer og lekter",
@@ -171,6 +180,9 @@
   "wall_membrane": "Vindsperre",
   "wall_battens": "Sløyfer og spikerslag (vegg)",
   "cladding": "Kledning",
+  "cladding_flashing": "Endebeslag (sort)",
+  "solar": "Solcellepaneler",
+  "solar_mount": "Skinner og beslag (solceller)",
   "glass": "Vinduer (glass)",
   "window_frame": "Vinduer (karm og ramme)",
   "window_trim": "Vindusforinger",
@@ -189,6 +201,11 @@
   "cookstove_hob": "Komfyr: kokeplate og beslag",
   "floor_plate": "Gulvplate (ubrennbar)",
   "firewall": "Brannmur",
+  "heater": "Dieselvarmer (kasse, eksos)",
+  "heater_unit": "Varmeenhet",
+  "heater_vent": "Varmluft/returluft",
+  "heater_tank": "Dieseltank",
+  "heater_inside": "Styring (termostat, modem, DC-DC)",
   "sauna_lining": "Innerkledning og himling sauna",
   "stove": "Badstuovn",
   "chimney": "Pipe",
@@ -780,17 +797,17 @@
     }
    ],
    "parts_list": [
-    "Kledning: 105,2 m² netto (uten vinduer/dører)",
+    "Kledning: 103,0 m² netto (uten vinduer/dører)",
     "Kledningsbord: 118 stk, lengste 4 637 mm",
     "Hjørnebord 24×148: 8 stk, 20,3 m",
     "Sløyfer 30×48: 212 m",
-    "Spikerslag 48×48: 200 m",
+    "Spikerslag 48×48: 196 m",
     "Vindsperre: ca. 118,3 m²",
     "Foringer: 30,3 m, vannbrett: 9 stk",
     "Syrefaste skruer: ca. 1 292 stk"
    ],
-   "qty": 105.2,
-   "cost": 51300.0
+   "qty": 103.0,
+   "cost": 50200.0
   },
   {
    "name": "Grøvikrenna T125 med nedløp N70",
@@ -869,7 +886,7 @@
     "Pris beregnes på brutto areal (inkl. utsparinger for vinduer og dører)",
     "Synlig overflate fra fabrikk maks 3150 mm bred, slipt med 80 korning"
    ],
-   "qty": 512.4,
+   "qty": 515.3,
    "cost": null
   }
  ],
@@ -1480,7 +1497,7 @@
    "length": 9180,
    "width": 1760,
    "gross_m2": 16.16,
-   "net_m2": 16.16
+   "net_m2": 15.74
   },
   {
    "name": "Hemsgulv foran i hemsrom A (over rom 3, spenner sørgavl ↔ vegg ②)",
@@ -1535,6 +1552,114 @@
    "width": 2015,
    "gross_m2": 6.73,
    "net_m2": 4.19
+  },
+  {
+   "name": "Trappevange venstre",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 3040,
+   "width": 260,
+   "gross_m2": 0.79,
+   "net_m2": 0.73
+  },
+  {
+   "name": "Trappevange høyre",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 3040,
+   "width": 260,
+   "gross_m2": 0.79,
+   "net_m2": 0.73
+  },
+  {
+   "name": "Trappetrinn 1",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 610,
+   "width": 220,
+   "gross_m2": 0.13,
+   "net_m2": 0.13
+  },
+  {
+   "name": "Trappetrinn 2",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 610,
+   "width": 220,
+   "gross_m2": 0.13,
+   "net_m2": 0.13
+  },
+  {
+   "name": "Trappetrinn 3",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 610,
+   "width": 220,
+   "gross_m2": 0.13,
+   "net_m2": 0.13
+  },
+  {
+   "name": "Trappetrinn 4",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 610,
+   "width": 220,
+   "gross_m2": 0.13,
+   "net_m2": 0.13
+  },
+  {
+   "name": "Trappetrinn 5",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 610,
+   "width": 220,
+   "gross_m2": 0.13,
+   "net_m2": 0.13
+  },
+  {
+   "name": "Trappetrinn 6",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 610,
+   "width": 220,
+   "gross_m2": 0.13,
+   "net_m2": 0.13
+  },
+  {
+   "name": "Trappetrinn 7",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 610,
+   "width": 220,
+   "gross_m2": 0.13,
+   "net_m2": 0.13
+  },
+  {
+   "name": "Trappetrinn 8",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 610,
+   "width": 220,
+   "gross_m2": 0.13,
+   "net_m2": 0.13
+  },
+  {
+   "name": "Trappetrinn 9",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 610,
+   "width": 220,
+   "gross_m2": 0.13,
+   "net_m2": 0.13
+  },
+  {
+   "name": "Trappetrinn 10",
+   "kind": "Trapp",
+   "thickness": 60,
+   "length": 610,
+   "width": 170,
+   "gross_m2": 0.1,
+   "net_m2": 0.1
   },
   {
    "name": "Benk mot badet side 1",

@@ -220,6 +220,10 @@ def _solar(m, W, z_floor):
         u += pw + gap
     u_end = u - gap
     fr = sol.get("frame", 30)
+    if sol.get("backing"):                           # non-combustible board behind the field (fire, wooden facade)
+        n_mem = cc.get("insulation", 0) + cc.get("membrane", 1)
+        m.add("Ubrennbar plate bak solcellefeltet (fibersement)", "firewall",
+              slab(n_mem, n_mem + sol["backing"], sol["start"] - fr, u_end + fr, z0 - fr, z0 + ph + fr))
     # Flashing over the field, sloping out
     m.add("Beslag over solcellefelt", "solar_mount",
           slab(n_cb, wo + 30, sol["start"] - fr, u_end + fr, z0 + ph + fr, z0 + ph + fr + 3))

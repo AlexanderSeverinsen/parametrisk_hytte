@@ -175,6 +175,8 @@ clt  = 100
 z    = 2400
 x    = [160, 9340]
 y    = [3720, 5480]
+cutouts = [[2560, 3260, 3720, 4320]]   # utsparing for trappa (CNC): trappa trukket 0,6 m inn under hemsen;
+                                       # 1,16 m av elementbredden går fortsatt hel over vegg ② (sjekkes av RIB)
 
 [[ceilings]]
 name = "Hemsgulv foran i hemsrom A (over rom 3, spenner sørgavl ↔ vegg ②)"
@@ -776,12 +778,6 @@ diameter = 8
 path     = [[5075, 7792, 2325], [5075, 7792, 2191]]
 
 [[fixtures]]
-name     = "PV-kabel fra panelene (opp mot taket – plassering senere)"
-layer    = "cable"
-diameter = 10
-path     = [[5075, 7792, 2475], [5075, 7792, 3505]]
-
-[[fixtures]]
 name     = "AC ut inverter → sikringsskap"
 layer    = "cable"
 diameter = 10
@@ -814,47 +810,56 @@ height = 120
 
 # ── Lys på hemsen (230 V) ─────────────────────────────────────────────
 #  Kursen går rett opp fra sikringsskapet i boden (åpen til taket), gjennom takelementet og videre
-#  i et fabrikkfrest spor (≈15×15 mm) på OVERSIDEN av takelementene – under undertaket, så det
+#  i et fabrikkfrest spor (Ø18, ≈17 mm dypt) på OVERSIDEN av takelementene – under undertaket, så det
 #  vanntette laget ikke får hull. Hovedsporet går langs hytta 0,4 m bak mønet; korte avstikkere
-#  over mønet til spottene foran. Ø10–12 mm borehull ned til hver spot (påbygde spotter, ikke innfelt).
+#  over mønet til spottene foran. Ø12 mm borehull ned til hver spot (påbygde spotter, ikke innfelt).
 #  Spotter 0,4 m på hver side av mønet, der man kan stå (≈ 1,84 m over hemsgulvet; maks 2,0 m under mønet).
-#  Brytere: fabrikkborede loddrette kanaler i hemsveggene (linje A og B) fra veggtoppen ned til
-#  bryterbokser ved dørene – ingen synlige kabler. Alt må med i CLT-bestillingen (fresing/boring).
+#  Brytere: trådløse (batterifrie, kinetiske) brytere skrudd på hemsveggene ved dørene – ingen kanaler
+#  eller bokser i veggene. Spottene har innebygd mottaker (f.eks. Zigbee/Casambi), så kursen er én
+#  enkel streng fra sikringsskapet; hvert rom styres for seg og kan dimmes.
+#  `cut` = sporet/hullet freses/bores i massivtreelementene (vises i «Konstruksjon» og må med i
+#  CLT-bestillingen).
 [[fixtures]]
 name     = "Kurs lys hems – opp fra sikringsskapet (synlig i boden)"
 layer    = "cable"
 diameter = 10
-path     = [[4440, 7792, 2455], [4440, 7792, 3991]]
+cut      = 24
+path     = [[4440, 7792, 2455], [4440, 7792, 3993]]
 
 [[fixtures]]
 name     = "Kurs lys hems – spor oppå takelementet (mot mønet)"
 layer    = "cable"
 diameter = 10
-path     = [[4440, 7792, 3991], [4440, 5150, 5167]]
+cut      = 18
+path     = [[4440, 7792, 3993], [4440, 5150, 5169]]
 
 [[fixtures]]
 name     = "Kurs lys hems – hovedspor ved mønet (vest)"
 layer    = "cable"
 diameter = 10
-path     = [[4440, 5150, 5167], [1310, 5150, 5167]]
+cut      = 18
+path     = [[4440, 5150, 5169], [1310, 5150, 5169]]
 
 [[fixtures]]
 name     = "Kurs lys hems – hovedspor ved mønet (øst)"
 layer    = "cable"
 diameter = 10
-path     = [[4440, 5150, 5167], [8200, 5150, 5167]]
+cut      = 18
+path     = [[4440, 5150, 5169], [8200, 5150, 5169]]
 
 [[fixtures]]
 name     = "Kurs lys – avstikker over mønet (Hemsrom A)"
 layer    = "cable"
 diameter = 8
-path     = [[1310, 5150, 5167], [1310, 4750, 5345], [1310, 4350, 5167]]
+cut      = 18
+path     = [[1310, 5150, 5169], [1310, 4750, 5347], [1310, 4350, 5169]]
 
 [[fixtures]]
 name     = "Borehull til spot (Hemsrom A)"
 layer    = "cable"
 diameter = 8
-path     = [[1310, 4350, 5167], [1310, 4350, 5002]]
+cut      = 12
+path     = [[1310, 4350, 5169], [1310, 4350, 4997]]
 
 [[fixtures]]
 name   = "Spot – Hemsrom A"
@@ -870,7 +875,8 @@ kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
 name     = "Borehull til spot (Hemsrom A)"
 layer    = "cable"
 diameter = 8
-path     = [[1310, 5150, 5167], [1310, 5150, 5002]]
+cut      = 12
+path     = [[1310, 5150, 5169], [1310, 5150, 4997]]
 
 [[fixtures]]
 name   = "Spot – Hemsrom A"
@@ -886,13 +892,15 @@ kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
 name     = "Kurs lys – avstikker over mønet (Oppholdsrom hems)"
 layer    = "cable"
 diameter = 8
-path     = [[3660, 5150, 5167], [3660, 4750, 5345], [3660, 4350, 5167]]
+cut      = 18
+path     = [[3660, 5150, 5169], [3660, 4750, 5347], [3660, 4350, 5169]]
 
 [[fixtures]]
 name     = "Borehull til spot (Oppholdsrom hems)"
 layer    = "cable"
 diameter = 8
-path     = [[3660, 4350, 5167], [3660, 4350, 5002]]
+cut      = 12
+path     = [[3660, 4350, 5169], [3660, 4350, 4997]]
 
 [[fixtures]]
 name   = "Spot – Oppholdsrom hems"
@@ -908,7 +916,8 @@ kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
 name     = "Borehull til spot (Oppholdsrom hems)"
 layer    = "cable"
 diameter = 8
-path     = [[3660, 5150, 5167], [3660, 5150, 5002]]
+cut      = 12
+path     = [[3660, 5150, 5169], [3660, 5150, 4997]]
 
 [[fixtures]]
 name   = "Spot – Oppholdsrom hems"
@@ -924,13 +933,15 @@ kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
 name     = "Kurs lys – avstikker over mønet (Oppholdsrom hems)"
 layer    = "cable"
 diameter = 8
-path     = [[5870, 5150, 5167], [5870, 4750, 5345], [5870, 4350, 5167]]
+cut      = 18
+path     = [[5870, 5150, 5169], [5870, 4750, 5347], [5870, 4350, 5169]]
 
 [[fixtures]]
 name     = "Borehull til spot (Oppholdsrom hems)"
 layer    = "cable"
 diameter = 8
-path     = [[5870, 4350, 5167], [5870, 4350, 5002]]
+cut      = 12
+path     = [[5870, 4350, 5169], [5870, 4350, 4997]]
 
 [[fixtures]]
 name   = "Spot – Oppholdsrom hems"
@@ -946,7 +957,8 @@ kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
 name     = "Borehull til spot (Oppholdsrom hems)"
 layer    = "cable"
 diameter = 8
-path     = [[5870, 5150, 5167], [5870, 5150, 5002]]
+cut      = 12
+path     = [[5870, 5150, 5169], [5870, 5150, 4997]]
 
 [[fixtures]]
 name   = "Spot – Oppholdsrom hems"
@@ -962,13 +974,15 @@ kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
 name     = "Kurs lys – avstikker over mønet (Hemsrom B)"
 layer    = "cable"
 diameter = 8
-path     = [[8200, 5150, 5167], [8200, 4750, 5345], [8200, 4350, 5167]]
+cut      = 18
+path     = [[8200, 5150, 5169], [8200, 4750, 5347], [8200, 4350, 5169]]
 
 [[fixtures]]
 name     = "Borehull til spot (Hemsrom B)"
 layer    = "cable"
 diameter = 8
-path     = [[8200, 4350, 5167], [8200, 4350, 5002]]
+cut      = 12
+path     = [[8200, 4350, 5169], [8200, 4350, 4997]]
 
 [[fixtures]]
 name   = "Spot – Hemsrom B"
@@ -984,7 +998,8 @@ kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
 name     = "Borehull til spot (Hemsrom B)"
 layer    = "cable"
 diameter = 8
-path     = [[8200, 5150, 5167], [8200, 5150, 5002]]
+cut      = 12
+path     = [[8200, 5150, 5169], [8200, 5150, 4997]]
 
 [[fixtures]]
 name   = "Spot – Hemsrom B"
@@ -997,40 +1012,238 @@ height = 60
 kind   = "Påbygd LED-spot 230 V, 2700 K, dimbar"
 
 [[fixtures]]
-name     = "Bryterkanal i hemsveggen (linje A) – boret på fabrikken"
+name   = "Trådløs bryter – Hemsrom A"
+layer  = "lighting"
+x      = [2448, 2460]
+y      = [5210, 5290]
+z      = 3460
+height = 80
+kind   = "Trådløs bryter (batterifri), skrudd på veggen"
+
+[[fixtures]]
+name   = "Trådløs bryter – Oppholdsrom hems"
+layer  = "lighting"
+x      = [2560, 2572]
+y      = [5210, 5290]
+z      = 3460
+height = 80
+kind   = "Trådløs bryter (batterifri), skrudd på veggen"
+
+[[fixtures]]
+name   = "Trådløs bryter – Hemsrom B"
+layer  = "lighting"
+x      = [7070, 7082]
+y      = [5210, 5290]
+z      = 3460
+height = 80
+kind   = "Trådløs bryter (batterifri), skrudd på veggen"
+
+# ── Dieselvarmer (som hovedhytta: Servitek Hyttevarm 4 kW, Autoterm Air 4D) ──
+#  På sjøsiden, i veggfeltet mellom stuevinduet (x 3100–5500) og spisevinduet (x 7200–9200):
+#  eksosen går ut i fri luft, ikke mot terrassen/badstua der folk oppholder seg (Servitek: aldri
+#  under/inntil terrasser eller trange rom), og ≥ 1 m fra vinduene. Varmluften kommer inn midt i
+#  det åpne rommet ved ESSE-komfyren. Kassen kles i Royal grå (kledning) og er i aluminium/rustfritt
+#  pga. sjøsalt. 12 V direkte fra Lynx (anlegget er 12 V – ingen DC-DC som i hovedhytta).
+[heater]
+model                  = "Servitek Hyttevarm 4 kW 12V (Autoterm Air 4D)"
+wall                   = "front"        # sjøsiden
+at                     = 6200           # start av kassen langs veggen (x)
+box                    = [650, 320, 480] # [langs vegg, ut fra vegg, høyde] – PLASSHOLDER, bekreft med Servitek
+box_bottom             = 900            # underkant over bakken (snø)
+unit                   = [402, 157, 188] # Autoterm Air 4D (L × B × H)
+hot_x                  = 330            # varmluft-hull fra start av kassen (Ø125 gjennom veggen)
+return_x               = 520            # returluft (Ø98–100)
+sleeve_height          = 240            # over underkant kasse
+exhaust_x              = 325            # eksos midt under kassen – lengst mulig fra begge vinduene
+exhaust_d              = 24
+exhaust_end_height     = 550            # eksos ender over bakken, peker ned
+tank_litres            = 41
+tank_box               = [700, 300, 450] # skjermet kasse for tank + pumpe – plassholder
+tank_at                = 6950           # ved siden av varmeren, under spisevinduet (lavere enn varmeren)
+tank_base              = 150
+min_box_height         = 600
+min_exhaust_to_opening = 1000           # egen konservativ antakelse – bekreft
+max_pump_distance      = 5000
+
+[[heater.inside]]
+name   = "Comfort Control (termostat) + 4G-modem"
+x      = [2560, 2585]                   # på vegg ② (stuesiden), ved enden av PC-bordet – unna trappa, komfyr, sol og trekk
+y      = [4640, 4780]
+z      = 1450
+height = 140
+
+# 12 V (+ styrekabel) fra Lynx i el-skapet til varmeren: ut på siden av batteriene, ned gjennom
+# gulvet og i rør (Ø32) under dragerne (under hytta, over bakken) fram til fronten og opp i kassen.
+[[fixtures]]
+name     = "12 V til dieselvarmer (6 mm², egen sikring i Lynx)"
+layer    = "cable_pos"
+diameter = 10
+path     = [[4890, 7792, 1745], [5418, 7792, 1745], [5418, 7792, 665]]
+
+[[fixtures]]
+name     = "Kabelrør 12 V + styrekabel → dieselvarmer"
+layer    = "electrical"
+diameter = 32
+path     = [[5418, 7792, 665], [5418, 7792, 260], [6750, 7792, 260], [6750, -150, 260], [6750, -150, 900]]
+
+# ── Solceller: de to panelene fra kraftpakken, felt inn i kledningen på sørgavlen ved rom 2 ──
+#  Sørgavlen får sol ca. 08–18 (bakveggen/boden bare 13–18 pga. fjellet i vest). Stående paneler
+#  i flukt med kledningen: kledning og spikerslag tas bort i feltet, panelene står på skinner på
+#  sløyfene med luftespalten bak; ubrennbar plate (fibersement) mot vindsperren bak feltet;
+#  beslag over (som over et vindu). 2 × 220 W i serie: Voc ≈ 51 V (≈ 58 V i kulde) < 100 V (MPPT).
+[solar]
+wall    = "left"                 # sørgavlen
+block   = "Hytta – kompakt"
+count   = 2
+watt    = 220
+panel   = [680, 1520, 30]        # [bredde, høyde, tykkelse] – Solcellepanel 220W TOPCon All Black
+gap     = 20
+start   = 7590                   # y for første panel – midt på gavlveggen ved rom 2 (y 7060–9500)
+bottom  = 1000                   # underkant over bakken (snø/sprut)
+frame   = 30                     # svart beslag/ramme rundt feltet
+backing = 8                      # ubrennbar plate bak feltet
+max_pv  = 440                    # SmartSolar MPPT 100/30 på 12 V
+
+# PV-kabel (2 × 6 mm², settet på 10 m) fra panelene bak kledningen, ned under gulvet, langs
+# hytta under gulvet (mellom dragerne) til boden og opp i el-skapet til PV-bryteren.
+[[fixtures]]
+name     = "PV-kabel solceller → PV-bryter i el-skapet (2 × 6 mm²)"
+layer    = "cable"
+diameter = 10
+path     = [[-60, 8280, 1050], [-60, 8040, 1050], [-60, 8040, 450], [5430, 8040, 450], [5430, 8040, 2520], [5075, 8040, 2520], [5075, 7792, 2520], [5075, 7792, 2475]]
+
+# ── Utelys: én spot i taket over hvert uterom ─────────────────────────
+#  Sporene oppå takelementene forlenges fra lyskursen på hemsen (samme streng): fra østenden av
+#  hovedsporet ned takfallet til uterommet i nordvest (inngangen), og fra avstikkeren over hemsrom A
+#  videre ned takfallet til uterommet i sørøst (utgangen mot sjøen). Ø12 borehull ned til spotten i
+#  den synlige takundersiden (massivtre). Spottene: IP65, bevegelsessensor/skumringsstyrt så de ikke
+#  står på unødig (off-grid), trådløs bryter innenfor døra.
+[[fixtures]]
+name     = "Kurs utelys – spor oppå takelementet til inngangspartiet (NV)"
+layer    = "cable"
+diameter = 10
+cut      = 18
+path     = [[8200, 5150, 5169], [8300, 5150, 5169], [8300, 8300, 3766]]
+
+[[fixtures]]
+name     = "Borehull til utespot (inngangspartiet)"
 layer    = "cable"
 diameter = 8
-path     = [[2510, 5150, 5167], [2510, 5250, 5122], [2510, 5250, 4957], [2510, 5250, 4165]]
+cut      = 12
+path     = [[8300, 8300, 3766], [8300, 8300, 3594]]
 
 [[fixtures]]
-name   = "Bryter (dimmer) – Hemsrom A"
-layer  = "electrical"
-x      = [2445, 2460]
-y      = [5210, 5290]
-z      = 3460
-height = 80
+name   = "Utespot – inngangspartiet (NV)"
+layer  = "lighting"
+shape  = "cylinder"
+x      = [8260, 8340]
+y      = [8260, 8340]
+z      = 2874
+height = 60
+kind   = "Utendørs LED-spot 230 V, IP65, 2700 K, med bevegelsessensor/skumringsstyring (trådløs mottaker)"
 
 [[fixtures]]
-name   = "Bryter (dimmer) – Oppholdsrom hems"
-layer  = "electrical"
-x      = [2560, 2575]
-y      = [5210, 5290]
-z      = 3460
-height = 80
+name     = "Kurs utelys – spor oppå takelementet til uterommet mot sjøen (SØ)"
+layer    = "cable"
+diameter = 10
+cut      = 18
+path     = [[1310, 4350, 5169], [1310, 1200, 3766]]
 
 [[fixtures]]
-name     = "Bryterkanal i hemsveggen (linje B) – boret på fabrikken"
+name     = "Borehull til utespot (uterom mot sjøen)"
 layer    = "cable"
 diameter = 8
-path     = [[7020, 5150, 5167], [7020, 5250, 5122], [7020, 5250, 4957], [7020, 5250, 4165]]
+cut      = 12
+path     = [[1310, 1200, 3766], [1310, 1200, 3594]]
 
 [[fixtures]]
-name   = "Bryter (dimmer) – Hemsrom B"
-layer  = "electrical"
-x      = [7070, 7085]
-y      = [5210, 5290]
-z      = 3460
+name   = "Utespot – uterommet mot sjøen (SØ)"
+layer  = "lighting"
+shape  = "cylinder"
+x      = [1270, 1350]
+y      = [1160, 1240]
+z      = 2874
+height = 60
+kind   = "Utendørs LED-spot 230 V, IP65, 2700 K, med bevegelsessensor/skumringsstyring (trådløs mottaker)"
+
+[[fixtures]]
+name   = "Trådløs bryter utelys – innenfor inngangsdøra"
+layer  = "lighting"
+x      = [7200, 7280]
+y      = [6928, 6940]
+z      = 1060
 height = 80
+kind   = "Trådløs bryter (batterifri), skrudd på veggen"
+
+[[fixtures]]
+name   = "Trådløs bryter utelys – innenfor terrassedøra"
+layer  = "lighting"
+x      = [2560, 2572]
+y      = [1810, 1890]
+z      = 1060
+height = 80
+kind   = "Trådløs bryter (batterifri), skrudd på veggen"
+
+# ── Trapp til hemsen, PC-plass under og glassrekkverk langs hemskanten ──
+#  Inspirasjon: inspirasjon/trapp_hems.png – bratt, rett trapp langs en vegg med lukket vange på
+#  den åpne siden og et lite skrivebord under den øverste delen. Langs vegg ② (stuesiden, x 2560),
+#  stiger mot hemsen og er trukket 0,6 m inn under den (utsparing 0,7 × 0,6 m i hemsgulvet) for
+#  mer plass i stua: foten ≈ y 2640, godt fri av terrassedøra (y 750–1750). Øverst kommer man opp
+#  ved døra til hemsrom A og ut på oppholdsrommet. Samme bratte hemstrapp som i hovedhytta (inntrinn ~170).
+[stair]
+clt         = 60                # vanger og trinn i 60 mm massivtre
+x           = [2560, 3260]      # 0,7 m bred, mot vegg ②
+top_y       = 4320              # øverste trinnkant – trukket 0,6 m inn under hemsen (utsparing i hemsgulvet)
+direction   = "+y"              # stiger mot hemsen (bort fra sjøen)
+top         = 2500              # topp hemsgulv over gulvet
+max_rise    = 230
+going       = 170
+tread_depth = 220
+housing     = 15                # trinnene felles 15 mm inn i CNC-freste spor i vangene (innfelte trinn), limt og skrudd fra utsiden
+
+# PC-bord under trappa: 0,7 m dypt (= trappebredden), mot vegg ②, fra der det er sittehøyde under
+# trappa og inn under hemsgulvet – en nisje med trappa og hemsen over. Man sitter utenfor trappa.
+[[fixtures]]
+name   = "PC-bord (massivtre 40 mm) under trappa"
+layer  = "clt_furniture"
+x      = [2560, 3260]
+y      = [3500, 4600]
+z      = 720
+height = 40
+
+# Glassrekkverk langs den åpne hemskanten mot stua (oppholdsrommet på hemsen), åpning ved trappa.
+# Herdet/laminert glass 1,0 m over hemsgulvet i sort bunnprofil (som på inspirasjonsbildet).
+[[fixtures]]
+name   = "Glassrekkverk hemskant (laminert glass 12 mm)"
+layer  = "glass"
+x      = [3260, 6970]
+y      = [3730, 3742]
+z      = 2560
+height = 940
+
+[[fixtures]]
+name   = "Glassrekkverk langs trappeåpningen (laminert glass 12 mm)"
+layer  = "glass"
+x      = [3270, 3282]
+y      = [3720, 4320]
+z      = 2560
+height = 940
+
+[[fixtures]]
+name   = "Glassrekkverk – bunnprofil langs trappeåpningen"
+layer  = "cladding_flashing"
+x      = [3262, 3302]
+y      = [3722, 4320]
+z      = 2500
+height = 60
+
+[[fixtures]]
+name   = "Glassrekkverk – bunnprofil (sort aluminium)"
+layer  = "cladding_flashing"
+x      = [3260, 6970]
+y      = [3722, 3762]
+z      = 2500
+height = 60
 
 [foundation]
 pier_diameter = 300   # betongpilarer / punktfundament

@@ -231,7 +231,7 @@ def heater_parts(model) -> list[str]:
     return [f"Kasse ute på {h['wall']}, underkant {nb(h['box_bottom'], 0)} mm over bakken",
             f"Eksos peker ned, {nb(h['exhaust_to_opening'], 0)} mm fra nærmeste åpning ({h['nearest_opening']})",
             f"Dieseltank {h['tank']} l i skjermet kasse på bakken, lavere enn varmeren",
-            "Termostat (Comfort Control) og 4G-modem på stueveggen, DC-DC 48/12 V ved varmeren"]
+            "Inne: " + ", ".join(e["name"] for e in model.cfg["heater"].get("inside", [])) or "–"]
 
 
 def sauna_parts(model) -> list[str]:

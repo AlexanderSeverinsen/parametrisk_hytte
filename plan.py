@@ -248,6 +248,24 @@ def vdim(p, ys, x, ref_x, size=150):
                rotate=-90, color=DIM, halo=False)
 
 
+class _Swapped:
+    """Plan proxy that swaps x and y – for drawing a stair that runs along y with code written for x."""
+    def __init__(self, plan):
+        self.plan = plan
+
+    def rect(self, x0, y0, x1, y1, **kw):
+        self.plan.rect(y0, x0, y1, x1, **kw)
+
+    def line(self, a, b, **kw):
+        self.plan.line(a[::-1], b[::-1], **kw)
+
+    def poly(self, pts, **kw):
+        self.plan.poly([q[::-1] for q in pts], **kw)
+
+    def text(self, x, y, *a, **kw):
+        self.plan.text(y, x, *a, **kw)
+
+
 # ── Main ─────────────────────────────────────────────────────────────
 
 def floor_plan(model, path: Path):
@@ -540,6 +558,8 @@ def floor_plan(model, path: Path):
     # Stair: treads, walking line and arrow pointing up
     if model.stair:
         st = model.stair
+        if st.get("swap"):                           # stair along y: draw in a swapped frame (x ↔ y)
+            p = _Swapped(p)
         mx = (lambda x: 2 * st["xe"] - x) if st.get("direction") == "-x" else (lambda x: x)
         fa, fb = sorted((mx(st["x_foot"]), st["xe"]))
         p.rect(fa, st["y0"], fb, st["y1"], fill="#fff", stroke=LINE, sw=8)
@@ -552,6 +572,8 @@ def floor_plan(model, path: Path):
         p.line((foot + d * 60, cy), (top - d * 60, cy), stroke=LINE, sw=8)
         p.poly([(top - d * 60, cy), (top - d * 200, cy + 70), (top - d * 200, cy - 70)], fill=LINE, stroke="none", sw=0)
         p.text(foot + d * 260, st["y0"] - 130, "OPP", size=110, weight=600)
+
+        p = getattr(p, "plan", p)
 
     # Hems above: dashed outline (it lies above the cut plane)
     if model.loft:

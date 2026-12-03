@@ -194,6 +194,28 @@ def stair_geom(st, z0, z1):
     return dict(y0=y0, y1=y1, xe=xe, n=n, r=r, g=g, td=td, k=k, xs=xs, x_foot=x_foot)
 
 
+def _free_stair(m, z_floor):
+    """Stair to a hems built from [[ceilings]] (no [loft] section), e.g. the compact cabin:
+    rises from the floor to `top` (hems floor level) along x or along y (`direction` "+y"/"-y")."""
+    st = m.cfg.get("stair")
+    if not st or m.cfg.get("loft"):
+        return
+    z1 = z_floor + st["top"]
+    if st.get("direction", "+x") in ("+y", "-y"):
+        # Build it as a stair along x in a swapped frame (x ↔ y), then mirror it about the plane x = y
+        swap = {"x0": "y0", "x1": "y1"}
+        st2 = dict(st, y=st["x"], top_x=st["top_y"], direction="+x" if st["direction"] == "+y" else "-x",
+                   closed_side=swap.get(st.get("closed_side")))
+        n_before = len(m.parts)
+        _stair(m, st2, z_floor, z1)
+        plane = Plane(origin=(0, 0, 0), z_dir=(1, -1, 0))
+        for p in m.parts[n_before:]:
+            p.solid = p.solid.mirror(plane)
+        m.stair["swap"] = True
+    else:
+        _stair(m, st, z_floor, z1)
+
+
 def _stair(m, st, z0, z1):
     """Steep CLT stair (vangetrapp): two stringers with treads between, rising towards +x to top_x."""
     n_before = len(m.parts)
@@ -201,14 +223,36 @@ def _stair(m, st, z0, z1):
     gm = stair_geom(st, z0, z1)
     y0, y1, xe, n, r, g, td, k, xs = (gm[key] for key in ("y0", "y1", "xe", "n", "r", "g", "td", "k", "xs"))
 
-    # Stringer: upper edge 40 mm above the back of each tread, deep enough to hold the treads
+    # Stringer: upper edge 40 mm above the back of each tread, deep enough to hold the treads.
+    # Housed treads (`housing`): the stringer must cover the whole tread, so its upper edge is
+    # raised by td·k (≥ 40 mm above the tread nosing) – a deep, solid stringer – and the foot is
+    # cut plumb just in front of the first tread.
+    hs = st.get("housing", 0)
+    lift = td * k if hs else 0
     dv = td * k + th + 80
-    upper = lambda x: z0 + r + 40 + (x - xs - td) * k
-    x_uf = gm["x_foot"]                             # upper edge meets the floor
-    x_lf = x_uf + dv / k                            # lower edge meets the floor
-    x_uh = xs + td + (z1 - z0 - r - 40) / k         # upper edge reaches hems floor level
-    pts = [(x_uf, z0), (x_lf, z0), (xe, max(z0, upper(xe) - dv))]
-    pts += [(xe, z1), (x_uh, z1)] if x_uh < xe else [(xe, upper(xe))]
+    lower = lambda x: z0 + r + 40 + (x - xs - td) * k - dv
+    upper = lambda x: z0 + r + 40 + lift + (x - xs - td) * k
+    dv += lift
+    x_uf = gm["x_foot"]                             # upper edge (without housing) meets the floor
+    x_lf = x_uf + (dv - lift) / k                   # lower edge meets the floor
+    x_uh = xs + td + (z1 - z0 - r - 40 - lift) / k  # upper edge reaches hems floor level
+    if hs:
+        # Only as deep as the housings need: `cover` mm of wood above the nosing and below the back
+        # of each tread (vertical depth td·k + th + 2·cover, ≈ 260 mm across the slope here)
+        cv = st.get("cover", 40)
+        dv = td * k + th + 2 * cv
+        upper = lambda x: z0 + r + cv + lift + (x - xs - td) * k
+        lower = lambda x: upper(x) - dv
+        x_lf = xs + td + (dv - r - cv - lift) / k   # lower edge meets the floor
+        x_uh = xs + td + (z1 - z0 - r - cv - lift) / k
+        x_cut = xs - 30                             # plumb cut at the foot
+        pts = [(x_cut, z0), (x_lf, z0), (xe, max(z0, lower(xe)))]
+        pts += [(xe, z1), (x_uh, z1)] if x_uh < xe else [(xe, upper(xe))]
+        pts += [(x_cut, upper(x_cut))]
+        x_uf = x_cut
+    else:
+        pts = [(x_uf, z0), (x_lf, z0), (xe, max(z0, upper(xe) - dv))]
+        pts += [(xe, z1), (x_uh, z1)] if x_uh < xe else [(xe, upper(xe))]
     s_len = math.hypot(xe - x_uf, z1 - z0)
     s_depth = dv / math.sqrt(1 + k * k)
     closed = st.get("closed_side")                    # "y0" / "y1": that stringer becomes a full wall to the floor
@@ -220,11 +264,16 @@ def _stair(m, st, z0, z1):
             continue
         m.panel(f"Trappevange {name}", "Trapp", th, s_len, s_depth, xz_prism(pts, y, th), "clt_joinery",
                 net_m2=poly_area(pts) / 1e6)
+    # Treads; with `housing` they sit in CNC-milled grooves (innfelte trinn) in both stringers
+    stringers = [p for p in m.parts[n_before:] if p.name.startswith(("Trappevange", "Trappevegg"))]
     for i in range(1, n):
         fx = xs + (i - 1) * g
         d = min(td, xe - fx)
-        m.panel(f"Trappetrinn {i}", "Trapp", th, y1 - y0 - 2 * th, d,
-                box(d, y1 - y0 - 2 * th, th, fx, y0 + th, z0 + i * r - th), "clt_joinery")
+        tread = box(d, y1 - y0 - 2 * th + 2 * hs, th, fx, y0 + th - hs, z0 + i * r - th)
+        if hs:
+            for p in stringers:
+                p.solid = p.solid - tread
+        m.panel(f"Trappetrinn {i}", "Trapp", th, y1 - y0 - 2 * th + 2 * hs, d, tread, "clt_joinery")
     m.info.update(stair_steps=n, stair_rise=r, stair_going=g, stair_angle=math.degrees(math.atan(k)),
                   stair_x0=x_uf)
     m.stair = dict(xs=xs, xe=xe, y0=y0, y1=y1, n=n, g=g, x_foot=x_uf, direction=st.get("direction", "+x"))

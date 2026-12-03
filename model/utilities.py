@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from build123d import Align, Axis, Box, Cylinder, Ellipse, Pos, Rot, fillet, loft
 
-from .core import _pipe, blocks, box, ext_t, opening_block, wall_out
+from .core import _pipe, blocks, box, ext_t, opening_block, wall_out, yz_prism
 
 
 # ── Generic fixtures (water tank, pump, biomottak, pipes …) ──────────
@@ -29,6 +29,27 @@ def _cut_clt(m, cutter):
             m.info["clt_cuts"] = m.info.get("clt_cuts", 0) + 1
 
 
+def _cut_segment(a, b, w):
+    """Cutter for one straight piece of a groove/drill: square section w × w. Horizontal runs
+    along x are boxes, runs along y (also on the roof slope) are prisms in the y-z plane,
+    vertical ones are drilled holes; anything else falls back to a round pipe. Plain shapes
+    keep the milled CLT easy to mesh."""
+    (x0, y0, z0), (x1, y1, z1) = a, b
+    h = w / 2
+    if abs(x1 - x0) < 1e-6 and abs(y1 - y0) < 1e-6:
+        return Pos(x0, y0, min(z0, z1)) * Cylinder(h, abs(z1 - z0), align=(Align.CENTER, Align.CENTER, Align.MIN))
+    if abs(y1 - y0) < 1e-6 and abs(z1 - z0) < 1e-6:
+        return box(abs(x1 - x0) + w, w, w, min(x0, x1) - h, y0 - h, z0 - h)
+    if abs(x1 - x0) < 1e-6:
+        if y1 < y0:
+            (y0, z0), (y1, z1) = (y1, z1), (y0, z0)
+        k = (z1 - z0) / (y1 - y0)
+        ya, yb = y0 - h, y1 + h
+        za, zb = z0 - h * k, z1 + h * k
+        return yz_prism([(ya, za - h), (yb, zb - h), (yb, zb + h), (ya, za + h)], x0 - h, w)
+    return _pipe(tuple(a), tuple(b), h)
+
+
 def _fixtures(m, z_floor):
     for f in m.cfg.get("fixtures", []):
         z0 = (0 if f.get("ground") else z_floor) + f.get("z", 0)
@@ -38,12 +59,9 @@ def _fixtures(m, z_floor):
             for a, b in zip(pts, pts[1:]):
                 seg = _pipe(tuple(a), tuple(b), f["diameter"] / 2)
                 sol = seg if sol is None else sol + seg
-            if f.get("cut"):                              # groove / drilled channel, `cut` = its diameter
-                cutter = None
+            if f.get("cut"):                              # groove / drilled channel, `cut` = its width
                 for a, b in zip(pts, pts[1:]):
-                    seg = _pipe(tuple(a), tuple(b), f["cut"] / 2)
-                    cutter = seg if cutter is None else cutter + seg
-                _cut_clt(m, cutter)
+                    _cut_clt(m, _cut_segment(a, b, f["cut"]))
             m.add(f["name"], f["layer"], sol)
             continue
         (x0, x1), (y0, y1) = sorted(f["x"]), sorted(f["y"])
@@ -97,13 +115,17 @@ def _heater(m, W, z_floor):
         return
     L = m.cfg["cabin"]["length"]
     t, wo = ext_t(m.cfg), wall_out(m.cfg)
-    wall = hc.get("wall", "back")
-    nf = (W if wall == "back" else L) + wo          # outside face of the cladding
+    wall = hc.get("wall", "back")                    # back | right | front
+    nf = {"back": W + wo, "right": L + wo, "front": -wo}[wall]     # outside face of the cladding
 
     def P(a, n, z):                                  # a along the wall, n out from the cladding
+        if wall == "front":
+            return (a, nf - n, z)
         return (a, nf + n, z) if wall == "back" else (nf + n, a, z)
 
     def B(a0, a1, n0, n1, z0, z1):
+        if wall == "front":
+            return box(a1 - a0, n1 - n0, z1 - z0, a0, nf - n1, z0)
         if wall == "back":
             return box(a1 - a0, n1 - n0, z1 - z0, a0, nf + n0, z0)
         return box(n1 - n0, a1 - a0, z1 - z0, nf + n0, a0, z0)
@@ -149,7 +171,7 @@ def _heater(m, W, z_floor):
     dmin, oname = min(near) if near else (1e9, "–")
     if dmin < hc.get("min_exhaust_to_opening", 1000):
         m.warnings.append(f"Eksos {dmin:.0f} mm fra {oname} – hold god avstand til vinduer/dører")
-    m.heater = dict(model=hc["model"], wall={"back": "bakvegg", "right": "høyre gavl (stua)"}[wall],
+    m.heater = dict(model=hc["model"], wall={"back": "bakvegg", "right": "høyre gavl (stua)", "front": "front (sjøsiden)"}[wall],
                     exhaust_to_opening=dmin, nearest_opening=oname, box_bottom=zb, tank=hc["tank_litres"])
 
 

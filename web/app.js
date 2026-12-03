@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
-import { applyTiles, applyWood } from "./wood.js?v=1796317057";
+import { applyTiles, applyWood } from "./wood.js?v=1796328405";
 import { compass, dayIntervals, hhmm, sunAt, sunVector } from "./sun.js?v=1796156752";
-import { buildEnvironment } from "./environment.js?v=1796317057";
+import { buildEnvironment } from "./environment.js?v=1796328405";
 
 // Which design: ?design=<name> → web/model/<name>/, default the main design in web/model/
 const DESIGN = new URLSearchParams(location.search).get("design");

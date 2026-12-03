@@ -23,7 +23,7 @@ from .interior import _ceilings, _diagonal_walls, _knee_walls, _loft_beams, _lof
 from .joinery import _joinery
 from .kitchen import _cookstove, _kitchen
 from .layout import interior_walls
-from .loft import _loft, _storage_loft
+from .loft import _free_stair, _loft, _storage_loft
 from .openings import _doors, _window_trim
 from .roof import _roof
 from .sauna import _sauna
@@ -72,6 +72,7 @@ def build(cfg: dict) -> Model:
     _rafters(m, z_floor)
     _loft(m, W, z_floor, z_wall, roof)
     _storage_loft(m, W, z_floor, z_wall, roof)
+    _free_stair(m, z_floor)
     _doors(m, W, z_floor)
     _sauna(m, z_floor, roof)
     _cookstove(m, W, z_floor, roof)

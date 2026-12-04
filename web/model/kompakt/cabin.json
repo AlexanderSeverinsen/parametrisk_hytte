@@ -627,7 +627,8 @@
  ],
  "floor": {
   "board": null,
-  "direction": null
+  "direction": null,
+  "oil": "#bdbab2"
  },
  "tile": [
   150,
@@ -1071,6 +1072,41 @@
     "Avklar utslipp av gråvann med Karlsøy kommune"
    ],
    "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Hardvoksolje Pigmentert 3067 Lys grå (gulv, 1. strøk)",
+   "supplier": "Osmo",
+   "category": "Interiør",
+   "variant": "3067 Lys grå – 2,5 l + 2 × 0,75 l (30 m²/l pr. strøk, + kapp/sug i grana)",
+   "url": "https://www.osmonorge.no/hardvoksolje-pigmentert",
+   "unit": "m² gulv",
+   "quantity": "floor_oil_m2",
+   "notes": [
+    "ETT tynt strøk på slipt, støvfritt massivtregulv – stue, rom, bad og hems (ikke bod eller gummigulvet)",
+    "Tørketid ca. 24 t (20–23 °C, 50–65 % RF) før toppstrøket",
+    "Prøv på en bit av samme massivtre først – gran trekker ujevnt og tonen blir annerledes enn på eikeprøvene",
+    "Alternativ: 3074 Grafitt – mer markant, men viser støv, sand og lyse bulker mer på den myke grana"
+   ],
+   "qty": 97.0,
+   "cost": null
+  },
+  {
+   "name": "Hardvoksolje Original 3062 Matt fargeløs (gulv, topplag)",
+   "supplier": "Osmo",
+   "category": "Interiør",
+   "variant": "3062 Matt – 2 × 2,5 l (24 m²/l pr. strøk)",
+   "url": "https://www.osmonorge.no/hardvoksolje-original",
+   "unit": "m² gulv",
+   "quantity": "floor_oil_m2",
+   "notes": [
+    "ETT tynt strøk over den pigmenterte – Osmo: kun to strøk totalt på sliteflater",
+    "Påføres i tynne lag langs fibrene med Osmo mikrofiberrull, etterbearbeides med gulvkost; tørketid 8–10 t",
+    "Full herding 2–3 uker: vent med tunge møbler og tepper; filtknotter under stoler og bord",
+    "Velges grafitt: bruk 3065 Semi-matt (matt kan gi hvitt slør på mørke flater)",
+    "Slitte gangstier oljes flekkvis på nytt uten sliping"
+   ],
+   "qty": 97.0,
    "cost": null
   },
   {

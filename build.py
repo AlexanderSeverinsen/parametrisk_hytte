@@ -293,6 +293,9 @@ def quantities(model) -> dict:
                                 / model.cfg.get("kitchen", {}).get("clt", 60) / 1e6, 2) or None,
             "table_top_m2": round(sum(p.solid.volume for p in model.parts if p.layer == "clt_table_top")
                                   / model.cfg.get("kitchen", {}).get("clt", 60) / 1e6, 2) or None,
+            "floor_oil_m2": round(i.get("heated_bra_m2", 0) + i.get("loft_floor_m2", 0)
+                                  - sum(p.solid.volume for p in model.parts if p.layer == "floor_rubber") / 2 / 1e6, 1)
+                            if model.cfg.get("floor", {}).get("oil_color") else None,
             "fronts_m2": round(sum(p.solid.volume for p in model.parts if p.layer == "kitchen_front"
                                    and "front" in p.name.lower()) / model.cfg.get("kitchen", {}).get("front", 19) / 1e6, 1) or None,
             "clt_gross_m2": i.get("clt_gross_m2"), "clt_m3": i.get("clt_m3")}

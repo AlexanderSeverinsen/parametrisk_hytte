@@ -78,6 +78,8 @@ export function applyWood(mesh, finishes, floor = null) {
   const front = m.layer === "kitchen_front";
   const whitened = m.layer === "clt_worktop";        // white transparent wax (Osmo Dekorvoks 3186) under TopOil
   const blackened = m.layer === "clt_table_top";     // black transparent wax (Osmo Dekorvoks 3169) under TopOil
+  const oiled = floor?.oil && (m.layer === "clt_floor" || m.layer === "clt_loft");   // pigmented hardwax oil, top face only
+  const oil = new THREE.Color(oiled ? floor.oil : "#000000");
   const regions = finishes.filter((f) => f.layers.includes(m.layer)).slice(0, MAX_REGIONS);
   const hasPanel = Array.isArray(m.pn);
 
@@ -100,6 +102,8 @@ export function applyWood(mesh, finishes, floor = null) {
     uFront: { value: front ? 1 : 0 },
     uWhite: { value: whitened ? 1 : 0 },
     uBlack: { value: blackened ? 1 : 0 },
+    uOiled: { value: oiled ? 1 : 0 },
+    uOil: { value: new THREE.Vector3(oil.r, oil.g, oil.b) },
   };
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
@@ -112,7 +116,7 @@ export function applyWood(mesh, finishes, floor = null) {
         varying vec3 vWPos; varying vec3 vWNrm;
         uniform float uHasPanel; uniform vec3 uPanelN; uniform vec3 uPanelO; uniform float uThick; uniform float uLayers;
         uniform int uRegionCount; uniform vec3 uRMin[${MAX_REGIONS}]; uniform vec3 uRMax[${MAX_REGIONS}];
-        uniform int uRType[${MAX_REGIONS}]; uniform vec3 uBase; uniform float uAlongX; uniform float uFront; uniform float uWhite; uniform float uBlack;
+        uniform int uRType[${MAX_REGIONS}]; uniform vec3 uBase; uniform float uAlongX; uniform float uFront; uniform float uWhite; uniform float uBlack; uniform float uOiled; uniform vec3 uOil;
         ${GLSL_NOISE}`)
       .replace("#include <color_fragment>", `#include <color_fragment>
         vec3 N = normalize(cross(dFdx(vWPos), dFdy(vWPos)));   // flat face normal (GLB has no normals)
@@ -127,6 +131,7 @@ export function applyWood(mesh, finishes, floor = null) {
         col = wood;                                      // untreated spruce everywhere by default
         if (uWhite > 0.5) col = mix(wood, vec3(0.96, 0.95, 0.92), 0.55);   // white wax, the grain shows through
         if (uBlack > 0.5) col = mix(wood, vec3(0.05, 0.05, 0.05), 0.82);   // black transparent wax, faint grain
+        if (uOiled > 0.5 && N.y > 0.7) col = mix(wood, uOil, 0.65);         // pigmented floor oil (not the hems underside)
         if (uFront > 0.5) {                              // transparent coloured wax: the grain shows through
           float l = dot(wood, vec3(0.30, 0.59, 0.11));
           col = uBase * (0.45 + 0.85 * l);

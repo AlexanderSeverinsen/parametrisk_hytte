@@ -7,8 +7,10 @@ import { compass, dayIntervals, hhmm, sunAt, sunVector } from "./sun.js?v=179615
 import { buildEnvironment } from "./environment.js?v=1796419217";
 
 // Which design: ?design=<name> → web/model/<name>/, default the main design in web/model/
-const DESIGN = new URLSearchParams(location.search).get("design");
-const BASE = DESIGN ? `model/${DESIGN}/` : "model/";
+const DEFAULT_DESIGN = "kompakt";        // shown when the URL has no ?design=
+const HIDDEN_DESIGNS = ["cabin"];         // left out of the design menu (still reachable with ?design=cabin)
+const DESIGN = new URLSearchParams(location.search).get("design") ?? DEFAULT_DESIGN;
+const BASE = DESIGN === "cabin" ? "model/" : `model/${DESIGN}/`;
 const MODEL = BASE + "cabin.glb";
 const DATA = BASE + "cabin.json";
 
@@ -593,7 +595,7 @@ window.cabin = { scene, camera, controls, applyPreset, select, byLayer, env }; /
 async function setupDesignSwitch() {
   let designs;
   try { designs = await (await fetch("model/designs.json?" + Date.now())).json(); } catch { return; }
-  const keys = Object.keys(designs);
+  const keys = Object.keys(designs).filter((k) => k === DESIGN || !HIDDEN_DESIGNS.includes(k));
   if (keys.length < 2) return;
   const sel = document.createElement("select");
   sel.id = "design-switch";
@@ -601,12 +603,12 @@ async function setupDesignSwitch() {
   for (const k of keys) {
     const o = document.createElement("option");
     o.value = k; o.textContent = designs[k].name;
-    if ((DESIGN ?? "cabin") === k) o.selected = true;
+    if (DESIGN === k) o.selected = true;
     sel.append(o);
   }
   sel.onchange = () => {
     const q = new URLSearchParams(location.search);
-    sel.value === "cabin" ? q.delete("design") : q.set("design", sel.value);
+    sel.value === DEFAULT_DESIGN ? q.delete("design") : q.set("design", sel.value);
     location.search = q.toString();
   };
   $("title").after(sel);

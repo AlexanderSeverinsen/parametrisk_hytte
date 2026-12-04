@@ -100,6 +100,8 @@ def _interior(m, z0, wall_h, walls, roof):
         if f["kind"] == "wc" and f.get("detailed", True):
             _wc(m, f, z0)
             continue
+        if f.get("plan_only"):                            # drawn in detail elsewhere (e.g. [[fixtures]]), plan symbol only
+            continue
         h = f.get("height", FURNITURE_HEIGHT.get(f["kind"], 600))
         m.add(f.get("name", FURNITURE_NAMES.get(f["kind"], f["kind"])), "furniture",
               box(x1 - x0, y1 - y0, h, x0, y0, z0), kind=f["kind"])

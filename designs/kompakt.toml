@@ -125,9 +125,27 @@ y    = [7060, 9500]
 to_roof = true
 
 [[interior_walls]]
-name = "Badvegg sør"
+name = "Badvegg sør"                # resten av badets sørvegg (vest for 7070 går den helt til taket)
 y    = 3760
-x    = [5660, 9500]
+x    = [7070, 9500]
+
+# ── Trappesjakt mellom badets vestvegg og en ny trappevegg ──────────
+#  Badets sørvegg forlenges 0,95 m vestover forbi høyskapet og går fra gulvet helt til taket helt bort
+#  til hemsrom B: fra stua ser man en ren, høy vegg over kjøkkenet. Bak den går trappa opp fra gangen;
+#  under trappa er det åpent (ingen vegg mot vest, ingen veksel eller stolpe): det fremre hemselementet
+#  er ett langt element med frest åpning, og kanten langs trappa henger i brystningen (1,0 m høy
+#  massivtreplate = høy bjelke) som går til badets vestvegg. Veggen deles i hemsgulvhøyde.
+[[interior_walls]]
+name = "Høy vegg mot stua – nedre del (badveggen forlenget)"   # gulv → hemsgulv; elementet ligger oppå
+y    = 3760
+x    = [4710, 7070]
+
+[[knee_walls]]
+name = "Høy vegg mot stua – øvre del"   # står på hemselementet, opp til taket – leses som én vegg fra stua
+y    = 3760
+x    = [4710, 7070]
+t    = 80
+z    = 2500
 
 [[interior_walls]]
 name = "Badvegg nord"               # mot inngangspartiet (1,46 m til veggen ved uterommet)
@@ -169,14 +187,14 @@ z    = 2480
 # fronten). Skjøten ligger over bjelken/badets nordvegg. Fremre element er kontinuerlig over
 # vegg ② og badets vestvegg (spenn 2,35 / 3,1 / 3,6 m); bakre hviler langs begge langsider.
 [[ceilings]]
-name = "Hemsgulv foran (på langs, gavl–gavl)"
+name = "Hemsgulv foran (på langs, gavl–gavl) – ett element med frest trappeåpning"
 loft = true
 clt  = 100
 z    = 2400
 x    = [160, 9340]
 y    = [3720, 5480]
-cutouts = [[2560, 3260, 3720, 4320]]   # utsparing for trappa (CNC): trappa trukket 0,6 m inn under hemsen;
-                                       # 1,16 m av elementbredden går fortsatt hel over vegg ② (sjekkes av RIB)
+cutouts = [[4810, 5660, 3800, 5480]]   # trappeåpningen freses ut på fabrikken; kanten mot vest henger i
+                                       # brystningen (høy bjelke), østkanten ligger på badets vestvegg
 
 [[ceilings]]
 name = "Hemsgulv foran i hemsrom A (over rom 3, spenner sørgavl ↔ vegg ②)"
@@ -231,9 +249,9 @@ section = [115, 315]
 
 # Limtrebjelke under hemsen: badets nordvegg forlenget vestover som bjelke, fra vegg ② til badet
 [[loft_beams]]
-name    = "Bjelke under hems (vegg ② ↔ bad)"
+name    = "Bjelke under hems (vegg ② ↔ brystningen ved trappa)"
 section = [115, 225]
-x       = [2460, 5760]
+x       = [2460, 4710]           # henger i brystning vest (bjelkesko/stålvinkel gjennom gulvet)
 y       = 5480
 top     = 2400
 
@@ -250,6 +268,14 @@ at     = [3500, 7060]
 width  = 900
 height = 2100
 kind   = "opening"
+
+[[interior_doors]]
+name   = "Dør bad"              # i badets nordvegg, fra gangen
+at     = [6700, 5440]
+width  = 800
+height = 2100
+swing  = "+"
+hinge  = "start"
 
 [[interior_doors]]
 name   = "Dør rom 3"            # i vegg ②, mot stua
@@ -301,13 +327,72 @@ kind   = "wardrobe"
 x      = [4250, 6940]
 y      = [7060, 7660]
 height = 2100
+plan_only = true                  # tegnes i detalj under (skyvedører, hylle, stang)
 
-# ── Kjøkken i stua mot badveggen (samme løsninger som hovedhytta) ────
+# Garderobeskap i nisjen ved inngangen: tre skyvedører i tre på to skinner, gulv til himling, i samme
+# Osmo Dekorvoks Transparent 3131 Grønn som kjøkkenfrontene (treet skinner gjennom). Inni: hattehylle
+# i massivtre og garderobestang. Nisjen: x 4250–6940 (bodveggen ↔ veggen ved uterommet), himling 2,4 m.
+[[fixtures]]
+name   = "Garderobe – skyvedørskinne oppe (aluminium)"
+layer  = "door_hardware"
+x      = [4250, 6940]
+y      = [7056, 7108]
+z      = 2375
+height = 25
+
+[[fixtures]]
+name   = "Garderobe – skyvedørskinne nede (aluminium)"
+layer  = "door_hardware"
+x      = [4250, 6940]
+y      = [7056, 7108]
+z      = 0
+height = 12
+
+[[fixtures]]
+name   = "Garderobe – skyvedør front 1 (bakre skinne)"
+layer  = "kitchen_front"
+x      = [4250, 5173]
+y      = [7085, 7104]
+z      = 15
+height = 2355
+
+[[fixtures]]
+name   = "Garderobe – skyvedør front 2 (fremre skinne)"
+layer  = "kitchen_front"
+x      = [5133, 6057]
+y      = [7060, 7079]
+z      = 15
+height = 2355
+
+[[fixtures]]
+name   = "Garderobe – skyvedør front 3 (bakre skinne)"
+layer  = "kitchen_front"
+x      = [6017, 6940]
+y      = [7085, 7104]
+z      = 15
+height = 2355
+
+[[fixtures]]
+name   = "Garderobe – hattehylle (massivtre 40)"
+layer  = "clt_furniture"
+x      = [4250, 6940]
+y      = [7130, 7660]
+z      = 1800
+height = 40
+
+[[fixtures]]
+name     = "Garderobe – stang (Ø25 stål)"
+layer    = "door_hardware"
+diameter = 25
+path     = [[4260, 7400, 2385], [6930, 7400, 2385]]
+
+# ── Kjøkken i stua langs den høye veggen/badveggen (samme løsninger som hovedhytta) ────
 #  Massivtre 60 mm i korpus, innfelte fronter, benkehøyde 900 = ESSE Bakeheart.
-#  Én rett rad langs badets sørvegg (flate y 3720): vedkomfyren ved badets vesthjørne (midt i
-#  hytta – varmer stua og hemsen, skiller kjøkken og stue), trukket 0,5 m fram foran en murt,
-#  flislagt brannmur, så benk med gasskokeplate og vask (vegg i vegg med badet), høyskap med
-#  kjøleskap mot nordgavlen. Åpen hylle i stedet for overskap. Spisebord ved vinduene mot sjøen.
+#  Én rett rad langs veggen (flate y 3720): vedkomfyren i vestenden foran den høye veggen (pipa går
+#  opp foran veggen – utenfor rekkevidde fra hemsen), 300 mm luft, så en åpen vedhylle under
+#  benkeplata (veden der man fyrer; benken over er avlastning ved komfyren), benk med gasskokeplate
+#  og vask, høyskap med kjøleskap mot nordgavlen. Ingen murte brannmurer: bare en tynn, sort,
+#  ventilert brannplate bak komfyren. Åpen hylle i stedet for overskap.
 [kitchen]
 clt              = 60
 height           = 900          # benkehøyde = Bakeheart
@@ -318,6 +403,7 @@ front_gap        = 3
 plinth           = 100
 plinth_setback   = 50
 worktop_overhang = 20
+worktop_layer    = "clt_worktop"   # benkeplata: 1 strøk Osmo Dekorvoks 3186 Snø matt + Osmo TopOil (topplag)
 
 [[kitchen.tall]]
 name   = "Høyskap"
@@ -338,35 +424,62 @@ vent      = 60
 name      = "Benk mot badet"
 wall      = "y1"
 face      = 3720
-u         = [6710, 8640]        # fra brannmuren ved komfyren til høyskapet
+u         = [6460, 8640]        # skap fra vedhylla til høyskapet
 module    = 650
+worktop_u = [5810, 8640]        # benkeplata går også over vedhylla – 300 mm fra komfyren
 
 [[kitchen.fixtures]]
-kind = "hob"                    # gasskokeplate 2 bluss (sommer) – ved komfyren
-x    = [6860, 7360]
-y    = [3140, 3660]
+kind    = "hob"                 # Vera gasskoketopp 4 bluss med støpejernsrist (Hyttetorget 405080), felt ned i benkeplata
+name    = "Gasskoketopp 4 bluss"
+model   = "Koketopp 4 bluss med støpejernrist (Vera, 405080)"
+x       = [6700, 7284]          # 584 × 510 mm
+y       = [3155, 3665]
+cutout  = [560, 480]            # nedfellingsmål
+height  = 100
+# [x, y, diameter, kW] fra fremre venstre hjørne – plassering antatt (sjekk bruksanvisningen):
+burners = [[150, 145, 75, 1.0], [150, 375, 95, 1.8], [434, 375, 95, 1.8], [434, 165, 130, 3.4]]
 
 [[kitchen.fixtures]]
 kind = "sink"                   # vegg i vegg med badet
 x    = [7800, 8300]
 y    = [3260, 3660]
 
-# Åpen hylle over benken (i stedet for overskap) – roligere vegg, mindre «kjøkken»
-[[joinery]]
-name    = "Kjøkkenhylle"
-kind    = "shelf"
-x       = [6710, 8640]
-y       = [3470, 3720]
-heights = [1550]
-label   = "hylle"
+# Overskap: GRUNNE (320 mm – det minste ventilatoren tåler) og høyt plassert (underkant 1,6 m,
+# 70 cm over gasstoppen) så de ikke er i veien for en høy person. Tre like skap fra over gasstoppen
+# til høyskapet; ventilatoren (RørosHetta Diskret Sense 60) i skapet midt over gasstoppen.
+[[kitchen.wall_cabinets]]
+name   = "Overskap"
+wall   = "y1"
+face   = 3720
+u      = [6672, 8640]
+module = 656
+depth  = 320
+bottom = 1600
 
-# ── Vedkomfyr (ESSE Bakeheart) ved badets vesthjørne ─────────────────
-#  Trukket 0,5 m fram fra badveggen: pipa går ca. 0,6 m fra hemskanten. Bak den en murt,
-#  flislagt brannmur (500 dyp) mellom komfyren og badveggen; benkeenden skjermes av en
-#  brannmur på siden. Regler som hovedhytta (Byggforsk 552.135).
+# Ingen overskap eller hylle over vedhylla – komfyren og pipa får luft rundt seg.
+
+# Åpen vedhylle under benkeplata, 300 mm fra komfyren (avstand til brennbart): to rom i høyden,
+# veden stikker inn mot veggen. Massivtre 60 mm som resten av kjøkkenet.
+[[joinery]]
+kind       = "woodstore"
+name       = "Vedhylle i benken"
+x          = [5810, 6460]
+y          = [3120, 3720]
+height     = 840                # opp til undersiden av benkeplata
+bays       = 1
+plinth     = 100
+wall       = "+y"
+log_length = 330
+label      = "ved"
+
+# ── Vedkomfyr (ESSE Bakeheart) i vestenden, foran den høye veggen ────
+#  Fritt med 300 mm til brennbart på sidene; bak en tynn sort brannplate (ubrennbar plate på
+#  avstandslister – luftespalte) som går 300 mm forbi komfyren på hver side og 1,2 m opp; 100 mm
+#  luft til komfyren. Pipa (isolert) holder > 100 mm til den høye veggen. Regler som hovedhytta
+#  (Byggforsk 552.135) – sjekk ESSEs manual.
 [cookstove]
 model          = "ESSE Bakeheart"
-at             = [6010, 2520]      # fremre venstre hjørne (front mot stua/sjøen)
+at             = [5010, 2970]      # fremre venstre hjørne – trukket mot enden av den høye veggen
 size           = [500, 600, 900]
 leg_height     = 230
 top_thickness  = 40
@@ -375,17 +488,12 @@ floor_plate    = { side = 100, front = 300, back = 0 }
 rules          = { to_firewall = 100, to_combustible = 300, no_firewall = 600 }
 
 [[cookstove.firewalls]]
-name   = "Brannmur bak (murt, flislagt)"
+name   = "Brannplate bak komfyren (sort, ventilert)"
 covers = "back"
-x      = [5710, 6610]             # 300 mm forbi komfyren mot stua, til benkeenden
-y      = [3220, 3720]             # 500 dyp – fyller rommet mellom komfyren og badveggen
-height = 1200
-
-[[cookstove.firewalls]]
-name   = "Brannmur benkeende"
-covers = "side"
-x      = [6610, 6710]             # avslutter kjøkkenbenken mot komfyren
-y      = [2520, 3720]
+layer  = "firewall_plate"
+kind   = "Brannplate"
+x      = [4710, 5810]             # 300 mm forbi komfyren på hver side – i flukt med veggenden
+y      = [3670, 3720]             # plate + luftespalte (≈ 50 mm) på den høye veggen
 height = 1200
 
 [cookstove.chimney]
@@ -395,30 +503,34 @@ insulated_clearance = 100
 min_above_roof      = 800
 clear_horizontal    = 3000
 
-# Fliser bak benken (hvite pariserfliser, som hovedhytta) og på brannmurene
+# Fliser bak benken (hvite pariserfliser, som hovedhytta)
 [[wall_tiles]]
 name      = "Fliser bak benken"
 product   = "Hvite pariserfliser 75 × 150, blank"
 wall      = "plane_y"
 face      = 3720
-u         = [6710, 8640]
+u         = [5810, 8640]
 z         = [900, 1200]
 thickness = 10
 tile      = [150, 75]
 
-[[tile_cladding]]
-name      = "Fliser brannmur"
-product   = "Hvite pariserfliser 75 × 150, blank"
-firewalls = ["Brannmur benkeende", "Brannmur bak (murt, flislagt)"]
-faces     = { "Brannmur benkeende" = ["+x", "top"], "Brannmur bak (murt, flislagt)" = ["-x", "top"] }
-thickness = 10
-
-# Spisebord ved vinduene mot sjøen (6 personer)
-[[furniture]]
-name = "Spisebord"
-kind = "table"
-x    = [7140, 9140]
-y    = [1000, 1900]
+# Spisebord i massivtre (samme løsninger som kjøkkenet): bordplate 60 mm; mot stua (vest) et lite
+# skap med to innfelte fronter (massivtrekantene rammer inn dørene), mot gavlen bare en enkel
+# endevange. Seks plasser, slanke stoler skjøvet inn under bordet. Bordet ligger mot sjøen så det er
+# ≈ 1,1 m fri gulv mellom stolene og kjøkkenbenken.
+[[joinery]]
+kind            = "dining_table"
+name            = "Spisebord"
+x               = [6740, 9140]     # 2,4 m, 0,2 m fra gavlen (ingen dører der)
+y               = [880, 1780]      # 0,9 m, trukket mot sjøen
+height          = 750
+end_depth       = 350              # skapet mot stua
+cabinet_ends    = ["vest"]
+chairs_per_side = 3
+chair           = 400              # slanke stoler (sete 40 × 40)
+tuck            = 150              # skjøvet inn under bordplata
+label           = "spisebord 2400 × 900"
+top_layer       = "clt_table_top"  # bordplata: Osmo Dekorvoks Transparent 3169 Sort + TopOil (som benkeplata)
 
 # ── Dørtyper (som hovedforslaget) ────────────────────────────────────
 [door_styles.faerder]       # Gilje Færder glass (eXtra), antrasitt RAL 7016
@@ -739,13 +851,36 @@ path     = [[4953, 7847, 1505], [4953, 7847, 1610], [4735, 7792, 1610], [4735, 7
 name     = "Batterikabel − batteri 1 (50 mm²)"
 layer    = "cable"
 diameter = 14
-path     = [[4843, 7847, 1505], [4843, 7847, 1565], [4855, 7792, 1565], [4855, 7792, 1655]]
+path     = [[4843, 7847, 1505], [4843, 7847, 1540], [4808, 7790, 1540], [4808, 7790, 1612]]   # til SmartShunt BATTERY MINUS
 
 [[fixtures]]
 name     = "Batterikabel − batteri 2 (50 mm²)"
 layer    = "cable"
 diameter = 14
-path     = [[5356, 7847, 1505], [5356, 7847, 1630], [4880, 7792, 1630], [4880, 7792, 1655]]
+path     = [[5356, 7847, 1505], [5356, 7847, 1548], [4818, 7790, 1548], [4818, 7790, 1612]]   # til SmartShunt BATTERY MINUS
+
+# Batterimåler: Victron SmartShunt 500A (Bluetooth → VictronConnect på mobilen). All minus går gjennom
+# den: batteriene på BATTERY MINUS, resten av anlegget (Lynx) på SYSTEM MINUS. Rett under Lynx.
+[[fixtures]]
+name   = "Victron SmartShunt 500A (batterimåler, Bluetooth)"
+layer  = "solar_equipment"
+kind   = "Victron SmartShunt 500A/50mV"
+x      = [4795, 4915]
+y      = [7752, 7806]
+z      = 898
+height = 46
+
+[[fixtures]]
+name     = "Minus SmartShunt → Lynx (SYSTEM MINUS, 50 mm²)"
+layer    = "cable"
+diameter = 14
+path     = [[4905, 7790, 1612], [4905, 7790, 1640], [4880, 7792, 1640], [4880, 7792, 1655]]
+
+[[fixtures]]
+name     = "Målekabel SmartShunt → batteri + (med 1 A sikring)"
+layer    = "cable_pos"
+diameter = 5
+path     = [[4850, 7806, 1590], [4600, 7835, 1560], [4440, 7847, 1510]]
 
 [[fixtures]]
 name     = "Inverterkabel + (70 mm²)"
@@ -1184,66 +1319,348 @@ z      = 1060
 height = 80
 kind   = "Trådløs bryter (batterifri), skrudd på veggen"
 
-# ── Trapp til hemsen, PC-plass under og glassrekkverk langs hemskanten ──
-#  Inspirasjon: inspirasjon/trapp_hems.png – bratt, rett trapp langs en vegg med lukket vange på
-#  den åpne siden og et lite skrivebord under den øverste delen. Langs vegg ② (stuesiden, x 2560),
-#  stiger mot hemsen og er trukket 0,6 m inn under den (utsparing 0,7 × 0,6 m i hemsgulvet) for
-#  mer plass i stua: foten ≈ y 2640, godt fri av terrassedøra (y 750–1750). Øverst kommer man opp
-#  ved døra til hemsrom A og ut på oppholdsrommet. Samme bratte hemstrapp som i hovedhytta (inntrinn ~170).
+# ── Trapp til hemsen: i sjakten bak den høye veggen, opp fra gangen ──
+#  Inspirasjon: inspirasjon/trapp_hems.png. Trappa ligger mellom badets vestvegg og trappeveggen
+#  (fri bredde 0,85 m), starter i flukt med enden av badveggen (stikker ikke ut i gangen) og stiger mot stua. Øverste trinn er et dypt trinn ett
+#  opptrinn under hemsgulvet; man går av sidelengs (vestover) gjennom en åpning i brystningen og
+#  opp på oppholdsrommet på hemsen. Vangene festes i veggene på begge sider; trinnene felt inn.
 [stair]
 clt         = 60                # vanger og trinn i 60 mm massivtre
-x           = [2560, 3260]      # 0,7 m bred, mot vegg ②
-top_y       = 4320              # øverste trinnkant – trukket 0,6 m inn under hemsen (utsparing i hemsgulvet)
-direction   = "+y"              # stiger mot hemsen (bort fra sjøen)
+x           = [4810, 5660]      # mellom trappeveggen og badets vestvegg
+top_y       = 3800              # øverste trinn mot den høye veggen (baksiden av 90-cm-veggen)
+direction   = "-y"              # stiger fra gangen mot stua
 top         = 2500              # topp hemsgulv over gulvet
 max_rise    = 230
-going       = 170
+going       = 139               # brattere (≈ 59°) så foten flukter med enden av badveggen (y 5480) og ikke stikker ut i gangen
 tread_depth = 220
-housing     = 15                # trinnene felles 15 mm inn i CNC-freste spor i vangene (innfelte trinn), limt og skrudd fra utsiden
+landing     = 400               # dypt øverste trinn – ett trinn under hemsgulvet, av sidelengs
+housing     = 15                # trinnene felles 15 mm inn i CNC-freste spor i vangene
+grip        = 250               # vangene går 25 cm (loddrett) over trinnforkantene – vangen ER håndløperen
+round       = 150               # avrundet i knekkene (ved foten og der vangen går over i hemsgulvhøyde)
+                                # like vanger på begge sider; i toppen i flukt med hemsgulvet (gå av sidelengs)
 
-# PC-bord under trappa: 0,7 m dypt (= trappebredden), mot vegg ②, fra der det er sittehøyde under
-# trappa og inn under hemsgulvet – en nisje med trappa og hemsen over. Man sitter utenfor trappa.
 [[fixtures]]
-name   = "PC-bord (massivtre 40 mm) under trappa"
+name   = "PC-bord (massivtre 40 mm) mot vegg ②"
 layer  = "clt_furniture"
 x      = [2560, 3260]
 y      = [3500, 4600]
 z      = 720
 height = 40
 
-# Glassrekkverk langs den åpne hemskanten mot stua (oppholdsrommet på hemsen), åpning ved trappa.
 # Herdet/laminert glass 1,0 m over hemsgulvet i sort bunnprofil (som på inspirasjonsbildet).
+# Glassrekkverk langs den åpne hemskanten mot stua (vest for den høye veggen)
 [[fixtures]]
-name   = "Glassrekkverk hemskant (laminert glass 12 mm)"
+name   = "Glassrekkverk hemskant vest (laminert glass 12 mm)"
 layer  = "glass"
-x      = [3260, 6970]
+x      = [2560, 4710]
 y      = [3730, 3742]
 z      = 2560
 height = 940
 
 [[fixtures]]
-name   = "Glassrekkverk langs trappeåpningen (laminert glass 12 mm)"
-layer  = "glass"
-x      = [3270, 3282]
-y      = [3720, 4320]
-z      = 2560
-height = 940
-
-[[fixtures]]
-name   = "Glassrekkverk – bunnprofil langs trappeåpningen"
+name   = "Glassrekkverk – bunnprofil vest (sort aluminium)"
 layer  = "cladding_flashing"
-x      = [3262, 3302]
-y      = [3722, 4320]
-z      = 2500
-height = 60
-
-[[fixtures]]
-name   = "Glassrekkverk – bunnprofil (sort aluminium)"
-layer  = "cladding_flashing"
-x      = [3260, 6970]
+x      = [2560, 4710]
 y      = [3722, 3762]
 z      = 2500
 height = 60
+
+# Brystning (massivtre, 1,0 m over hemsgulvet) rundt trappesjakten på hemsen – bærende: vest bærer
+# gulvkanten langs trappa og bjelken under hemsen, nord spenner over sjakten til badets vestvegg (øst).
+# Åpning mot vest ved det øverste trinnet (y 3800–4300) – der går man opp på hemsen. Sjekkes av RIB.
+[[fixtures]]
+name   = "Brystning trappesjakt vest – bærende (massivtre 100)"
+layer  = "clt_joinery"
+x      = [4710, 4810]
+y      = [4300, 5580]                # slutter i flukt med brystningen mot nord
+z      = 2500
+height = 1000
+
+[[fixtures]]
+name   = "Brystning trappesjakt øst – står på badveggen (massivtre)"
+layer  = "clt_joinery"
+x      = [5660, 5740]
+y      = [3800, 5580]
+z      = 2500
+height = 1000
+
+[[fixtures]]
+name   = "Brystning trappesjakt nord – bærende (massivtre 100)"
+layer  = "clt_joinery"
+x      = [4710, 5740]
+y      = [5480, 5580]
+z      = 2500
+height = 1000
+
+# ── Gummigulv i gangen (Artigo Uni Gaia Silky Matt, U26/M Steel) ─────
+#  Limes helt ned direkte på massivtregulvet. Bare sonen innenfor inngangsdøra (sko av her) – fra
+#  gavlen til baddørkarmen (x 7100, rett ved garderobens ende); langs garderoben og videre mot rommene
+#  massivtregulv. Grensen mot stua ved y 5480 (linjen ved bjelken/trappefoten).
+[[fixtures]]
+name    = "Gummigulv gang (Artigo Uni Gaia Silky Matt U26 Steel)"
+layer   = "floor_rubber"
+kind    = "Artigo Uni Gaia Silky Matt U26/M Steel"
+outline = [[7100, 5480], [9340, 5480], [9340, 6940], [7100, 6940]]
+height  = 2
+
+# ── Vann: kaldt rennende vann på kjøkkenet og badet + kverntoalett (ingen varmtvann/dusj) ──
+#  Vannet bæres inn: 60 l vannbeholder og Seaflo 12 V sensorpumpe (ingen trykktank) i det tekniske
+#  hjørnet på badet ved gavlen. Kaldtvann i PEX 15 mm (klikk-koblinger) langs badets sørvegg (felles
+#  vegg med kjøkkenet) til servanten, rett gjennom veggen til kjøkkenvasken, og langs gavlen/nordveggen
+#  til kverntoalettet. Kverntoalettet pumper avfallet i Ø40-rør under hytta og terrassen til et
+#  biomottak ute; gråvann fra kjøkkenvask og servant renner med fall i Ø50 under hytta til Vera
+#  Compact Mini (gråvannsrenseanlegg) nedgravd like utenfor terrassekanten. Alt med vann må tømmes
+#  før frost (tømmeventil på laveste punkt). Blått = vann, grått = gråvann, grønt = toalett/biomottak.
+[[fixtures]]
+name   = "Vannbeholder 60 l (drikkevann)"
+layer  = "water"
+shape  = "cylinder"
+x      = [8820, 9220]
+y      = [3860, 4260]
+height = 560
+
+[[fixtures]]
+name   = "Seaflo sensorpumpe 12V (13 l/min, 4,8 bar) m/grovfilter"
+layer  = "water"
+x      = [9190, 9316]
+y      = [4320, 4456]
+z      = 300
+height = 215
+
+[[fixtures]]
+name   = "Servant (vegghengt, kaldt vann)"
+layer  = "toilet"
+x      = [7800, 8300]
+y      = [3800, 4250]
+z      = 780
+height = 120
+
+[[fixtures]]
+name   = "Servantkran (kaldt)"
+layer  = "kitchen_appliance"
+x      = [8020, 8080]
+y      = [3800, 3860]
+z      = 900
+height = 220
+
+[[fixtures]]
+name   = "Kjøkkenkran (kaldt)"
+layer  = "kitchen_appliance"
+x      = [8020, 8080]
+y      = [3660, 3720]
+z      = 900
+height = 260
+
+[[furniture]]
+name   = "Seaflo kverntoalett 230V"   # 360 × 475 × 440 mm, kvern og pumpe innebygd
+kind   = "wc"
+x      = [8200, 8560]
+y      = [4925, 5400]
+head   = "+y"
+height = 440
+
+[[fixtures]]
+name     = "Vannrør beholder → pumpe (PEX 15)"
+layer    = "water"
+diameter = 16
+path     = [[9020, 4060, 765], [9020, 4390, 765], [9190, 4390, 765]]
+
+[[fixtures]]
+name     = "Kaldtvann pumpe → servant og kjøkken (PEX 15, langs badets sørvegg)"
+layer    = "water"
+diameter = 16
+path     = [[9250, 4320, 1065], [9250, 3850, 1015], [8050, 3850, 1015], [8050, 3850, 1565]]
+
+[[fixtures]]
+name     = "Kaldtvann gjennom veggen til kjøkkenkranen (PEX 15)"
+layer    = "water"
+diameter = 16
+path     = [[8120, 3850, 1015], [8120, 3650, 1015], [8120, 3650, 1565]]
+
+[[fixtures]]
+name     = "Kaldtvann til kverntoalettet (PEX 15, langs gavlen og nordveggen)"
+layer    = "water"
+diameter = 16
+path     = [[9250, 4456, 1065], [9250, 5350, 1015], [8380, 5350, 1015], [8380, 5350, 915]]
+
+[[fixtures]]
+name     = "Gråvann servant (Ø50, ned gjennom gulvet)"
+layer    = "drain_grey"
+diameter = 50
+path     = [[8050, 4000, 1445], [8050, 4000, 485], [8050, 4000, 480]]
+
+[[fixtures]]
+name     = "Gråvann kjøkkenvask (Ø50, ned gjennom gulvet)"
+layer    = "drain_grey"
+diameter = 50
+path     = [[7950, 3450, 1445], [7950, 3450, 490], [7950, 4000, 482]]
+
+[[fixtures]]
+name     = "Gråvann Ø50 under hytta og terrassen til Vera (fall ≥ 1:50, varmekabel)"
+layer    = "drain_grey"
+diameter = 50
+path     = [[7950, 4000, 482], [9560, 4000, 450], [9560, 4000, 220], [12700, 4300, 160], [13100, 4300, -250]]
+
+[[fixtures]]
+name   = "Vera Compact Mini – gråvannsrenseanlegg (nedgravd, lokk i terrengnivå)"
+layer  = "drain_grey"
+shape  = "cylinder"
+ground = true
+x      = [12800, 13400]
+y      = [4000, 4600]
+z      = -950
+height = 1000
+
+[[fixtures]]
+name     = "Infiltrasjon i grunnen (5 m drensslange)"
+layer    = "drain_grey"
+diameter = 50
+path     = [[13400, 4300, -700], [17400, 4300, -750]]
+
+[[fixtures]]
+name     = "Kverntoalett → biomottak (Ø40 trykkrør under hytta og terrassen)"
+layer    = "biomottak"
+diameter = 40
+path     = [[8380, 5390, 815], [8380, 5390, 470], [9560, 5390, 470], [9560, 5390, 250], [12700, 5700, 250], [12800, 5700, 350]]
+
+[[fixtures]]
+name   = "Biomottak Komfort dobbel (2 × 50 l) – ute, skjermet"
+layer  = "biomottak"
+ground = true
+x      = [12800, 13400]
+y      = [5300, 6340]
+height = 400
+
+[[fixtures]]
+name     = "12 V til vannpumpa (4 mm², egen sikring i Lynx)"
+layer    = "cable_pos"
+diameter = 8
+path     = [[4890, 7780, 1745], [5418, 7780, 1745], [5418, 7780, 262], [6750, 7780, 262], [9250, 7780, 262], [9250, 4400, 262], [9250, 4400, 965]]
+
+[[fixtures]]
+name     = "Kabelrør 12 V vannpumpe (grener av ved x 6750)"
+layer    = "electrical"
+diameter = 25
+path     = [[6750, 7792, 262], [9250, 7792, 262], [9250, 4400, 262], [9250, 4400, 665]]
+
+[[fixtures]]
+name     = "230 V kurs til kverntoalettet (jordfeil, egen kurs)"
+layer    = "cable"
+diameter = 10
+path     = [[4372, 7792, 665], [4372, 7792, 262], [8640, 7792, 262], [8640, 5420, 262], [8640, 5420, 965]]
+
+[[fixtures]]
+name     = "230 V kurs til kjøkkenet (tenning gasskoketopp m.m.)"
+layer    = "cable"
+diameter = 10
+cut      = 16                   # boret kanal opp i badveggen bak skapet, ut i stikkontakten
+path     = [[4372, 7780, 262], [7000, 7780, 262], [7000, 3760, 262], [7000, 3760, 1005], [7000, 3700, 1005]]
+
+[[fixtures]]
+name   = "Stikkontakt i benkeskapet (tenning gasskoketopp)"
+layer  = "electrical"
+x      = [6960, 7040]
+y      = [3680, 3700]
+z      = 300
+height = 80
+
+[[fixtures]]
+name     = "230 V til kjøleskapet (boret kanal i badveggen, fra under gulvet)"
+layer    = "cable"
+diameter = 10
+cut      = 16
+path     = [[7000, 3760, 262], [8990, 3760, 262], [8990, 3760, 2505], [8990, 3700, 2505]]
+
+[[fixtures]]
+name   = "Stikkontakt i høyskapet over kjøleskapet"
+layer  = "electrical"
+x      = [8950, 9030]
+y      = [3700, 3720]
+z      = 1800
+height = 80
+
+[[fixtures]]
+name   = "Stikkontakt IP44 til kverntoalettet"
+layer  = "electrical"
+x      = [8600, 8680]
+y      = [5380, 5400]
+z      = 300
+height = 80
+
+# ── Solventilator + avtrekk: holder hytta tørr når den står tom ──────
+#  Sunwind AirPlus 100 (solfanger med solcelledrevet vifte, 6 W) på sørgavlen ved rom 3 – den
+#  solrikeste veggen (sol ≈ 08–17 mars–sept; nordgavlen mot badstua får ingen sol vår/høst).
+#  Blåser soloppvarmet, tørr uteluft inn i rom 3. Avtrekket står høyt på nordgavlen (mot badstua),
+#  så lufta går gjennom hele hytta fra sør til nord. Avtrekket kan stenges om vinteren.
+[[air_heaters]]
+name          = "Sunwind AirPlus 100"
+wall          = "left"                 # sørgavlen
+block         = "Hytta – kompakt"
+center        = 5400                   # mellom vinduet i rom 3 (y 3100–4100) og solcellene (y 7590–8970)
+bottom        = 994
+size          = [664, 1006, 85]        # stående: bredde × høyde × dybde
+duct          = 110
+duct_from_top = 150
+grille        = 160
+return_from_bottom = 150
+thermostat    = [80, 80, 25]
+thermostat_side = "+"
+
+[[vents]]
+name    = "Avtrekksventil nordgavl (mot badstua)"
+kind    = "Avtrekksventil"
+wall    = "right"
+block   = "Hytta – kompakt"
+center  = 3000                         # over kjøkkenet/spiseplassen (åpent til taket), mellom gavlskjøtene
+height  = 3300                         # senter over gulv – høyt, der varm fuktig luft samles
+duct    = 100
+inside  = 150                          # justerbar tallerkenventil Ø100 (kan stenges)
+outside = 180                          # veggrist med regnhette og insektnett
+
+# ── Kjøkkenventilator: RørosHetta Diskret Sense 60, innebygd i overskapet over gasstoppen ──
+#  Bunnplate 540 × 300 under skapbunnen, ramme 498 bred i utsparing i bunnen, motorboks 360 × 278 × 255
+#  inne i skapet. Utblåsing Ø150 opp eller bakover (vendbar motor). Resirkulasjon med Monoblock
+#  kullfilter, eller avtrekk ut bakover gjennom veggen og langs taket på badet til gavlen.
+[[fixtures]]
+name   = "Diskret Sense 60 – bunnplate (børstet stål)"
+layer  = "kitchen_appliance"
+kind   = "RørosHetta Diskret Sense 60 (403837)"
+x      = [6730, 7270]
+y      = [3405, 3705]
+z      = 1594
+height = 6
+
+[[fixtures]]
+name   = "Diskret Sense 60 – ramme i skapbunnen"
+layer  = "kitchen_appliance"
+x      = [6751, 7249]
+y      = [3415, 3695]
+z      = 1600
+height = 60
+cut    = true
+
+[[fixtures]]
+name   = "Diskret Sense 60 – motorboks"
+layer  = "kitchen_appliance"
+x      = [6820, 7180]
+y      = [3417, 3695]
+z      = 1660
+height = 255
+
+[[fixtures]]
+name     = "230 V til kjøkkenventilatoren (boret kanal midt i veggen, fra under gulvet)"
+layer    = "cable"
+diameter = 10
+cut      = 16
+path     = [[7000, 3760, 262], [7230, 3760, 262], [7230, 3760, 2465], [7230, 3715, 2465]]
+
+[[fixtures]]
+name   = "Stikkontakt i overskapet (ventilator)"
+layer  = "electrical"
+x      = [7190, 7270]
+y      = [3700, 3720]
+z      = 1800
+height = 80
 
 [foundation]
 pier_diameter = 300   # betongpilarer / punktfundament
@@ -1361,6 +1778,225 @@ runoff           = 0.8         # andel av nedbøren som kan samles fra tretak (a
 downpipes = [                    # på hjørnene som ikke er uterom (nordøst og sørvest)
   { side = "front", x = 9350 },
   { side = "back",  x = 150 },
+]
+
+[[products]]
+name     = "Dekorvoks 3186 Snø matt (grunnstrøk på benkeplata)"
+supplier = "Osmo"
+category = "Kjøkken"
+variant  = "Dekorvoks Intensiv 3186 Snø matt, 0,125–0,375 l"
+url      = "https://www.osmonorge.no/dekorvoks"
+unit     = "m² benkeplate"
+quantity = "worktop_m2"
+notes    = [
+  "ETT tynt strøk på ubehandlet, slipt massivtre – gir et hvitt slør der treets struktur fortsatt synes",
+  "La tørke helt (se boksen) før TopOil; slip lett med fint papir/pad mellom strøkene",
+  "Prøv på en bit av samme massivtre først – tonen avhenger av treslaget",
+]
+
+[[products]]
+name     = "TopOil (topplag på benkeplata)"
+supplier = "Osmo"
+category = "Kjøkken"
+variant  = "TopOil 3058 Matt (fargeløs) – beholder den hvite tonen"
+url      = "https://www.osmonorge.no/topoil"
+unit     = "m² benkeplate"
+quantity = "worktop_m2"
+notes    = [
+  "Hardvoksolje for benkeplater og bord – tåler vann, vin, kaffe og fett; godkjent for kontakt med mat (sjekk boksen)",
+  "To tynne strøk over Dekorvoksen; oppfriskes ved behov uten sliping",
+  "Benkeplata er ca. 1,5 m² (uten utsparingene): en liten boks (0,5 l) holder godt til to strøk – sjekk dekningen på boksen",
+  "Kantene rundt utsparingene for gasstopp og vask behandles ekstra godt (endeved trekker vann)",
+]
+
+[[products]]
+name     = "Dekorvoks Transparent 3169 Sort (spisebordplata)"
+supplier = "Osmo"
+category = "Kjøkken"
+variant  = "Dekorvoks Transparent 3169 Sort, 0,375 l"
+url      = "https://www.osmonorge.no/dekorvoks"
+unit     = "m² bordplate"
+quantity = "table_top_m2"
+notes    = [
+  "1–2 tynne strøk på slipt, ubehandlet massivtre – transparent: granas årringer synes gjennom det sorte",
+  "Gran trekker ujevnt (vårveden suger mer) – gir kontrastrik, litt flammet farge; prøv på en bit av samme massivtre først",
+  "La tørke helt før TopOil (samme som på benkeplata)",
+]
+
+[[products]]
+name     = "TopOil (topplag på spisebordplata)"
+supplier = "Osmo"
+category = "Kjøkken"
+variant  = "TopOil 3058 Matt (fargeløs) – samme som på benkeplata; holder det sorte matt"
+url      = "https://www.osmonorge.no/topoil"
+unit     = "m² bordplate"
+quantity = "table_top_m2"
+notes    = [
+  "To tynne strøk over Dekorvoksen – beskytter mot vann, vin, kaffe og fett; oppfriskes uten sliping",
+  "Gir ingen hard lakkfilm: gran er mykt, så bulker og riper kan komme – på sort synes de som lysere merker",
+  "Bordplata er ca. 2,2 m² (topp) + kanter: deles med boksen til benkeplata (0,5 l holder til begge, to strøk – sjekk dekningen)",
+]
+
+[[products]]
+name     = "Liebherr Re 1400 Pure kjøleskap 125 l"
+supplier = "Hyttetorget"
+category = "Kjøkken"
+variant  = "RE 1400-20, frittstående benkemodell 850 × 550 × 607 mm, stilt inn i høyskapet i arbeidshøyde"
+url      = "https://www.hyttetorget.no/liebherr-re1400"
+unit     = "stk"
+quantity = "fridge"
+notes    = [
+  "Strøm: ca. 90 kWh/år – Hyttetorget målte ca. 250 Wh/døgn; 230 V via inverteren",
+  "Klimaklasse SN-T (10–43 °C): virker ikke som det skal under 10 °C – slås av når hytta står kald",
+  "Frittstående modell i skap: åpen luftspalte bak (60 mm), tilluft i sokkelen og avtrekk i toppen av skapet – sjekk Liebherrs krav i bruksanvisningen",
+  "Fronten står i flukt med skapkanten så kjøleskapsdøra kan åpnes; vendbar dørhengsling – samme side som skapdøra",
+  "Utgående vare (lagertømming) – samme garanti",
+]
+
+[[products]]
+name     = "RørosHetta Diskret Sense 60"
+supplier = "RørosHetta"
+category = "Kjøkken"
+variant  = "403837 – innbygging i overskap (54 cm), børstet stål eller valgfri farge"
+url      = "https://roroshetta.no/produkt/diskret-sense/"
+unit     = "stk"
+quantity = "toilet"
+notes    = [
+  "Bunnplate 540 × 300, innbygging 498 bred, motorboks 360 × 278 × 255 mm; monteres i skap med bunnplate (min. ≈ 300 mm dypt)",
+  "177/275/377/477 m³/t (boost 587), 36–58 dB(A); sensorstyrt start/stopp og hastighet; LED 2700–5000 K",
+  "Minst 65 cm over gasstopp – underkant overskap 1,6 m (70 cm over toppen)",
+  "Resirkulasjon: Monoblockfilter Sense 8521 (kullfilter). Avtrekk ut: Ø150 bakover gjennom veggen og langs taket på badet til gavlen – da trengs tilluftsventil pga. ESSE",
+  "Pris fra kr 12 705 (avhenger av overflate)",
+]
+
+[[products]]
+name     = "Victron SmartShunt 500A"
+supplier = "Sparelys"
+category = "Energi"
+variant  = "500A/50mV, Bluetooth (VictronConnect), VE.Direct"
+url      = "https://www.sparelys.no/victron-smartshunt-500a"
+price    = 1243
+unit     = "stk"
+quantity = "solar_package"
+notes    = [
+  "Batterimåler: viser ladenivå (%), strøm inn/ut, gjenværende tid og historikk på mobilen via Bluetooth (10–15 m rekkevidde)",
+  "Kobles på minussiden: batteriminus → BATTERY MINUS; alt annet (Lynx) → SYSTEM MINUS; tynn målekabel med 1 A sikring til batteri +",
+  "46 × 120 × 54 mm, M10-bolter, < 1 mA egenforbruk, IP21 (tørt sted – el-skapet i boden)",
+  "Sett batterikapasitet 400 Ah (2 × 200 Ah) i appen; temperaturføler kan kjøpes til",
+]
+
+[[products]]
+name     = "Sunwind AirPlus 100 – solventilator"
+supplier = "Sunwind"
+category = "Ventilasjon"
+variant  = "Solfanger med solcelledrevet vifte (6 W), Ø110 kanal"
+unit     = "stk"
+quantity = "air_heaters"
+notes    = [
+  "På sørgavlen ved rom 3; blåser soloppvarmet uteluft inn – holder hytta tørr når den står tom",
+  "Ingen tilkobling til el-anlegget (egen solcelle driver viften)",
+  "Avtrekksventil høyt på nordgavlen gir gjennomtrekk sør → nord; kan stenges om vinteren",
+]
+
+[[products]]
+name     = "Koketopp 4 bluss med støpejernrist"
+supplier = "Hyttetorget (Vera)"
+category = "Kjøkken"
+variant  = "Varenr. 405080 – nedfelt i benkeplata"
+url      = "https://www.hyttetorget.no/koketopp-4-bluss-med-stopejern-rist"
+unit     = "stk"
+quantity = "toilet"
+notes    = [
+  "584 × 510 × 100 mm, nedfellingsmål 560 × 480 mm (sjekk hvilken vei i bruksanvisningen), 15 kg",
+  "Wokbrenner 3,4 kW, 2 × 1,8 kW og 1 × 1,0 kW (til sammen ≈ 8 kW); støpejernsrister; tennsikring",
+  "Elektrisk tenning med 230 V-støpsel – stikkontakt i benkeskapet under (inverteren må stå på for å tenne)",
+  "Brennerplassering i modellen er antatt; gasstype/trykk (mbar) og avstander står i bruksanvisningen",
+]
+
+[[products]]
+name     = "Vannsystem: Seaflo sensorpumpe 12V + vannbeholder 60 l (uten varmtvann)"
+supplier = "Hyttetorget"
+category = "Bad"
+variant  = "Komponenter fra «Vannsystem 12V – Sensor pumpe», uten gassvannvarmer"
+url      = "https://www.hyttetorget.no/seaflo-12v-sensor-pumpe"
+unit     = "sett"
+quantity = "toilet"
+notes    = [
+  "Seaflo sensorpumpe 12V: 90 W (≈ 7,5 A mens den går), 13,2 l/min, 4,8 bar, maks sugehøyde 1,8 m – ingen trykktank nødvendig",
+  "60 l vannbeholder godkjent for drikkevann; vannet bæres inn; partikkelfilter anbefales",
+  "PEX 15 mm med klikk-koblinger; kaldt vann til kjøkkenkran, servant og kverntoalett",
+  "Tømmeventil på laveste punkt – alt tømmes før frost (uisolert hytte)",
+]
+
+[[products]]
+name     = "Seaflo vannsparende kverntoalett 230V"
+supplier = "Hyttetorget"
+category = "Bad"
+variant  = "Porselen, kvern og pumpe innebygd, 0,3–2,5 l per spyling"
+url      = "https://www.hyttetorget.no/seaflo-hyttetoalett-230v"
+unit     = "stk"
+quantity = "toilet"
+notes    = [
+  "Pumper avfallet i 40 mm rør til biomottaket ute (ikke fall nødvendig, maks ca. 3 m høydeforskjell)",
+  "230V-versjonen på egen kurs via inverteren (12V-versjonen trekker 20 A mens kverna går)",
+  "Mål 440 × 360 × 475 mm (H × B × D), 18 kg",
+]
+
+[[products]]
+name     = "Biomottak Komfort dobbel – vanntoalett"
+supplier = "Hyttetorget"
+category = "Bad"
+variant  = "2 × 50 l kompostbeholdere, 1040 × 600 × 400 mm"
+url      = "https://www.hyttetorget.no/bio-mottak-komfort-vanntoalett"
+unit     = "stk"
+quantity = "toilet"
+notes    = [
+  "Står ute like utenfor terrassekanten mot nord, skjermet; ingen strøm nødvendig",
+  "Overskuddsvæske: infiltrasjon i grunnen – avklar med kommunen",
+]
+
+[[products]]
+name     = "Vera Compact Mini – gråvannsrenseanlegg"
+supplier = "Hyttetorget"
+category = "Bad"
+variant  = "Ø60 × 100 cm, Filtralite, 5 m drensslange"
+url      = "https://www.hyttetorget.no/vera-compact-mini"
+unit     = "stk"
+quantity = "toilet"
+notes    = [
+  "Gråvann fra kjøkkenvask og servant (ikke toalett); graves ned UTENFOR hytta med lokket i terrengnivå – under hytta blir det dypere tele og ingen tilgang til filterposen",
+  "Varmekabel-kit langs avløpsrøret anbefales (15 W/m, termostat) – kun på når hytta brukes om vinteren",
+  "Avklar utslipp av gråvann med Karlsøy kommune",
+]
+
+[[products]]
+name     = "Gummigulv Artigo Uni Gaia Silky Matt"
+supplier = "Polyflor Norge"
+category = "Interiør"
+variant  = "U26/M Steel – i gangen"
+url      = "https://polyflor.no/produkt/artigo-uni-gaia-silky-matt/"
+unit     = "m²"
+quantity = "rubber_floor_m2"
+notes    = [
+  "Gummigulv i gangen ved inngangen – tåler vann, snø og sand fra sko; varmt og stille å gå på",
+  "Limes helt ned direkte på massivtregulvet – underlaget må være tørt, plant og støvfritt (sjekk leggeanvisning og fuktkrav for massivtre)",
+  "Legg til ca. 10 % for kapp; overgangslist mot massivtregulvet ved baddørkarmen/garderoben og mot stua",
+]
+
+[[products]]
+name     = "Dekorvoks Transparent 3131 Grønn"
+supplier = "Osmo"
+category = "Interiør"
+variant  = "Transparent, 0,75 l – på frontene til kjøkken, spisebord og skyvedørene i garderoben"
+url      = "https://www.osmonorge.no/innendors"
+unit     = "m² fronter"
+quantity = "fronts_m2"
+notes    = [
+  "Transparent farget voks/olje: treets struktur skinner gjennom, gir en grønnlig tone",
+  "Krever fronter i ubehandlet tre (f.eks. bjørkefinér eller heltre) – ikke lakkerte/foliefronter",
+  "To tynne strøk; rekker ca. 24 m² per liter per strøk (sjekk Osmos datablad) – ca. 9 m² × 2 strøk ≈ 0,8 l → kjøp 2 × 0,75 l",
+  "Prøv på en bit av samme frontmateriale først – fargen avhenger av treslaget",
+  "Massivtrekantene rundt frontene behandles som resten av massivtreet (ikke grønne)",
 ]
 
 [[products]]
@@ -1507,8 +2143,14 @@ heater          = "#b9bcc0"   # aluminium
 cookstove       = "#3e4144"   # ESSE grafitt
 cookstove_hob   = "#b8b8b4"   # stål/forkrommet
 firewall        = "#b9b4ab"   # brannmur (f.eks. pusset/flislagt)
+firewall_plate  = "#1e1e1f"   # sort brannplate
+floor_rubber    = "#b1c5c6"   # Artigo U26/M Steel (lys grå-blågrønn)
+drain_grey      = "#8c8f93"   # gråvann
+hob_detail      = "#232323"   # støpejern
 clt_kitchen     = "#e9cf9e"   # massivtre 60 mm
-kitchen_front   = "#d9d5cc"   # kjøpte fronter (farge ikke valgt)
+clt_table_top   = "#2a2724"   # spisebordplate: sort transparent voks (3169) + TopOil
+clt_worktop     = "#efe8d8"   # benkeplate: hvit transparent voks (3186) + TopOil
+kitchen_front   = "#93a275"   # fronter i ubehandlet tre med Osmo Dekorvoks Transparent 3131 Grønn (treet skinner gjennom)
 kitchen_appliance = "#9fa3a6"
 floor_plate     = "#7b7f82"   # ubrennbar gulvplate
 heater_unit     = "#3a3a3a"

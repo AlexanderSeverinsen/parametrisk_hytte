@@ -31,7 +31,7 @@ def _joinery(m, z_floor):
         z0 = base + it.get("z", 0)
         fn = {"island": _island, "bookshelf": _bookshelf, "bed": _bed, "nightstand": _nightstand,
               "stools": _stools, "rail": _rail, "shelf": _shelf, "hooks": _hooks,
-              "woodstore": _woodstore}[it["kind"]]
+              "woodstore": _woodstore, "dining_table": _dining_table}[it["kind"]]
         fn(m, it, z0, t, level)
         m.joinery.append(dict(name=it["name"], kind=it["kind"], level=level))
 
@@ -79,6 +79,74 @@ def _island(m, it, z0, t, level):
     else:
         _plan(m, level, "rect", cv0, y0, cv1, y1, dash=True)
     m.info["island"] = dict(length=u1 - u0, depth=v1 - v0, height=h)
+
+
+# ── Dining table in CLT: top on an end cabinet with inset fronts (like the kitchen) ──
+def _dining_table(m, it, z0, t, level):
+    """Table along x. Each short end is either a small cabinet (`cabinet_ends`, "vest"/"øst") –
+    long-side panels, inner knee panel, bottom, shelf, middle divider, recessed plinth and two
+    inset doors on the outer end face framed by the CLT edges, as in the kitchen – or a plain
+    CLT end panel (leg). Smaller chairs on both long sides, pushed `tuck` mm in under the top."""
+    (x0, x1), (y0, y1) = sorted(it["x"]), sorted(it["y"])
+    h = it.get("height", 750)
+    ed = it.get("end_depth", 350)                    # cabinet depth along the table
+    plinth, setback = it.get("plinth", 100), it.get("plinth_setback", 50)
+    kc = m.cfg.get("kitchen", {})
+    ft, gap = kc.get("front", 19), kc.get("front_gap", 3)
+    name = it["name"]
+    zt = z0 + h
+    cab = set(it.get("cabinet_ends", ["vest", "øst"]))
+    m.panel(f"{name} – bordplate", "Innredning", t, x1 - x0, y1 - y0, box(x1 - x0, y1 - y0, t, x0, y0, zt - t),
+            it.get("top_layer", "clt_furniture"))
+    zb, zc = z0 + plinth, zt - t                       # carcass from the plinth to under the top
+    ym = (y0 + y1) / 2
+    knee = [x0, x1]
+    for end, (ca, cb) in (("vest", (x0, x0 + ed)), ("øst", (x1 - ed, x1))):
+        outer_at_low = end == "vest"                   # the outer face looks away from the table
+        if end not in cab:                             # plain end panel (leg), set in a little from the end
+            xl = x0 + 40 if outer_at_low else x1 - 40 - t
+            _clt(m, f"{name} – endevange {end}", "Innredning", t, box(t, y1 - y0 - 80, zc - z0, xl, y0 + 40, z0),
+                 y1 - y0 - 80, zc - z0)
+            knee[0 if outer_at_low else 1] = xl + t if outer_at_low else xl
+            continue
+        xi = cb - t if outer_at_low else ca            # inner (knee-side) panel
+        knee[0 if outer_at_low else 1] = cb if outer_at_low else ca
+        _clt(m, f"{name} – skap {end} innervange", "Innredning", t, box(t, y1 - y0, zc - zb, xi, y0, zb), y1 - y0, zc - zb)
+        for ya in (y0, y1 - t):                        # long-side panels
+            _clt(m, f"{name} – skap {end} side", "Innredning", t, box(cb - ca, t, zc - zb, ca, ya, zb), cb - ca, zc - zb)
+        xa, xb = (ca, cb - t) if outer_at_low else (ca + t, cb)     # inside the cabinet
+        _clt(m, f"{name} – skap {end} midtvange", "Innredning", t, box(xb - xa, t, zc - zb, xa, ym - t / 2, zb), xb - xa, zc - zb)
+        _clt(m, f"{name} – skap {end} bunn", "Innredning", t, box(xb - xa, y1 - y0 - 2 * t, t, xa, y0 + t, zb), xb - xa, y1 - y0)
+        zs = zb + t + (zc - zb - t) / 2
+        sa, sb = (xa + ft + gap, xb) if outer_at_low else (xa, xb - ft - gap)   # shelf stands behind the doors
+        _clt(m, f"{name} – skap {end} hylle", "Innredning", t, box(sb - sa, y1 - y0 - 2 * t, t, sa, y0 + t, zs - t / 2), sb - sa, y1 - y0)
+        xp = ca + setback if outer_at_low else cb - setback - ft
+        m.add(f"{name} – sokkel {end}", "kitchen_front", box(ft, y1 - y0 - 2 * setback, plinth, xp, y0 + setback, z0))
+        xf = ca if outer_at_low else cb - ft
+        for da, db in ((y0 + t, ym - t / 2), (ym + t / 2, y1 - t)):
+            m.add(f"{name} – front {end}", "kitchen_front", box(ft, db - da - 2 * gap, zc - zb - t - 2 * gap, xf, da + gap, zb + t + gap))
+        _plan(m, level, "rect", ca, y0, cb, y1, dash=True)
+    # Chairs (bought, slim): on both long sides between the ends, pushed in under the top
+    n = it.get("chairs_per_side", 3)
+    cs = it.get("chair", 400)                        # seat width/depth
+    tuck = it.get("tuck", 150)                       # how far the seat sits in under the top
+    k0, k1 = knee
+    for side, ys in (("nord", y1), ("sør", y0)):
+        for i in range(n):
+            cx = k0 + (i + 0.5) * (k1 - k0) / n
+            sy = ys - tuck if side == "nord" else ys + tuck - cs
+            seat = box(cs, cs, 30, cx - cs / 2, sy, z0 + 440)
+            by = sy + cs - 25 if side == "nord" else sy
+            back = box(cs, 25, 360, cx - cs / 2, by, z0 + 470)
+            legs = None
+            for lx in (cx - cs / 2 + 15, cx + cs / 2 - 33):
+                for ly in (sy + 15, sy + cs - 33):
+                    leg = box(18, 18, 440, lx, ly, z0)
+                    legs = leg if legs is None else legs + leg
+            m.add(f"Stol {side} {i+1}", "furniture", seat + back + legs, kind="chair")
+            _plan(m, level, "rect", cx - cs / 2, sy, cx + cs / 2, sy + cs)
+    _plan(m, level, "rect", x0, y0, x1, y1, fill="#efe6d6", label=it.get("label", name))
+    m.info["dining_table"] = dict(length=x1 - x0, depth=y1 - y0, knee=k1 - k0, seats=2 * n)
 
 
 def _stools(m, it, z0, t, level):

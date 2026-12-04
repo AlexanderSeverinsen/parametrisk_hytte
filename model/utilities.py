@@ -9,7 +9,7 @@ from .core import _pipe, blocks, box, ext_t, opening_block, wall_out, yz_prism
 
 
 # ── Generic fixtures (water tank, pump, biomottak, pipes …) ──────────
-CUT_LAYERS = {"clt_roof", "clt_wall", "clt_interior", "clt_loft", "clt_floor"}
+CUT_LAYERS = {"clt_roof", "clt_wall", "clt_interior", "clt_loft", "clt_floor", "clt_kitchen"}
 
 
 def _cut_clt(m, cutter):
@@ -63,6 +63,11 @@ def _fixtures(m, z_floor):
                 for a, b in zip(pts, pts[1:]):
                     _cut_clt(m, _cut_segment(a, b, f["cut"]))
             m.add(f["name"], f["layer"], sol)
+            continue
+        if "outline" in f:                                # flat slab over a polygon (e.g. a floor covering)
+            from build123d import Polygon, extrude
+            sol = extrude(Pos(0, 0, z0) * Polygon(*[tuple(q) for q in f["outline"]], align=None), f["height"])
+            m.add(f["name"], f["layer"], sol, kind=f.get("kind", ""))
             continue
         (x0, x1), (y0, y1) = sorted(f["x"]), sorted(f["y"])
         if f.get("shape") == "cylinder":

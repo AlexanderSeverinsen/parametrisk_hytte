@@ -287,6 +287,14 @@ def quantities(model) -> dict:
             "vents": len(model.cfg.get("vents", [])) or None,
             "tiles": round(model.info.get("tiles_m2", 0) * 1.1, 1) or None,
             "deck_boards": round(model.info.get("deck_boards_m2", 0), 1) or None,
+            "rubber_floor_m2": round(sum(p.solid.volume for p in model.parts if p.layer == "floor_rubber")
+                                     / max(1, next((f["height"] for f in model.cfg.get("fixtures", []) if f.get("layer") == "floor_rubber"), 2)) / 1e6, 1) or None,
+            "worktop_m2": round(sum(p.solid.volume for p in model.parts if p.layer == "clt_worktop")
+                                / model.cfg.get("kitchen", {}).get("clt", 60) / 1e6, 2) or None,
+            "table_top_m2": round(sum(p.solid.volume for p in model.parts if p.layer == "clt_table_top")
+                                  / model.cfg.get("kitchen", {}).get("clt", 60) / 1e6, 2) or None,
+            "fronts_m2": round(sum(p.solid.volume for p in model.parts if p.layer == "kitchen_front"
+                                   and "front" in p.name.lower()) / model.cfg.get("kitchen", {}).get("front", 19) / 1e6, 1) or None,
             "clt_gross_m2": i.get("clt_gross_m2"), "clt_m3": i.get("clt_m3")}
 
 

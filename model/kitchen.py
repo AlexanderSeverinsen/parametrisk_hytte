@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 
-from build123d import Pos, Rot
+from build123d import Align, Cylinder, Pos, Rot
 
 from .core import _pipe, box, ext_t
 
@@ -76,7 +76,8 @@ def _cookstove(m, W, z_floor, roof):
     fws = []
     for fw in cs.get("firewalls", []):
         (a0, a1), (b0, b1) = sorted(fw["x"]), sorted(fw["y"])
-        m.add(fw["name"], "firewall", box(a1 - a0, b1 - b0, fw["height"], a0, b0, zf), kind="Brannmur")
+        m.add(fw["name"], fw.get("layer", "firewall"), box(a1 - a0, b1 - b0, fw["height"], a0, b0, zf),
+              kind=fw.get("kind", "Brannmur"))
         fws.append(dict(fw, x0=a0, x1=a1, y0=b0, y1=b1))
 
     # Checks (general Norwegian rules unless the stove's documentation says otherwise)
@@ -104,7 +105,9 @@ def _cookstove(m, W, z_floor, roof):
         checks.append(("Komfyr → bakvegg (brennbar)", (W - t) - y1, rules["no_firewall"]))
     if facing != "-x":
         side_free = (m.cfg["cabin"]["length"] - t) - x1
-        checks.append(("Komfyr → gavlvegg (brennbar)", side_free, rules["to_combustible"]))
+        shielded = any(f.get("covers") == "side" and f["x0"] >= x1 - 1 for f in fws)   # side fire wall towards the gable
+        if not shielded:
+            checks.append(("Komfyr → gavlvegg (brennbar)", side_free, rules["to_combustible"]))
     else:
         checks.append(("Komfyr → frontvegg (brennbar)", y0 - t, rules["to_combustible"]))
     for label, v, lim in checks:
@@ -201,7 +204,7 @@ def _kitchen(m, z_floor):
         carcass(run["name"], run, zb0, zb1, d, [(zb0 + t, zb1) if inset else (zb0, zb1)])
         ov = kc.get("worktop_overhang", 20)
         m.panel(f"Benkeplate {run['name'].lower()}", "Kjøkken", t, run.get("worktop_u", [u0, u1])[1] - run.get("worktop_u", [u0, u1])[0],
-                d + ov, B(*run.get("worktop_u", [u0, u1]), 0, d + ov, zt - t, zt), "clt_kitchen")
+                d + ov, B(*run.get("worktop_u", [u0, u1]), 0, d + ov, zt - t, zt), kc.get("worktop_layer", "clt_kitchen"))
         m.kitchen["runs"].append(dict(run, depth=d))
     for run in kc.get("tall", []):
         d = run.get("depth", 600)
@@ -239,8 +242,59 @@ def _kitchen(m, z_floor):
         z = z_floor + kc["height"]
         if f["kind"] == "sink":
             m.add("Oppvaskkum (stål)", "kitchen_appliance", box(x1 - x0, y1 - y0, 6, x0, y0, z - 4))
+        elif f["kind"] == "hob" and f.get("burners"):
+            _gas_hob(m, f, x0, y0, x1, y1, z)
         elif f["kind"] == "hob":
             m.add("Gasskokeplate 2 bluss", "kitchen_appliance", box(x1 - x0, y1 - y0, 12, x0, y0, z))
+
+
+def _gas_hob(m, f, x0, y0, x1, y1, z):
+    """Built-in gas hob: cut-out in the worktop, body below, steel top plate on the worktop,
+    burners (ring + dark cap, sized by output), cast-iron grates (one per half) and knobs at
+    the front. `burners` = [[x, y, diameter, kW], …] relative to the hob's front-left corner."""
+    name = f.get("name", "Gasskoketopp")
+    cw, cd = f.get("cutout", [x1 - x0 - 24, y1 - y0 - 30])
+    cx0, cy0 = (x0 + x1) / 2 - cw / 2, (y0 + y1) / 2 - cd / 2
+    cut = box(cw, cd, 80, cx0, cy0, z - 70)
+    for p in m.parts:                                  # milled cut-out in the worktop
+        if p.name.startswith("Benkeplate"):
+            bb = p.solid.bounding_box()
+            if bb.min.X < cx0 + cw and bb.max.X > cx0 and bb.min.Y < cy0 + cd and bb.max.Y > cy0:
+                p.solid = p.solid - cut
+    body_h = f.get("height", 100) - 8
+    m.add(f"{name} – underdel", "kitchen_appliance", box(cw - 10, cd - 10, body_h, cx0 + 5, cy0 + 5, z - body_h))
+    m.add(f"{name} – topplate (stål)", "kitchen_appliance", box(x1 - x0, y1 - y0, 6, x0, y0, z), kind=f.get("model", ""))
+    zt = z + 6
+    for bx, by, d, kw in f["burners"]:
+        cx, cy = x0 + bx, y0 + by
+        m.add(f"{name} – brenner {kw} kW", "kitchen_appliance",
+              Pos(cx, cy, zt) * Cylinder(d / 2, 14, align=(Align.CENTER, Align.CENTER, Align.MIN)))
+        m.add(f"{name} – brennerlokk", "hob_detail",
+              Pos(cx, cy, zt + 14) * Cylinder(d * 0.36, 8, align=(Align.CENTER, Align.CENTER, Align.MIN)))
+    # Cast-iron grates: one over each half, frame + bars through the burner centres
+    g, gh, gz = 14, 12, zt + 26
+    xm = (x0 + x1) / 2
+    for gx0, gx1 in ((x0 + 12, xm - 3), (xm + 3, x1 - 12)):
+        ya, yb = y0 + 40, y1 - 12
+        bars = [box(gx1 - gx0, g, gh, gx0, ya, gz), box(gx1 - gx0, g, gh, gx0, yb - g, gz),
+                box(g, yb - ya, gh, gx0, ya, gz), box(g, yb - ya, gh, gx1 - g, ya, gz)]
+        for bx, by, d, kw in f["burners"]:
+            cx, cy = x0 + bx, y0 + by
+            if gx0 < cx < gx1:
+                bars += [box(gx1 - gx0, g, gh, gx0, cy - g / 2, gz), box(g, yb - ya, gh, cx - g / 2, ya, gz)]
+        grate = bars[0]
+        for b_ in bars[1:]:
+            grate = grate + b_
+        m.add(f"{name} – støpejernsrist", "hob_detail", grate)
+        for leg_x in (gx0, gx1 - g):                   # small feet down to the plate
+            for leg_y in (ya, yb - g):
+                m.add(f"{name} – ristfot", "hob_detail", box(g, g, gz - zt, leg_x, leg_y, zt))
+    # Knobs along the front strip
+    n = len(f["burners"])
+    for i in range(n):
+        kx = x0 + (i + 0.5) * (x1 - x0) / n
+        m.add(f"{name} – bryter", "hob_detail",
+              Pos(kx, y0 + 22, zt) * Cylinder(15, 22, align=(Align.CENTER, Align.CENTER, Align.MIN)))
 
 
 def _fridge(m, run, fr, B, u0, u1, d, t, z_floor, z_top, recess=0, inset=False, ft=19, setback=50, splits=()):

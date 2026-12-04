@@ -553,7 +553,11 @@ def floor_plan(model, path: Path):
         else:
             p.ellipse(cx_, c["y0"] + (c["y1"] - c["y0"]) * 0.42, 200, 200, stroke="#fff", sw=8)
             p.text(cx_, c["y0"] - 420, "ESSE Bakeheart", size=110, color=DIM)
-            p.text(cx_, c["y0"] - 560, "brannmur bak og mot benk", size=90, color=DIM)
+            fws = cfg.get("cookstove", {}).get("firewalls", [])
+            note = ("brannmur bak og mot benk" if any(f.get("covers") == "side" for f in fws)
+                    else "brannplate bak" if fws else "")
+            if note:
+                p.text(cx_, c["y0"] - 560, note, size=90, color=DIM)
 
     # Stair: treads, walking line and arrow pointing up
     if model.stair:

@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
-import { applyTiles, applyWood } from "./wood.js?v=1796328405";
+import { applyTiles, applyWood } from "./wood.js?v=1796419217";
 import { compass, dayIntervals, hhmm, sunAt, sunVector } from "./sun.js?v=1796156752";
-import { buildEnvironment } from "./environment.js?v=1796328405";
+import { buildEnvironment } from "./environment.js?v=1796419217";
 
 // Which design: ?design=<name> → web/model/<name>/, default the main design in web/model/
 const DESIGN = new URLSearchParams(location.search).get("design");
@@ -93,7 +93,8 @@ root.traverse((o) => {
   if (EDGED_LAYERS.has(meta.layer)) {
     o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), edgeMat));
   }
-  if (String(meta.layer).startsWith("clt") || meta.layer === "floor_boards") applyWood(o, data.finishes ?? [], data.floor);
+  if (String(meta.layer).startsWith("clt") || meta.layer === "floor_boards" || meta.layer === "kitchen_front")
+    applyWood(o, data.finishes ?? [], data.floor);
   if (meta.layer === "tiles") applyTiles(o, (meta.tile ?? data.tile ?? [150, 75]).map((v) => v / 1000));
 });
 scene.add(root);
@@ -567,6 +568,23 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
   labelRenderer.render(scene, camera);
 });
+
+// ── Fold the side panel down to just the title ──
+{
+  const panel = $("panel"), btn = $("toggle-panel");
+  const setCollapsed = (on) => {
+    panel.classList.toggle("collapsed", on);
+    btn.textContent = on ? "+" : "−";
+    btn.setAttribute("aria-expanded", String(!on));
+    btn.setAttribute("aria-label", on ? "Vis meny" : "Skjul meny");
+  };
+  try { setCollapsed(localStorage.getItem("panelCollapsed") === "1"); } catch {}
+  btn.onclick = () => {
+    const on = !panel.classList.contains("collapsed");
+    setCollapsed(on);
+    try { localStorage.setItem("panelCollapsed", on ? "1" : "0"); } catch {}
+  };
+}
 
 window.cabin = { scene, camera, controls, applyPreset, select, byLayer, env }; // for debugging
 

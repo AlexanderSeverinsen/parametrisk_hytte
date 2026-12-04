@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hytta</title>
-  <link rel="stylesheet" href="style.css?v=1796328405">
+  <link rel="stylesheet" href="style.css?v=1796419217">
   <script type="importmap">
     {
       "imports": {
@@ -19,6 +19,7 @@
 
   <aside id="panel">
     <header>
+      <button id="toggle-panel" class="panel-toggle" aria-expanded="true" aria-label="Skjul meny">−</button>
       <h1 id="title">Hytta</h1>
       <p id="subtitle" class="muted"></p>
     </header>
@@ -32,10 +33,11 @@
       <div class="presets" id="presets">
         <button data-preset="exterior" class="active">Utvendig</button>
         <button data-preset="interior">Innvendig</button>
+        <button data-preset="interior_open">Innvendig uten vegger</button>
         <button data-preset="loft">Med hems</button>
         <button data-preset="framing">Konstruksjon</button>
         <button data-preset="base">Gulv og fundament</button>
-        <button data-preset="electrical">Elektrisk</button>
+        <button data-preset="technical">Tekniske installasjoner</button>
       </div>
       <div class="tool-row">
         <button id="toggle-dims">Mål</button>
@@ -123,6 +125,6 @@
 
   <div id="loading">Laster modell…</div>
 
-  <script type="module" src="app.js?v=1796328405"></script>
+  <script type="module" src="app.js?v=1796419217"></script>
 </body>
 </html>

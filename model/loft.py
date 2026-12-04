@@ -181,6 +181,32 @@ def _storage_loft(m, W, z_floor, zw, roof):
         m.info["storage_ladder_rungs"] = n
 
 
+def _round_corners(pts, radii, n=10):
+    """Polygon (list of 2D points) with the corners at the given indices rounded (radius in mm)."""
+    out = []
+    m_ = len(pts)
+    for i, b in enumerate(pts):
+        r_ = radii.get(i)
+        if not r_:
+            out.append(b)
+            continue
+        a, c = pts[i - 1], pts[(i + 1) % m_]
+        u1 = (a[0] - b[0], a[1] - b[1]); l1 = math.hypot(*u1); u1 = (u1[0] / l1, u1[1] / l1)
+        u2 = (c[0] - b[0], c[1] - b[1]); l2 = math.hypot(*u2); u2 = (u2[0] / l2, u2[1] / l2)
+        ang = math.acos(max(-1, min(1, u1[0] * u2[0] + u1[1] * u2[1])))
+        t = min(r_ / math.tan(ang / 2), 0.45 * min(l1, l2))
+        r_ = t * math.tan(ang / 2)
+        p1 = (b[0] + u1[0] * t, b[1] + u1[1] * t)
+        p2 = (b[0] + u2[0] * t, b[1] + u2[1] * t)
+        bis = (u1[0] + u2[0], u1[1] + u2[1]); lb = math.hypot(*bis); bis = (bis[0] / lb, bis[1] / lb)
+        d = r_ / math.sin(ang / 2)
+        cx, cy = b[0] + bis[0] * d, b[1] + bis[1] * d
+        a1, a2 = math.atan2(p1[1] - cy, p1[0] - cx), math.atan2(p2[1] - cy, p2[0] - cx)
+        da = (a2 - a1 + math.pi) % (2 * math.pi) - math.pi            # shortest way round
+        out += [(cx + r_ * math.cos(a1 + da * j / n), cy + r_ * math.sin(a1 + da * j / n)) for j in range(n + 1)]
+    return out
+
+
 def stair_geom(st, z0, z1):
     """Steep stair rising towards +x, top tread edge at top_x."""
     y0, y1 = sorted(st["y"])
@@ -189,9 +215,10 @@ def stair_geom(st, z0, z1):
     r = (z1 - z0) / n
     g, td = st.get("going", 160), st.get("tread_depth", 220)
     k = r / g
-    xs = xe - (n - 1) * g                           # front of the first tread
+    land = st.get("landing", 0)                     # deeper top tread (one riser below the hems, step off sideways)
+    xs = xe - (n - 1) * g if not land else xe - land - (n - 2) * g   # front of the first tread
     x_foot = xs + td - (r + 40) / k                 # where the stringer meets the floor
-    return dict(y0=y0, y1=y1, xe=xe, n=n, r=r, g=g, td=td, k=k, xs=xs, x_foot=x_foot)
+    return dict(y0=y0, y1=y1, xe=xe, n=n, r=r, g=g, td=td, k=k, xs=xs, x_foot=x_foot, land=land)
 
 
 def _free_stair(m, z_floor):
@@ -206,6 +233,8 @@ def _free_stair(m, z_floor):
         swap = {"x0": "y0", "x1": "y1"}
         st2 = dict(st, y=st["x"], top_x=st["top_y"], direction="+x" if st["direction"] == "+y" else "-x",
                    closed_side=swap.get(st.get("closed_side")))
+        if st.get("guard"):
+            st2["guard"] = dict(st["guard"], side=swap.get(st["guard"]["side"], st["guard"]["side"]))
         n_before = len(m.parts)
         _stair(m, st2, z_floor, z1)
         plane = Plane(origin=(0, 0, 0), z_dir=(1, -1, 0))
@@ -246,10 +275,65 @@ def _stair(m, st, z0, z1):
         x_lf = xs + td + (dv - r - cv - lift) / k   # lower edge meets the floor
         x_uh = xs + td + (z1 - z0 - r - cv - lift) / k
         x_cut = xs - 30                             # plumb cut at the foot
-        pts = [(x_cut, z0), (x_lf, z0), (xe, max(z0, lower(xe)))]
+        land = gm["land"]
+        if land:
+            # under the deep top tread the lower edge runs level (`cover` below the tread)
+            xl = xs + (n - 2) * g + td
+            zl = z0 + (n - 1) * r - th - cv
+            pts = [(x_cut, z0), (x_lf, z0), (xl, min(lower(xl), zl)), (xe, zl)]
+        else:
+            pts = [(x_cut, z0), (x_lf, z0), (xe, max(z0, lower(xe)))]
         pts += [(xe, z1), (x_uh, z1)] if x_uh < xe else [(xe, upper(xe))]
         pts += [(x_cut, upper(x_cut))]
         x_uf = x_cut
+        # High stringers to hold on to (`grip` mm above the nosing line, vertically): the upper
+        # edge follows the nosings; optionally one side carries on as the guard along the stair
+        # opening on the hems (`guard`: side, from = where the opening starts, height over the hems floor)
+        gp = st.get("grip")
+        if gp:
+            top = lambda x: z0 + r + (x - xs) * k + gp
+            gd = st.get("guard") or {}
+            side_pts = {}
+            rr = st.get("round", 0)
+            if not gd:
+                # Identical stringers: grip edge from the foot up to the hems floor, ending flush with it;
+                # the bends at the foot and where the edge meets the hems floor are rounded (`round` mm)
+                x_top = xs + (z1 - z0 - r - gp) / k            # grip edge reaches hems floor level
+                xf = st.get("flush_from")                      # hems edge: from here the stringer is flush with the hems floor
+                if gm["land"]:
+                    # deep top tread: lower edge levels under it, grip edge runs into hems-floor level
+                    xl = xs + (n - 2) * g + td
+                    zl = z0 + (n - 1) * r - th - cv
+                    q = [(x_cut, z0), (x_lf, z0), (xl, min(lower(xl), zl)), (xe, zl), (xe, z1), (x_top, z1),
+                         (x_cut, top(x_cut))]
+                    corners = {1: rr, 2: rr, 5: rr, 6: rr}
+                elif xf and xf < x_top:
+                    # step up to hems-floor level exactly at the hems edge – closes the gap between
+                    # stringer and hems floor, and lines up with the edge/railing above
+                    q = [(x_cut, z0), (x_lf, z0), (xe, max(z0, lower(xe))), (xe, z1), (xf, z1), (xf, top(xf)),
+                         (x_cut, top(x_cut))]
+                    corners = {1: rr, 2: rr, 4: rr, 5: rr, 6: rr}
+                else:
+                    q = [(x_cut, z0), (x_lf, z0), (xe, max(z0, lower(xe))), (xe, z1), (x_top, z1), (x_cut, top(x_cut))]
+                    corners = {1: rr, 2: rr, 4: rr, 5: rr}
+                if rr:                                         # round the bends on both edges, top and bottom
+                    q = _round_corners(q, corners)
+                side_pts = {"y0": q, "y1": q}
+            for side in ("y0", "y1") if gd else ():
+                q = [(x_cut, z0), (x_lf, z0), (xe, max(z0, lower(xe)))]
+                if gd.get("side") == side:
+                    xg = gd["from"]
+                    zg = z1 + gd.get("height", 1000)
+                    q += [(xe, zg), (xg, zg)]
+                    if gd.get("ramp", "full") != "full":       # edge leaves the nosing line `ramp` mm before
+                        xa = xg - gd["ramp"]
+                        q += [(xa, top(xa))]
+                    # "full": one straight edge from the foot to the guard – the stringer grows
+                    # from grip height at the bottom to rail height at the top
+                else:
+                    q += [(xe, top(xe))]
+                q += [(x_cut, top(x_cut))]
+                side_pts[side] = q
     else:
         pts = [(x_uf, z0), (x_lf, z0), (xe, max(z0, upper(xe) - dv))]
         pts += [(xe, z1), (x_uh, z1)] if x_uh < xe else [(xe, upper(xe))]
@@ -262,13 +346,14 @@ def _stair(m, st, z0, z1):
             m.panel("Trappevegg (vange) mot gang", "Trapp", th, xe - x_uf, z1 - z0, xz_prism(wall, y, th),
                     "clt_joinery", net_m2=poly_area(wall) / 1e6)
             continue
-        m.panel(f"Trappevange {name}", "Trapp", th, s_len, s_depth, xz_prism(pts, y, th), "clt_joinery",
-                net_m2=poly_area(pts) / 1e6)
+        q = side_pts[side] if hs and st.get("grip") else pts
+        m.panel(f"Trappevange {name}", "Trapp", th, s_len, s_depth, xz_prism(q, y, th), "clt_joinery",
+                net_m2=poly_area(q) / 1e6)
     # Treads; with `housing` they sit in CNC-milled grooves (innfelte trinn) in both stringers
     stringers = [p for p in m.parts[n_before:] if p.name.startswith(("Trappevange", "Trappevegg"))]
     for i in range(1, n):
         fx = xs + (i - 1) * g
-        d = min(td, xe - fx)
+        d = min(td, xe - fx) if not (gm["land"] and i == n - 1) else xe - fx
         tread = box(d, y1 - y0 - 2 * th + 2 * hs, th, fx, y0 + th - hs, z0 + i * r - th)
         if hs:
             for p in stringers:

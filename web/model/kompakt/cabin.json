@@ -25,20 +25,20 @@
   "annexes_beyond_deck_m2": 2.49,
   "rooms_m2": 26.88,
   "loft_bra_m2": 0.0,
-  "loft_floor_m2": 33.03,
+  "loft_floor_m2": 32.02,
   "loft_max_h": 2014.84,
-  "loft_usable_m2": 32.87,
+  "loft_usable_m2": 31.86,
   "loft_level": 3165,
   "knee_wall_h": 1533.99,
   "stair_steps": 11,
   "stair_rise": 227.27,
-  "stair_going": 170,
-  "stair_angle": 53.2,
-  "stair_x0": 2590,
-  "tiles_m2": 2.66,
+  "stair_going": 139,
+  "stair_angle": 58.55,
+  "stair_x0": 2119,
+  "tiles_m2": 0.85,
   "solar_kwp": 0.44,
   "solar_panels": 2,
-  "clt_cuts": 32,
+  "clt_cuts": 42,
   "beam_span": 2275.0,
   "floor_span": 3033.33,
   "ridge_span": 9340.0,
@@ -50,8 +50,8 @@
   "wall_out": 103,
   "bra_m2": 72.75,
   "heated_bra_m2": 68.26,
-  "clt_m3": 69.56,
-  "clt_gross_m2": 515.34
+  "clt_m3": 70.57,
+  "clt_gross_m2": 530.21
  },
  "areas_m2": {
   "Gulv (massivtre)": 90.2,
@@ -63,7 +63,7 @@
   "48x48": 222.5,
   "48x198": 48.7,
   "90x225": 57.9,
-  "115x225": 3.3,
+  "115x225": 2.2,
   "115x315": 3.9,
   "140x140": 4.3
  },
@@ -77,9 +77,9 @@
   },
   {
    "group": "Hems",
-   "part": "Bjelke under hems (vegg ② ↔ bad)",
+   "part": "Bjelke under hems (vegg ② ↔ brystningen ved trappa)",
    "section": "115x225",
-   "length": 3300,
+   "length": 2250,
    "count": 1
   },
   {
@@ -190,22 +190,31 @@
   "door": "Dører",
   "door_hardware": "Håndtak, hengsler og knapper",
   "glass_smoke": "Røkfarget glass",
+  "floor_rubber": "Gummigulv (gang)",
   "clt_furniture": "Møbler i massivtre (øy, bokhylle, senger)",
   "furniture": "Møbler",
+  "toilet": "Toalett",
   "clt_kitchen": "Kjøkken (massivtre 60 mm)",
+  "clt_worktop": "Benkeplate (massivtre, hvit voks + TopOil)",
+  "clt_table_top": "Spisebordplate (massivtre, sort voks + TopOil)",
   "kitchen_front": "Kjøkkenfronter",
   "kitchen_appliance": "Vask, kokeplate, beslag",
+  "hob_detail": "Gasstopp: støpejernsrister og brennerlokk",
   "fridge": "Kjøleskap",
   "tiles": "Fliser (pariserfliser)",
   "cookstove": "Vedkomfyr",
   "cookstove_hob": "Komfyr: kokeplate og beslag",
   "floor_plate": "Gulvplate (ubrennbar)",
   "firewall": "Brannmur",
+  "firewall_plate": "Brannplate (sort, ventilert)",
   "heater": "Dieselvarmer (kasse, eksos)",
   "heater_unit": "Varmeenhet",
   "heater_vent": "Varmluft/returluft",
   "heater_tank": "Dieseltank",
   "heater_inside": "Styring (termostat, modem, DC-DC)",
+  "water": "Vann (tank, pumpe, rør)",
+  "biomottak": "Avløp og biomottak",
+  "drain_grey": "Gråvann (avløp og renseanlegg)",
   "sauna_lining": "Innerkledning og himling sauna",
   "stove": "Badstuovn",
   "chimney": "Pipe",
@@ -214,9 +223,13 @@
   "cable": "Kabler",
   "cable_pos": "Kabler (pluss)",
   "lighting": "Lys (spotter)",
+  "air_heater": "Solventilator (ramme)",
+  "air_heater_glass": "Solventilator (solfanger og solcelle)",
+  "air_vent": "Ventilasjonskanal og innerventil",
   "deck": "Terrassedekke",
   "railing": "Rekkverk og trapp",
   "terrain": "Planert terreng",
+  "firewood": "Ved",
   "generator": "Aggregat"
  },
  "presets": {
@@ -232,18 +245,23 @@
    "clt_interior",
    "clt_joinery",
    "clt_kitchen",
+   "clt_table_top",
    "clt_wall",
+   "clt_worktop",
    "cookstove",
    "cookstove_hob",
    "deck",
    "door",
    "door_frame",
    "door_hardware",
+   "drain_grey",
    "electrical",
    "firewall",
+   "firewall_plate",
    "firewood",
    "floor_boards",
    "floor_plate",
+   "floor_rubber",
    "foundation",
    "fridge",
    "furniture",
@@ -256,6 +274,7 @@
    "heater_tank",
    "heater_unit",
    "heater_vent",
+   "hob_detail",
    "kitchen_appliance",
    "kitchen_front",
    "lighting",
@@ -285,18 +304,23 @@
    "clt_joinery",
    "clt_kitchen",
    "clt_loft",
+   "clt_table_top",
    "clt_wall",
+   "clt_worktop",
    "cookstove",
    "cookstove_hob",
    "deck",
    "door",
    "door_frame",
    "door_hardware",
+   "drain_grey",
    "electrical",
    "firewall",
+   "firewall_plate",
    "firewood",
    "floor_boards",
    "floor_plate",
+   "floor_rubber",
    "foundation",
    "fridge",
    "furniture",
@@ -309,6 +333,7 @@
    "heater_tank",
    "heater_unit",
    "heater_vent",
+   "hob_detail",
    "kitchen_appliance",
    "kitchen_front",
    "lighting",
@@ -343,26 +368,102 @@
    "foundation",
    "glulam"
   ],
-  "electrical": [
+  "technical": [
+   "air_heater",
+   "air_heater_glass",
+   "air_vent",
+   "biomottak",
    "cable",
    "cable_pos",
+   "chimney",
    "clt_floor",
    "clt_interior",
    "clt_loft",
    "clt_roof",
    "clt_wall",
+   "cookstove",
+   "cookstove_hob",
    "deck",
+   "drain_grey",
    "electrical",
    "foundation",
+   "fridge",
    "generator",
+   "heater",
+   "heater_inside",
+   "heater_tank",
+   "heater_unit",
+   "heater_vent",
+   "hob_detail",
+   "kitchen_appliance",
    "lighting",
    "solar",
    "solar_equipment",
-   "solar_mount"
+   "solar_mount",
+   "toilet",
+   "water"
+  ],
+  "interior_open": [
+   "air_vent",
+   "biomottak",
+   "cable",
+   "cable_pos",
+   "chimney",
+   "clt_floor",
+   "clt_furniture",
+   "clt_interior",
+   "clt_joinery",
+   "clt_kitchen",
+   "clt_table_top",
+   "clt_wall",
+   "clt_worktop",
+   "cookstove",
+   "cookstove_hob",
+   "deck",
+   "door",
+   "door_frame",
+   "door_hardware",
+   "drain_grey",
+   "electrical",
+   "firewall",
+   "firewall_plate",
+   "firewood",
+   "floor_boards",
+   "floor_plate",
+   "floor_rubber",
+   "foundation",
+   "fridge",
+   "furniture",
+   "generator",
+   "glass",
+   "glass_smoke",
+   "glulam",
+   "heater",
+   "heater_inside",
+   "heater_tank",
+   "heater_unit",
+   "heater_vent",
+   "hob_detail",
+   "kitchen_appliance",
+   "kitchen_front",
+   "lighting",
+   "railing",
+   "sauna_lining",
+   "sauna_vent",
+   "shower",
+   "shower_detail",
+   "solar_equipment",
+   "stove",
+   "terrain",
+   "textile",
+   "tiles",
+   "toilet",
+   "water",
+   "window_frame"
   ]
  },
  "ghosts": {
-  "electrical": [
+  "technical": [
    "clt_floor",
    "clt_interior",
    "clt_loft",
@@ -370,6 +471,17 @@
    "clt_wall",
    "deck",
    "foundation"
+  ],
+  "interior_open": [
+   "clt_interior",
+   "clt_wall",
+   "door",
+   "door_frame",
+   "door_hardware",
+   "glass",
+   "glass_smoke",
+   "glulam",
+   "window_frame"
   ]
  },
  "groups": [
@@ -423,6 +535,7 @@
    "Interiør",
    [
     "floor_boards",
+    "floor_rubber",
     "clt_furniture",
     "textile",
     "furniture"
@@ -440,8 +553,11 @@
    "Kjøkken",
    [
     "clt_kitchen",
+    "clt_worktop",
+    "clt_table_top",
     "kitchen_front",
     "kitchen_appliance",
+    "hob_detail",
     "fridge",
     "tiles"
    ]
@@ -453,6 +569,7 @@
     "cookstove_hob",
     "floor_plate",
     "firewall",
+    "firewall_plate",
     "heater",
     "heater_unit",
     "heater_vent",
@@ -464,7 +581,8 @@
    "Vann og avløp",
    [
     "water",
-    "biomottak"
+    "biomottak",
+    "drain_grey"
    ]
   ],
   [
@@ -741,6 +859,255 @@
  ],
  "products": [
   {
+   "name": "Dekorvoks 3186 Snø matt (grunnstrøk på benkeplata)",
+   "supplier": "Osmo",
+   "category": "Kjøkken",
+   "variant": "Dekorvoks Intensiv 3186 Snø matt, 0,125–0,375 l",
+   "url": "https://www.osmonorge.no/dekorvoks",
+   "unit": "m² benkeplate",
+   "quantity": "worktop_m2",
+   "notes": [
+    "ETT tynt strøk på ubehandlet, slipt massivtre – gir et hvitt slør der treets struktur fortsatt synes",
+    "La tørke helt (se boksen) før TopOil; slip lett med fint papir/pad mellom strøkene",
+    "Prøv på en bit av samme massivtre først – tonen avhenger av treslaget"
+   ],
+   "qty": 1.5,
+   "cost": null
+  },
+  {
+   "name": "TopOil (topplag på benkeplata)",
+   "supplier": "Osmo",
+   "category": "Kjøkken",
+   "variant": "TopOil 3058 Matt (fargeløs) – beholder den hvite tonen",
+   "url": "https://www.osmonorge.no/topoil",
+   "unit": "m² benkeplate",
+   "quantity": "worktop_m2",
+   "notes": [
+    "Hardvoksolje for benkeplater og bord – tåler vann, vin, kaffe og fett; godkjent for kontakt med mat (sjekk boksen)",
+    "To tynne strøk over Dekorvoksen; oppfriskes ved behov uten sliping",
+    "Benkeplata er ca. 1,5 m² (uten utsparingene): en liten boks (0,5 l) holder godt til to strøk – sjekk dekningen på boksen",
+    "Kantene rundt utsparingene for gasstopp og vask behandles ekstra godt (endeved trekker vann)"
+   ],
+   "qty": 1.5,
+   "cost": null
+  },
+  {
+   "name": "Dekorvoks Transparent 3169 Sort (spisebordplata)",
+   "supplier": "Osmo",
+   "category": "Kjøkken",
+   "variant": "Dekorvoks Transparent 3169 Sort, 0,375 l",
+   "url": "https://www.osmonorge.no/dekorvoks",
+   "unit": "m² bordplate",
+   "quantity": "table_top_m2",
+   "notes": [
+    "1–2 tynne strøk på slipt, ubehandlet massivtre – transparent: granas årringer synes gjennom det sorte",
+    "Gran trekker ujevnt (vårveden suger mer) – gir kontrastrik, litt flammet farge; prøv på en bit av samme massivtre først",
+    "La tørke helt før TopOil (samme som på benkeplata)"
+   ],
+   "qty": 2.2,
+   "cost": null
+  },
+  {
+   "name": "TopOil (topplag på spisebordplata)",
+   "supplier": "Osmo",
+   "category": "Kjøkken",
+   "variant": "TopOil 3058 Matt (fargeløs) – samme som på benkeplata; holder det sorte matt",
+   "url": "https://www.osmonorge.no/topoil",
+   "unit": "m² bordplate",
+   "quantity": "table_top_m2",
+   "notes": [
+    "To tynne strøk over Dekorvoksen – beskytter mot vann, vin, kaffe og fett; oppfriskes uten sliping",
+    "Gir ingen hard lakkfilm: gran er mykt, så bulker og riper kan komme – på sort synes de som lysere merker",
+    "Bordplata er ca. 2,2 m² (topp) + kanter: deles med boksen til benkeplata (0,5 l holder til begge, to strøk – sjekk dekningen)"
+   ],
+   "qty": 2.2,
+   "cost": null
+  },
+  {
+   "name": "Liebherr Re 1400 Pure kjøleskap 125 l",
+   "supplier": "Hyttetorget",
+   "category": "Kjøkken",
+   "variant": "RE 1400-20, frittstående benkemodell 850 × 550 × 607 mm, stilt inn i høyskapet i arbeidshøyde",
+   "url": "https://www.hyttetorget.no/liebherr-re1400",
+   "unit": "stk",
+   "quantity": "fridge",
+   "notes": [
+    "Strøm: ca. 90 kWh/år – Hyttetorget målte ca. 250 Wh/døgn; 230 V via inverteren",
+    "Klimaklasse SN-T (10–43 °C): virker ikke som det skal under 10 °C – slås av når hytta står kald",
+    "Frittstående modell i skap: åpen luftspalte bak (60 mm), tilluft i sokkelen og avtrekk i toppen av skapet – sjekk Liebherrs krav i bruksanvisningen",
+    "Fronten står i flukt med skapkanten så kjøleskapsdøra kan åpnes; vendbar dørhengsling – samme side som skapdøra",
+    "Utgående vare (lagertømming) – samme garanti"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "RørosHetta Diskret Sense 60",
+   "supplier": "RørosHetta",
+   "category": "Kjøkken",
+   "variant": "403837 – innbygging i overskap (54 cm), børstet stål eller valgfri farge",
+   "url": "https://roroshetta.no/produkt/diskret-sense/",
+   "unit": "stk",
+   "quantity": "toilet",
+   "notes": [
+    "Bunnplate 540 × 300, innbygging 498 bred, motorboks 360 × 278 × 255 mm; monteres i skap med bunnplate (min. ≈ 300 mm dypt)",
+    "177/275/377/477 m³/t (boost 587), 36–58 dB(A); sensorstyrt start/stopp og hastighet; LED 2700–5000 K",
+    "Minst 65 cm over gasstopp – underkant overskap 1,6 m (70 cm over toppen)",
+    "Resirkulasjon: Monoblockfilter Sense 8521 (kullfilter). Avtrekk ut: Ø150 bakover gjennom veggen og langs taket på badet til gavlen – da trengs tilluftsventil pga. ESSE",
+    "Pris fra kr 12 705 (avhenger av overflate)"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Victron SmartShunt 500A",
+   "supplier": "Sparelys",
+   "category": "Energi",
+   "variant": "500A/50mV, Bluetooth (VictronConnect), VE.Direct",
+   "url": "https://www.sparelys.no/victron-smartshunt-500a",
+   "price": 1243,
+   "unit": "stk",
+   "quantity": "solar_package",
+   "notes": [
+    "Batterimåler: viser ladenivå (%), strøm inn/ut, gjenværende tid og historikk på mobilen via Bluetooth (10–15 m rekkevidde)",
+    "Kobles på minussiden: batteriminus → BATTERY MINUS; alt annet (Lynx) → SYSTEM MINUS; tynn målekabel med 1 A sikring til batteri +",
+    "46 × 120 × 54 mm, M10-bolter, < 1 mA egenforbruk, IP21 (tørt sted – el-skapet i boden)",
+    "Sett batterikapasitet 400 Ah (2 × 200 Ah) i appen; temperaturføler kan kjøpes til"
+   ],
+   "qty": 1,
+   "cost": 1200
+  },
+  {
+   "name": "Sunwind AirPlus 100 – solventilator",
+   "supplier": "Sunwind",
+   "category": "Ventilasjon",
+   "variant": "Solfanger med solcelledrevet vifte (6 W), Ø110 kanal",
+   "unit": "stk",
+   "quantity": "air_heaters",
+   "notes": [
+    "På sørgavlen ved rom 3; blåser soloppvarmet uteluft inn – holder hytta tørr når den står tom",
+    "Ingen tilkobling til el-anlegget (egen solcelle driver viften)",
+    "Avtrekksventil høyt på nordgavlen gir gjennomtrekk sør → nord; kan stenges om vinteren"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Koketopp 4 bluss med støpejernrist",
+   "supplier": "Hyttetorget (Vera)",
+   "category": "Kjøkken",
+   "variant": "Varenr. 405080 – nedfelt i benkeplata",
+   "url": "https://www.hyttetorget.no/koketopp-4-bluss-med-stopejern-rist",
+   "unit": "stk",
+   "quantity": "toilet",
+   "notes": [
+    "584 × 510 × 100 mm, nedfellingsmål 560 × 480 mm (sjekk hvilken vei i bruksanvisningen), 15 kg",
+    "Wokbrenner 3,4 kW, 2 × 1,8 kW og 1 × 1,0 kW (til sammen ≈ 8 kW); støpejernsrister; tennsikring",
+    "Elektrisk tenning med 230 V-støpsel – stikkontakt i benkeskapet under (inverteren må stå på for å tenne)",
+    "Brennerplassering i modellen er antatt; gasstype/trykk (mbar) og avstander står i bruksanvisningen"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Vannsystem: Seaflo sensorpumpe 12V + vannbeholder 60 l (uten varmtvann)",
+   "supplier": "Hyttetorget",
+   "category": "Bad",
+   "variant": "Komponenter fra «Vannsystem 12V – Sensor pumpe», uten gassvannvarmer",
+   "url": "https://www.hyttetorget.no/seaflo-12v-sensor-pumpe",
+   "unit": "sett",
+   "quantity": "toilet",
+   "notes": [
+    "Seaflo sensorpumpe 12V: 90 W (≈ 7,5 A mens den går), 13,2 l/min, 4,8 bar, maks sugehøyde 1,8 m – ingen trykktank nødvendig",
+    "60 l vannbeholder godkjent for drikkevann; vannet bæres inn; partikkelfilter anbefales",
+    "PEX 15 mm med klikk-koblinger; kaldt vann til kjøkkenkran, servant og kverntoalett",
+    "Tømmeventil på laveste punkt – alt tømmes før frost (uisolert hytte)"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Seaflo vannsparende kverntoalett 230V",
+   "supplier": "Hyttetorget",
+   "category": "Bad",
+   "variant": "Porselen, kvern og pumpe innebygd, 0,3–2,5 l per spyling",
+   "url": "https://www.hyttetorget.no/seaflo-hyttetoalett-230v",
+   "unit": "stk",
+   "quantity": "toilet",
+   "notes": [
+    "Pumper avfallet i 40 mm rør til biomottaket ute (ikke fall nødvendig, maks ca. 3 m høydeforskjell)",
+    "230V-versjonen på egen kurs via inverteren (12V-versjonen trekker 20 A mens kverna går)",
+    "Mål 440 × 360 × 475 mm (H × B × D), 18 kg"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Biomottak Komfort dobbel – vanntoalett",
+   "supplier": "Hyttetorget",
+   "category": "Bad",
+   "variant": "2 × 50 l kompostbeholdere, 1040 × 600 × 400 mm",
+   "url": "https://www.hyttetorget.no/bio-mottak-komfort-vanntoalett",
+   "unit": "stk",
+   "quantity": "toilet",
+   "notes": [
+    "Står ute like utenfor terrassekanten mot nord, skjermet; ingen strøm nødvendig",
+    "Overskuddsvæske: infiltrasjon i grunnen – avklar med kommunen"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Vera Compact Mini – gråvannsrenseanlegg",
+   "supplier": "Hyttetorget",
+   "category": "Bad",
+   "variant": "Ø60 × 100 cm, Filtralite, 5 m drensslange",
+   "url": "https://www.hyttetorget.no/vera-compact-mini",
+   "unit": "stk",
+   "quantity": "toilet",
+   "notes": [
+    "Gråvann fra kjøkkenvask og servant (ikke toalett); graves ned UTENFOR hytta med lokket i terrengnivå – under hytta blir det dypere tele og ingen tilgang til filterposen",
+    "Varmekabel-kit langs avløpsrøret anbefales (15 W/m, termostat) – kun på når hytta brukes om vinteren",
+    "Avklar utslipp av gråvann med Karlsøy kommune"
+   ],
+   "qty": 1,
+   "cost": null
+  },
+  {
+   "name": "Gummigulv Artigo Uni Gaia Silky Matt",
+   "supplier": "Polyflor Norge",
+   "category": "Interiør",
+   "variant": "U26/M Steel – i gangen",
+   "url": "https://polyflor.no/produkt/artigo-uni-gaia-silky-matt/",
+   "unit": "m²",
+   "quantity": "rubber_floor_m2",
+   "notes": [
+    "Gummigulv i gangen ved inngangen – tåler vann, snø og sand fra sko; varmt og stille å gå på",
+    "Limes helt ned direkte på massivtregulvet – underlaget må være tørt, plant og støvfritt (sjekk leggeanvisning og fuktkrav for massivtre)",
+    "Legg til ca. 10 % for kapp; overgangslist mot massivtregulvet ved baddørkarmen/garderoben og mot stua"
+   ],
+   "qty": 3.3,
+   "cost": null
+  },
+  {
+   "name": "Dekorvoks Transparent 3131 Grønn",
+   "supplier": "Osmo",
+   "category": "Interiør",
+   "variant": "Transparent, 0,75 l – på frontene til kjøkken, spisebord og skyvedørene i garderoben",
+   "url": "https://www.osmonorge.no/innendors",
+   "unit": "m² fronter",
+   "quantity": "fronts_m2",
+   "notes": [
+    "Transparent farget voks/olje: treets struktur skinner gjennom, gir en grønnlig tone",
+    "Krever fronter i ubehandlet tre (f.eks. bjørkefinér eller heltre) – ikke lakkerte/foliefronter",
+    "To tynne strøk; rekker ca. 24 m² per liter per strøk (sjekk Osmos datablad) – ca. 9 m² × 2 strøk ≈ 0,8 l → kjøp 2 × 0,75 l",
+    "Prøv på en bit av samme frontmateriale først – fargen avhenger av treslaget",
+    "Massivtrekantene rundt frontene behandles som resten av massivtreet (ikke grønne)"
+   ],
+   "qty": 9.8,
+   "cost": null
+  },
+  {
    "name": "Takbord 28×220, Royal impregnert",
    "supplier": "Norsk Limtre",
    "category": "Tak",
@@ -886,7 +1253,7 @@
     "Pris beregnes på brutto areal (inkl. utsparinger for vinduer og dører)",
     "Synlig overflate fra fabrikk maks 3150 mm bred, slipt med 80 korning"
    ],
-   "qty": 515.3,
+   "qty": 530.2,
    "cost": null
   }
  ],
@@ -1440,10 +1807,19 @@
    "name": "Badvegg sør",
    "kind": "Innervegg",
    "thickness": 80,
-   "length": 3680,
-   "width": 2400,
-   "gross_m2": 8.83,
-   "net_m2": 8.83
+   "length": 2400,
+   "width": 2270,
+   "gross_m2": 5.45,
+   "net_m2": 5.45
+  },
+  {
+   "name": "Høy vegg mot stua – nedre del (badveggen forlenget)",
+   "kind": "Innervegg",
+   "thickness": 80,
+   "length": 2400,
+   "width": 2360,
+   "gross_m2": 5.66,
+   "net_m2": 5.66
   },
   {
    "name": "Badvegg nord",
@@ -1452,7 +1828,7 @@
    "length": 3680,
    "width": 2400,
    "gross_m2": 8.83,
-   "net_m2": 8.83
+   "net_m2": 7.15
   },
   {
    "name": "Badvegg vest",
@@ -1491,13 +1867,13 @@
    "net_m2": 1.75
   },
   {
-   "name": "Hemsgulv foran (på langs, gavl–gavl)",
+   "name": "Hemsgulv foran (på langs, gavl–gavl) – ett element med frest trappeåpning",
    "kind": "Hemsgulv",
    "thickness": 100,
    "length": 9180,
    "width": 1760,
    "gross_m2": 16.16,
-   "net_m2": 15.74
+   "net_m2": 14.73
   },
   {
    "name": "Hemsgulv foran i hemsrom A (over rom 3, spenner sørgavl ↔ vegg ②)",
@@ -1516,6 +1892,15 @@
    "width": 1580,
    "gross_m2": 14.5,
    "net_m2": 14.5
+  },
+  {
+   "name": "Høy vegg mot stua – øvre del",
+   "kind": "Knevegg",
+   "thickness": 80,
+   "length": 2360,
+   "width": 1556,
+   "gross_m2": 3.67,
+   "net_m2": 3.67
   },
   {
    "name": "Knevegg over garderoben",
@@ -1557,109 +1942,109 @@
    "name": "Trappevange venstre",
    "kind": "Trapp",
    "thickness": 60,
-   "length": 3040,
-   "width": 260,
+   "length": 3013,
+   "width": 261,
    "gross_m2": 0.79,
-   "net_m2": 0.73
+   "net_m2": 1.05
   },
   {
    "name": "Trappevange høyre",
    "kind": "Trapp",
    "thickness": 60,
-   "length": 3040,
-   "width": 260,
+   "length": 3013,
+   "width": 261,
    "gross_m2": 0.79,
-   "net_m2": 0.73
+   "net_m2": 1.05
   },
   {
    "name": "Trappetrinn 1",
    "kind": "Trapp",
    "thickness": 60,
-   "length": 610,
+   "length": 760,
    "width": 220,
-   "gross_m2": 0.13,
-   "net_m2": 0.13
+   "gross_m2": 0.17,
+   "net_m2": 0.17
   },
   {
    "name": "Trappetrinn 2",
    "kind": "Trapp",
    "thickness": 60,
-   "length": 610,
+   "length": 760,
    "width": 220,
-   "gross_m2": 0.13,
-   "net_m2": 0.13
+   "gross_m2": 0.17,
+   "net_m2": 0.17
   },
   {
    "name": "Trappetrinn 3",
    "kind": "Trapp",
    "thickness": 60,
-   "length": 610,
+   "length": 760,
    "width": 220,
-   "gross_m2": 0.13,
-   "net_m2": 0.13
+   "gross_m2": 0.17,
+   "net_m2": 0.17
   },
   {
    "name": "Trappetrinn 4",
    "kind": "Trapp",
    "thickness": 60,
-   "length": 610,
+   "length": 760,
    "width": 220,
-   "gross_m2": 0.13,
-   "net_m2": 0.13
+   "gross_m2": 0.17,
+   "net_m2": 0.17
   },
   {
    "name": "Trappetrinn 5",
    "kind": "Trapp",
    "thickness": 60,
-   "length": 610,
+   "length": 760,
    "width": 220,
-   "gross_m2": 0.13,
-   "net_m2": 0.13
+   "gross_m2": 0.17,
+   "net_m2": 0.17
   },
   {
    "name": "Trappetrinn 6",
    "kind": "Trapp",
    "thickness": 60,
-   "length": 610,
+   "length": 760,
    "width": 220,
-   "gross_m2": 0.13,
-   "net_m2": 0.13
+   "gross_m2": 0.17,
+   "net_m2": 0.17
   },
   {
    "name": "Trappetrinn 7",
    "kind": "Trapp",
    "thickness": 60,
-   "length": 610,
+   "length": 760,
    "width": 220,
-   "gross_m2": 0.13,
-   "net_m2": 0.13
+   "gross_m2": 0.17,
+   "net_m2": 0.17
   },
   {
    "name": "Trappetrinn 8",
    "kind": "Trapp",
    "thickness": 60,
-   "length": 610,
+   "length": 760,
    "width": 220,
-   "gross_m2": 0.13,
-   "net_m2": 0.13
+   "gross_m2": 0.17,
+   "net_m2": 0.17
   },
   {
    "name": "Trappetrinn 9",
    "kind": "Trapp",
    "thickness": 60,
-   "length": 610,
+   "length": 760,
    "width": 220,
-   "gross_m2": 0.13,
-   "net_m2": 0.13
+   "gross_m2": 0.17,
+   "net_m2": 0.17
   },
   {
    "name": "Trappetrinn 10",
    "kind": "Trapp",
    "thickness": 60,
-   "length": 610,
-   "width": 170,
-   "gross_m2": 0.1,
-   "net_m2": 0.1
+   "length": 760,
+   "width": 400,
+   "gross_m2": 0.3,
+   "net_m2": 0.3
   },
   {
    "name": "Benk mot badet side 1",
@@ -1701,19 +2086,19 @@
    "name": "Benk mot badet bunn",
    "kind": "Kjøkken",
    "thickness": 60,
-   "length": 1930,
+   "length": 2180,
    "width": 600,
-   "gross_m2": 1.16,
-   "net_m2": 1.16
+   "gross_m2": 1.31,
+   "net_m2": 1.31
   },
   {
    "name": "Benkeplate benk mot badet",
    "kind": "Kjøkken",
    "thickness": 60,
-   "length": 1930,
+   "length": 2830,
    "width": 620,
-   "gross_m2": 1.2,
-   "net_m2": 1.2
+   "gross_m2": 1.75,
+   "net_m2": 1.75
   },
   {
    "name": "Høyskap hylle",
@@ -1770,13 +2155,193 @@
    "net_m2": 0.49
   },
   {
-   "name": "Kjøkkenhylle 1",
+   "name": "Overskap side 1",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 500,
+   "width": 320,
+   "gross_m2": 0.16,
+   "net_m2": 0.16
+  },
+  {
+   "name": "Overskap side 2",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 500,
+   "width": 320,
+   "gross_m2": 0.16,
+   "net_m2": 0.16
+  },
+  {
+   "name": "Overskap side 3",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 500,
+   "width": 320,
+   "gross_m2": 0.16,
+   "net_m2": 0.16
+  },
+  {
+   "name": "Overskap side 4",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 500,
+   "width": 320,
+   "gross_m2": 0.16,
+   "net_m2": 0.16
+  },
+  {
+   "name": "Overskap bunn",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 1968,
+   "width": 320,
+   "gross_m2": 0.63,
+   "net_m2": 0.63
+  },
+  {
+   "name": "Overskap topp",
+   "kind": "Kjøkken",
+   "thickness": 60,
+   "length": 1968,
+   "width": 320,
+   "gross_m2": 0.63,
+   "net_m2": 0.63
+  },
+  {
+   "name": "Vedhylle i benken – sokkel 1",
    "kind": "Innredning",
    "thickness": 60,
-   "length": 1930,
-   "width": 250,
-   "gross_m2": 0.48,
-   "net_m2": 0.48
+   "length": 600,
+   "width": 100,
+   "gross_m2": 0.06,
+   "net_m2": 0.06
+  },
+  {
+   "name": "Vedhylle i benken – sokkel 2",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 600,
+   "width": 100,
+   "gross_m2": 0.06,
+   "net_m2": 0.06
+  },
+  {
+   "name": "Vedhylle i benken – side 1",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Vedhylle i benken – side 2",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 740,
+   "width": 600,
+   "gross_m2": 0.44,
+   "net_m2": 0.44
+  },
+  {
+   "name": "Vedhylle i benken – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 600,
+   "width": 530,
+   "gross_m2": 0.32,
+   "net_m2": 0.32
+  },
+  {
+   "name": "Vedhylle i benken – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 600,
+   "width": 530,
+   "gross_m2": 0.32,
+   "net_m2": 0.32
+  },
+  {
+   "name": "Vedhylle i benken – hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 600,
+   "width": 530,
+   "gross_m2": 0.32,
+   "net_m2": 0.32
+  },
+  {
+   "name": "Spisebord – bordplate",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 2400,
+   "width": 900,
+   "gross_m2": 2.16,
+   "net_m2": 2.16
+  },
+  {
+   "name": "Spisebord – skap vest innervange",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 900,
+   "width": 590,
+   "gross_m2": 0.53,
+   "net_m2": 0.53
+  },
+  {
+   "name": "Spisebord – skap vest side",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 590,
+   "width": 350,
+   "gross_m2": 0.21,
+   "net_m2": 0.21
+  },
+  {
+   "name": "Spisebord – skap vest side",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 590,
+   "width": 350,
+   "gross_m2": 0.21,
+   "net_m2": 0.21
+  },
+  {
+   "name": "Spisebord – skap vest midtvange",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 590,
+   "width": 290,
+   "gross_m2": 0.17,
+   "net_m2": 0.17
+  },
+  {
+   "name": "Spisebord – skap vest bunn",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 900,
+   "width": 290,
+   "gross_m2": 0.26,
+   "net_m2": 0.26
+  },
+  {
+   "name": "Spisebord – skap vest hylle",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 900,
+   "width": 268,
+   "gross_m2": 0.24,
+   "net_m2": 0.24
+  },
+  {
+   "name": "Spisebord – endevange øst",
+   "kind": "Innredning",
+   "thickness": 60,
+   "length": 820,
+   "width": 690,
+   "gross_m2": 0.57,
+   "net_m2": 0.57
   }
  ],
  "colors": {
@@ -1820,8 +2385,14 @@
   "cookstove": "#3e4144",
   "cookstove_hob": "#b8b8b4",
   "firewall": "#b9b4ab",
+  "firewall_plate": "#1e1e1f",
+  "floor_rubber": "#b1c5c6",
+  "drain_grey": "#8c8f93",
+  "hob_detail": "#232323",
   "clt_kitchen": "#e9cf9e",
-  "kitchen_front": "#d9d5cc",
+  "clt_table_top": "#2a2724",
+  "clt_worktop": "#efe8d8",
+  "kitchen_front": "#93a275",
   "kitchen_appliance": "#9fa3a6",
   "floor_plate": "#7b7f82",
   "heater_unit": "#3a3a3a",

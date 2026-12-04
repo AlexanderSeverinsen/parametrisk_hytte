@@ -3,7 +3,9 @@
 //    layers with thin glue lines), from the element's thickness direction;
 //  • spruce face texture (lamellas, growth rings, knots) on every CLT face –
 //    untreated by default, or white wax (Osmo Dekorvoks 3111 Hvit) / light oil
-//    where an interior finish region applies.
+//    where an interior finish region applies;
+//  • stained fronts (layer kitchen_front): wood grain under a transparent coloured wax
+//    (e.g. Osmo Dekorvoks Transparent 3131 Grønn) – the layer colour tints the grain.
 // Everything is computed in the shader from world position: no UVs or images.
 
 import * as THREE from "three";
@@ -73,6 +75,9 @@ const GLSL_NOISE = /* glsl */ `
 export function applyWood(mesh, finishes, floor = null) {
   const m = mesh.userData;
   const boards = m.layer === "floor_boards";
+  const front = m.layer === "kitchen_front";
+  const whitened = m.layer === "clt_worktop";        // white transparent wax (Osmo Dekorvoks 3186) under TopOil
+  const blackened = m.layer === "clt_table_top";     // black transparent wax (Osmo Dekorvoks 3169) under TopOil
   const regions = finishes.filter((f) => f.layers.includes(m.layer)).slice(0, MAX_REGIONS);
   const hasPanel = Array.isArray(m.pn);
 
@@ -92,6 +97,9 @@ export function applyWood(mesh, finishes, floor = null) {
     uPlankW: { value: boards ? (floor?.board ?? 95) / 1000 : 0.16 },
     uBoards: { value: boards ? 1 : 0 },
     uAlongX: { value: boards && (floor?.direction ?? "x") === "x" ? 1 : 0 },
+    uFront: { value: front ? 1 : 0 },
+    uWhite: { value: whitened ? 1 : 0 },
+    uBlack: { value: blackened ? 1 : 0 },
   };
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
@@ -104,7 +112,7 @@ export function applyWood(mesh, finishes, floor = null) {
         varying vec3 vWPos; varying vec3 vWNrm;
         uniform float uHasPanel; uniform vec3 uPanelN; uniform vec3 uPanelO; uniform float uThick; uniform float uLayers;
         uniform int uRegionCount; uniform vec3 uRMin[${MAX_REGIONS}]; uniform vec3 uRMax[${MAX_REGIONS}];
-        uniform int uRType[${MAX_REGIONS}]; uniform vec3 uBase; uniform float uAlongX;
+        uniform int uRType[${MAX_REGIONS}]; uniform vec3 uBase; uniform float uAlongX; uniform float uFront; uniform float uWhite; uniform float uBlack;
         ${GLSL_NOISE}`)
       .replace("#include <color_fragment>", `#include <color_fragment>
         vec3 N = normalize(cross(dFdx(vWPos), dFdy(vWPos)));   // flat face normal (GLB has no normals)
@@ -117,6 +125,12 @@ export function applyWood(mesh, finishes, floor = null) {
         if (uAlongX > 0.5 && !vertical) { uu = vWPos.z; vv = vWPos.x; }   // boards run along x
         vec3 wood = spruce(uu, vv);
         col = wood;                                      // untreated spruce everywhere by default
+        if (uWhite > 0.5) col = mix(wood, vec3(0.96, 0.95, 0.92), 0.55);   // white wax, the grain shows through
+        if (uBlack > 0.5) col = mix(wood, vec3(0.05, 0.05, 0.05), 0.82);   // black transparent wax, faint grain
+        if (uFront > 0.5) {                              // transparent coloured wax: the grain shows through
+          float l = dot(wood, vec3(0.30, 0.59, 0.11));
+          col = uBase * (0.45 + 0.85 * l);
+        }
         // ── interior finish on wall faces turned into a region
         if (vertical) {
           for (int i = 0; i < ${MAX_REGIONS}; i++) {
@@ -145,7 +159,7 @@ export function applyWood(mesh, finishes, floor = null) {
         }
         diffuseColor.rgb = col;`);
   };
-  mat.customProgramCacheKey = () => "wood-" + regions.map((r) => r.type).join(",") + (hasPanel ? "-p" : "") + (boards ? "-b" : "");
+  mat.customProgramCacheKey = () => "wood-" + regions.map((r) => r.type).join(",") + (hasPanel ? "-p" : "") + (boards ? "-b" : "") + (front ? "-f" : "") + (whitened ? "-w" : "");
   mesh.material = mat;
 }
 

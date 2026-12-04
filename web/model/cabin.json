@@ -220,6 +220,8 @@
   "interior": [
    "air_vent",
    "biomottak",
+   "cable",
+   "cable_pos",
    "chimney",
    "clt_floor",
    "clt_furniture",
@@ -233,13 +235,16 @@
    "door",
    "door_frame",
    "door_hardware",
+   "electrical",
    "firewall",
+   "firewall_plate",
    "firewood",
    "floor_boards",
    "floor_plate",
    "foundation",
    "fridge",
    "furniture",
+   "generator",
    "glass",
    "glass_smoke",
    "glulam",
@@ -250,6 +255,7 @@
    "heater_vent",
    "kitchen_appliance",
    "kitchen_front",
+   "lighting",
    "railing",
    "sauna_lining",
    "sauna_vent",
@@ -267,6 +273,8 @@
   "loft": [
    "air_vent",
    "biomottak",
+   "cable",
+   "cable_pos",
    "chimney",
    "clt_floor",
    "clt_furniture",
@@ -281,13 +289,16 @@
    "door",
    "door_frame",
    "door_hardware",
+   "electrical",
    "firewall",
+   "firewall_plate",
    "firewood",
    "floor_boards",
    "floor_plate",
    "foundation",
    "fridge",
    "furniture",
+   "generator",
    "glass",
    "glass_smoke",
    "glulam",
@@ -298,6 +309,7 @@
    "heater_vent",
    "kitchen_appliance",
    "kitchen_front",
+   "lighting",
    "railing",
    "sauna_lining",
    "sauna_vent",
@@ -328,6 +340,34 @@
    "deck",
    "foundation",
    "glulam"
+  ],
+  "electrical": [
+   "cable",
+   "cable_pos",
+   "clt_floor",
+   "clt_interior",
+   "clt_loft",
+   "clt_roof",
+   "clt_wall",
+   "deck",
+   "electrical",
+   "foundation",
+   "generator",
+   "lighting",
+   "solar",
+   "solar_equipment",
+   "solar_mount"
+  ]
+ },
+ "ghosts": {
+  "electrical": [
+   "clt_floor",
+   "clt_interior",
+   "clt_loft",
+   "clt_roof",
+   "clt_wall",
+   "deck",
+   "foundation"
   ]
  },
  "groups": [
@@ -411,6 +451,7 @@
     "cookstove_hob",
     "floor_plate",
     "firewall",
+    "firewall_plate",
     "heater",
     "heater_unit",
     "heater_vent",
@@ -439,7 +480,12 @@
    [
     "solar",
     "solar_mount",
-    "solar_equipment"
+    "solar_equipment",
+    "electrical",
+    "cable",
+    "cable_pos",
+    "lighting",
+    "generator"
    ]
   ],
   [
@@ -842,7 +888,7 @@
     "Kasse ute på høyre gavl (stua), underkant 900 mm over bakken",
     "Eksos peker ned, 1 304 mm fra nærmeste åpning (Gavlvindu stue)",
     "Dieseltank 41 l i skjermet kasse på bakken, lavere enn varmeren",
-    "Termostat (Comfort Control) og 4G-modem på stueveggen, DC-DC 48/12 V ved varmeren"
+    "Inne: Comfort Control (termostat) + 4G-modem, Victron Orion DC-DC 48/12 V"
    ],
    "qty": 1,
    "cost": 25700

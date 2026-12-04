@@ -7,21 +7,27 @@
 <polygon points="5900.0,3500.0 8640.0,3500.0 8640.0,1860.0 5900.0,1860.0" fill="#faf8f4" stroke="none" stroke-width="0" />
 <polygon points="5950.0,4140.0 8640.0,4140.0 8640.0,3540.0 5950.0,3540.0" fill="#fff" stroke="#8b9196" stroke-width="10" />
 <polyline points="5950.0,4140.0 8640.0,3540.0" fill="none" stroke="#8b9196" stroke-width="6" />
-<polygon points="8840.0,10200.0 10840.0,10200.0 10840.0,9300.0 8840.0,9300.0" fill="#fff" stroke="#8b9196" stroke-width="10" />
-<polygon points="8953.3,9220.0 9393.3,9220.0 9393.3,8800.0 8953.3,8800.0" fill="none" stroke="#8b9196" stroke-width="8" />
-<polygon points="8953.3,10700.0 9393.3,10700.0 9393.3,10280.0 8953.3,10280.0" fill="none" stroke="#8b9196" stroke-width="8" />
-<polygon points="9620.0,9220.0 10060.0,9220.0 10060.0,8800.0 9620.0,8800.0" fill="none" stroke="#8b9196" stroke-width="8" />
-<polygon points="9620.0,10700.0 10060.0,10700.0 10060.0,10280.0 9620.0,10280.0" fill="none" stroke="#8b9196" stroke-width="8" />
-<polygon points="10286.7,9220.0 10726.7,9220.0 10726.7,8800.0 10286.7,8800.0" fill="none" stroke="#8b9196" stroke-width="8" />
-<polygon points="10286.7,10700.0 10726.7,10700.0 10726.7,10280.0 10286.7,10280.0" fill="none" stroke="#8b9196" stroke-width="8" />
-<polygon points="8410.0,7730.0 10340.0,7730.0 10340.0,7480.0 8410.0,7480.0" fill="none" stroke="#8b9196" stroke-width="8" stroke-dasharray="40 30"/>
-<text x="9375.0" y="7605.0" font-size="95" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#4d5257" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">hylle</text>
+<polygon points="9900.0,6275.0 10260.0,6275.0 10260.0,5800.0 9900.0,5800.0" fill="#fff" stroke="#8b9196" stroke-width="10" />
+<polygon points="9900.0,5980.0 10260.0,5980.0 10260.0,5800.0 9900.0,5800.0" fill="none" stroke="#8b9196" stroke-width="8" />
+<ellipse cx="10080.0" cy="6127.5" rx="144.0" ry="132.8" fill="none" stroke="#8b9196" stroke-width="10"/>
+<polygon points="7510.0,8080.0 8160.0,8080.0 8160.0,7480.0 7510.0,7480.0" fill="#e6d3b3" stroke="#8b9196" stroke-width="8" />
+<text x="7835.0" y="7780.0" font-size="95" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#4d5257" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">ved</text>
+<polygon points="8440.0,10320.0 8790.0,10320.0 8790.0,9420.0 8440.0,9420.0" fill="none" stroke="#8b9196" stroke-width="8" stroke-dasharray="40 30"/>
+<polygon points="8915.0,9570.0 9315.0,9570.0 9315.0,9170.0 8915.0,9170.0" fill="none" stroke="#8b9196" stroke-width="8" />
+<polygon points="9565.0,9570.0 9965.0,9570.0 9965.0,9170.0 9565.0,9170.0" fill="none" stroke="#8b9196" stroke-width="8" />
+<polygon points="10215.0,9570.0 10615.0,9570.0 10615.0,9170.0 10215.0,9170.0" fill="none" stroke="#8b9196" stroke-width="8" />
+<polygon points="8915.0,10570.0 9315.0,10570.0 9315.0,10170.0 8915.0,10170.0" fill="none" stroke="#8b9196" stroke-width="8" />
+<polygon points="9565.0,10570.0 9965.0,10570.0 9965.0,10170.0 9565.0,10170.0" fill="none" stroke="#8b9196" stroke-width="8" />
+<polygon points="10215.0,10570.0 10615.0,10570.0 10615.0,10170.0 10215.0,10170.0" fill="none" stroke="#8b9196" stroke-width="8" />
+<polygon points="8440.0,10320.0 10840.0,10320.0 10840.0,9420.0 8440.0,9420.0" fill="#efe6d6" stroke="#8b9196" stroke-width="8" />
+<text x="9640.0" y="9870.0" font-size="95" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#4d5257" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">spisebord 2400 × 900</text>
 <polygon points="1860.0,4180.0 5860.0,4180.0 5860.0,4100.0 1860.0,4100.0" fill="#5a5d60" stroke="none" stroke-width="0" />
 <polygon points="4160.0,8640.0 4260.0,8640.0 4260.0,5080.0 4160.0,5080.0" fill="#5a5d60" stroke="none" stroke-width="0" />
 <polygon points="3060.0,5180.0 4260.0,5180.0 4260.0,5080.0 3060.0,5080.0" fill="#5a5d60" stroke="none" stroke-width="0" />
 <polygon points="3060.0,5180.0 3160.0,5180.0 3160.0,4180.0 3060.0,4180.0" fill="#5a5d60" stroke="none" stroke-width="0" />
 <polygon points="4170.0,4100.0 4250.0,4100.0 4250.0,1860.0 4170.0,1860.0" fill="#5a5d60" stroke="none" stroke-width="0" />
-<polygon points="7360.0,7480.0 11040.0,7480.0 11040.0,7400.0 7360.0,7400.0" fill="#5a5d60" stroke="none" stroke-width="0" />
+<polygon points="8770.0,7480.0 11040.0,7480.0 11040.0,7400.0 8770.0,7400.0" fill="#5a5d60" stroke="none" stroke-width="0" />
+<polygon points="6410.0,7480.0 8770.0,7480.0 8770.0,7400.0 6410.0,7400.0" fill="#5a5d60" stroke="none" stroke-width="0" />
 <polygon points="7360.0,5800.0 11040.0,5800.0 11040.0,5720.0 7360.0,5720.0" fill="#5a5d60" stroke="none" stroke-width="0" />
 <polygon points="7360.0,7480.0 7440.0,7480.0 7440.0,5720.0 7360.0,5720.0" fill="#5a5d60" stroke="none" stroke-width="0" />
 <polygon points="5860.0,3540.0 8640.0,3540.0 8640.0,3460.0 5860.0,3460.0" fill="#5a5d60" stroke="none" stroke-width="0" />
@@ -145,6 +151,11 @@
 <polygon points="4750.0,4184.0 5650.0,4184.0 5650.0,4096.0 4750.0,4096.0" fill="#fff" stroke="none" stroke-width="0" />
 <polyline points="4750.0,4180.0 4750.0,4100.0" fill="none" stroke="#2f3133" stroke-width="8" />
 <polyline points="5650.0,4180.0 5650.0,4100.0" fill="none" stroke="#2f3133" stroke-width="8" />
+<polygon points="8000.0,5804.0 8800.0,5804.0 8800.0,5716.0 8000.0,5716.0" fill="#fff" stroke="none" stroke-width="0" />
+<polyline points="8000.0,5800.0 8000.0,5720.0" fill="none" stroke="#2f3133" stroke-width="8" />
+<polyline points="8800.0,5800.0 8800.0,5720.0" fill="none" stroke="#2f3133" stroke-width="8" />
+<polyline points="8000.0,5720.0 8000.0,4920.0" fill="none" stroke="#2f3133" stroke-width="14" />
+<polyline points="8000.0,4920.0 8052.3,4921.7 8104.4,4926.8 8156.1,4935.4 8207.1,4947.3 8257.2,4962.5 8306.1,4980.9 8353.8,5002.5 8400.0,5027.2 8444.5,5054.8 8487.0,5085.3 8527.5,5118.5 8565.7,5154.3 8601.5,5192.5 8634.7,5233.0 8665.2,5275.5 8692.8,5320.0 8717.5,5366.2 8739.1,5413.9 8757.5,5462.8 8772.7,5512.9 8784.6,5563.9 8793.2,5615.6 8798.3,5667.7 8800.0,5720.0" fill="none" stroke="#2f3133" stroke-width="6" stroke-dasharray="40 30"/>
 <polygon points="4156.0,6350.0 4156.0,5450.0 4264.0,5450.0 4264.0,6350.0" fill="#fff" stroke="none" stroke-width="0" />
 <polyline points="4160.0,6350.0 4260.0,6350.0" fill="none" stroke="#2f3133" stroke-width="8" />
 <polyline points="4160.0,5450.0 4260.0,5450.0" fill="none" stroke="#2f3133" stroke-width="8" />
@@ -197,34 +208,34 @@
 <polyline points="1860.0,8100.0 1860.0,7100.0" fill="none" stroke="#2f3133" stroke-width="6" />
 <polyline points="1768.0,8100.0 1768.0,7100.0" fill="none" stroke="#2f3133" stroke-width="6" />
 <polyline points="1792.0,8100.0 1792.0,7100.0" fill="none" stroke="#2f3133" stroke-width="6" />
-<polygon points="8410.0,8080.0 10340.0,8080.0 10340.0,7480.0 8410.0,7480.0" fill="#fff" stroke="#8b9196" stroke-width="10" />
+<polygon points="8160.0,8080.0 10340.0,8080.0 10340.0,7480.0 8160.0,7480.0" fill="#fff" stroke="#8b9196" stroke-width="10" />
 <polygon points="10340.0,8180.0 11040.0,8180.0 11040.0,7480.0 10340.0,7480.0" fill="#f1ede6" stroke="#2f3133" stroke-width="10" />
 <polyline points="10340.0,8180.0 11040.0,7480.0" fill="none" stroke="#8b9196" stroke-width="6" />
 <polyline points="10340.0,7480.0 11040.0,8180.0" fill="none" stroke="#8b9196" stroke-width="6" />
-<ellipse cx="8810.0" cy="7940.0" rx="95.0" ry="95.0" fill="none" stroke="#8b9196" stroke-width="8"/>
-<ellipse cx="8810.0" cy="7660.0" rx="95.0" ry="95.0" fill="none" stroke="#8b9196" stroke-width="8"/>
+<polygon points="8372.0,7800.0 10340.0,7800.0 10340.0,7480.0 8372.0,7480.0" fill="none" stroke="#8b9196" stroke-width="6" stroke-dasharray="40 30"/>
+<ellipse cx="8692.0" cy="7930.0" rx="95.0" ry="95.0" fill="none" stroke="#8b9196" stroke-width="8"/>
+<ellipse cx="8692.0" cy="7650.0" rx="95.0" ry="95.0" fill="none" stroke="#8b9196" stroke-width="8"/>
 <ellipse cx="9750.0" cy="7740.0" rx="217.4" ry="173.9" fill="none" stroke="#8b9196" stroke-width="8"/>
-<polygon points="7610.0,8980.0 8310.0,8980.0 8310.0,8080.0 7610.0,8080.0" fill="#e4e5e6" stroke="none" stroke-width="0" />
-<polygon points="7410.0,7980.0 8310.0,7980.0 8310.0,7480.0 7410.0,7480.0" fill="#b9b4ab" stroke="#2f3133" stroke-width="6" />
-<polygon points="8310.0,8680.0 8410.0,8680.0 8410.0,7480.0 8310.0,7480.0" fill="#b9b4ab" stroke="#2f3133" stroke-width="6" />
-<polygon points="7710.0,8680.0 8210.0,8680.0 8210.0,8080.0 7710.0,8080.0" fill="#3a3a3a" stroke="#2f3133" stroke-width="8" />
-<ellipse cx="7960.0" cy="8428.0" rx="200.0" ry="200.0" fill="none" stroke="#fff" stroke-width="8"/>
-<text x="7960.0" y="9100.0" font-size="110" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#4d5257" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">ESSE Bakeheart</text>
-<text x="7960.0" y="9240.0" font-size="90" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#4d5257" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">brannmur bak og mot benk</text>
-<polygon points="4260.0,8610.0 4960.0,8610.0 4960.0,6880.0 4260.0,6880.0" fill="#fff" stroke="#2f3133" stroke-width="8" />
-<polyline points="4260.0,8580.0 4960.0,8580.0" fill="none" stroke="#2f3133" stroke-width="5" />
-<polyline points="4260.0,8410.0 4960.0,8410.0" fill="none" stroke="#2f3133" stroke-width="5" />
-<polyline points="4260.0,8240.0 4960.0,8240.0" fill="none" stroke="#2f3133" stroke-width="5" />
-<polyline points="4260.0,8070.0 4960.0,8070.0" fill="none" stroke="#2f3133" stroke-width="5" />
-<polyline points="4260.0,7900.0 4960.0,7900.0" fill="none" stroke="#2f3133" stroke-width="5" />
-<polyline points="4260.0,7730.0 4960.0,7730.0" fill="none" stroke="#2f3133" stroke-width="5" />
-<polyline points="4260.0,7560.0 4960.0,7560.0" fill="none" stroke="#2f3133" stroke-width="5" />
-<polyline points="4260.0,7390.0 4960.0,7390.0" fill="none" stroke="#2f3133" stroke-width="5" />
-<polyline points="4260.0,7220.0 4960.0,7220.0" fill="none" stroke="#2f3133" stroke-width="5" />
-<polyline points="4260.0,7050.0 4960.0,7050.0" fill="none" stroke="#2f3133" stroke-width="5" />
-<polyline points="4610.0,8550.0 4610.0,6940.0" fill="none" stroke="#2f3133" stroke-width="8" />
-<polygon points="4610.0,6940.0 4680.0,7080.0 4540.0,7080.0" fill="#2f3133" stroke="none" stroke-width="0" />
-<text x="4130.0" y="8350.0" font-size="110" font-weight="600" text-anchor="middle" dominant-baseline="middle" fill="#2f3133" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">OPP</text>
+<polygon points="6610.0,8530.0 7310.0,8530.0 7310.0,7630.0 6610.0,7630.0" fill="#e4e5e6" stroke="none" stroke-width="0" />
+<polygon points="6410.0,7530.0 7510.0,7530.0 7510.0,7480.0 6410.0,7480.0" fill="#b9b4ab" stroke="#2f3133" stroke-width="6" />
+<polygon points="6710.0,8230.0 7210.0,8230.0 7210.0,7630.0 6710.0,7630.0" fill="#3a3a3a" stroke="#2f3133" stroke-width="8" />
+<ellipse cx="6960.0" cy="7978.0" rx="200.0" ry="200.0" fill="none" stroke="#fff" stroke-width="8"/>
+<text x="6960.0" y="8650.0" font-size="110" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#4d5257" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">ESSE Bakeheart</text>
+<text x="6960.0" y="8790.0" font-size="90" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#4d5257" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">brannplate bak</text>
+<polygon points="6510.0,7400.0 7360.0,7400.0 7360.0,5719.0 6510.0,5719.0" fill="#fff" stroke="#2f3133" stroke-width="8" />
+<polyline points="6510.0,5749.0 7360.0,5749.0" fill="none" stroke="#2f3133" stroke-width="5" />
+<polyline points="6510.0,5888.0 7360.0,5888.0" fill="none" stroke="#2f3133" stroke-width="5" />
+<polyline points="6510.0,6027.0 7360.0,6027.0" fill="none" stroke="#2f3133" stroke-width="5" />
+<polyline points="6510.0,6166.0 7360.0,6166.0" fill="none" stroke="#2f3133" stroke-width="5" />
+<polyline points="6510.0,6305.0 7360.0,6305.0" fill="none" stroke="#2f3133" stroke-width="5" />
+<polyline points="6510.0,6444.0 7360.0,6444.0" fill="none" stroke="#2f3133" stroke-width="5" />
+<polyline points="6510.0,6583.0 7360.0,6583.0" fill="none" stroke="#2f3133" stroke-width="5" />
+<polyline points="6510.0,6722.0 7360.0,6722.0" fill="none" stroke="#2f3133" stroke-width="5" />
+<polyline points="6510.0,6861.0 7360.0,6861.0" fill="none" stroke="#2f3133" stroke-width="5" />
+<polyline points="6510.0,7000.0 7360.0,7000.0" fill="none" stroke="#2f3133" stroke-width="5" />
+<polyline points="6935.0,5779.0 6935.0,7340.0" fill="none" stroke="#2f3133" stroke-width="8" />
+<polygon points="6935.0,7340.0 7005.0,7200.0 6865.0,7200.0" fill="#2f3133" stroke="none" stroke-width="0" />
+<text x="6380.0" y="5979.0" font-size="110" font-weight="600" text-anchor="middle" dominant-baseline="middle" fill="#2f3133" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">OPP</text>
 <text x="5055.0" y="2890.0" font-size="190" font-weight="600" text-anchor="middle" dominant-baseline="middle" fill="#2f3133" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">Rom 1</text>
 <text x="5055.0" y="3120.0" font-size="160" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#2f3133" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">3,6 m²</text>
 <text x="3035.0" y="2890.0" font-size="190" font-weight="600" text-anchor="middle" dominant-baseline="middle" fill="#2f3133" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">Rom 2</text>
@@ -320,7 +331,7 @@
 <polyline points="430.0,1770.0 570.0,1630.0" fill="none" stroke="#4d5257" stroke-width="12" />
 <text x="360.0" y="6450.0" font-size="150" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#4d5257" transform="rotate(-90 360.0 6450.0)">9500</text>
 <text x="1700.0" y="13600.0" font-size="300" font-weight="700" text-anchor="start" dominant-baseline="middle" fill="#2f3133" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">Hytta – kompakt – plantegning</text>
-<text x="1700.0" y="13980.0" font-size="150" font-weight="400" text-anchor="start" dominant-baseline="middle" fill="#4d5257" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">BYA 99,3 m²   ·   BRA 72,8 m²   ·   oppvarmet 68,3 m²   ·   uterom 11,5 m² under tak   ·   hems 33,0 m² (ikke BRA)</text>
+<text x="1700.0" y="13980.0" font-size="150" font-weight="400" text-anchor="start" dominant-baseline="middle" fill="#4d5257" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">BYA 99,3 m²   ·   BRA 72,8 m²   ·   oppvarmet 68,3 m²   ·   uterom 11,5 m² under tak   ·   hems 32,0 m² (ikke BRA)</text>
 <text x="1700.0" y="14200.0" font-size="150" font-weight="400" text-anchor="start" dominant-baseline="middle" fill="#4d5257" stroke="#fff" stroke-width="60" paint-order="stroke" stroke-linejoin="round">massivtre: yttervegg 160 mm, innervegg 80 / bærende 100 mm   ·   mål i mm til utside massivtre</text>
 <polygon points="1700.0,14750.0 2700.0,14750.0 2700.0,14630.0 1700.0,14630.0" fill="#2f3133" stroke="#2f3133" stroke-width="8" />
 <polygon points="2700.0,14750.0 3700.0,14750.0 3700.0,14630.0 2700.0,14630.0" fill="#fff" stroke="#2f3133" stroke-width="8" />

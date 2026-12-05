@@ -425,14 +425,14 @@ name      = "Benk mot badet"
 wall      = "y1"
 face      = 3720
 u         = [6460, 8640]        # skap fra vedhylla til høyskapet
-module    = 650
+module    = 727                 # samme bredde som overskapene (3 × 727)
 worktop_u = [5810, 8640]        # benkeplata går også over vedhylla – 300 mm fra komfyren
 
 [[kitchen.fixtures]]
 kind    = "hob"                 # Vera gasskoketopp 4 bluss med støpejernsrist (Hyttetorget 405080), felt ned i benkeplata
 name    = "Gasskoketopp 4 bluss"
 model   = "Koketopp 4 bluss med støpejernrist (Vera, 405080)"
-x       = [6700, 7284]          # 584 × 510 mm
+x       = [6531, 7115]          # 584 × 510 mm – sentrert i underskap 1 (6460–7187)
 y       = [3155, 3665]
 cutout  = [560, 480]            # nedfellingsmål
 height  = 100
@@ -440,19 +440,20 @@ height  = 100
 burners = [[150, 145, 75, 1.0], [150, 375, 95, 1.8], [434, 375, 95, 1.8], [434, 165, 130, 3.4]]
 
 [[kitchen.fixtures]]
-kind = "sink"                   # vegg i vegg med badet
-x    = [7800, 8300]
+kind = "sink"                   # vegg i vegg med badet – sentrert i underskap 3 (7913–8640)
+x    = [8027, 8527]
 y    = [3260, 3660]
 
 # Overskap: GRUNNE (320 mm – det minste ventilatoren tåler) og høyt plassert (underkant 1,6 m,
-# 70 cm over gasstoppen) så de ikke er i veien for en høy person. Tre like skap fra over gasstoppen
-# til høyskapet; ventilatoren (RørosHetta Diskret Sense 60) i skapet midt over gasstoppen.
+# 70 cm over gasstoppen) så de ikke er i veien for en høy person. Tre like skap, SAMME BREDDE SOM
+# UNDERSKAPENE (3 × 727, sidene i linje oppe og nede): gasstopp sentrert i skap 1 med ventilatoren
+# (RørosHetta Diskret Sense 60) rett over, arbeidsbenk i skap 2, vask sentrert i skap 3.
 [[kitchen.wall_cabinets]]
 name   = "Overskap"
 wall   = "y1"
 face   = 3720
-u      = [6672, 8640]
-module = 656
+u      = [6460, 8640]
+module = 727
 depth  = 320
 bottom = 1600
 
@@ -1208,7 +1209,8 @@ z      = 1450
 height = 140
 
 # 12 V (+ styrekabel) fra Lynx i el-skapet til varmeren: ut på siden av batteriene, ned gjennom
-# gulvet og i rør (Ø32) under dragerne (under hytta, over bakken) fram til fronten og opp i kassen.
+# gulvet og i rør (Ø32) i fellesføringen midt i dragerhøyden (hull gjennom dragerne) fram til
+# fronten og opp i kassen. Vannpumpas 12 V går i samme rør til feltet under badet.
 [[fixtures]]
 name     = "12 V til dieselvarmer (6 mm², egen sikring i Lynx)"
 layer    = "cable_pos"
@@ -1216,10 +1218,10 @@ diameter = 10
 path     = [[4890, 7792, 1745], [5418, 7792, 1745], [5418, 7792, 665]]
 
 [[fixtures]]
-name     = "Kabelrør 12 V + styrekabel → dieselvarmer"
+name     = "Kabelrør 12 V + styrekabel → dieselvarmer (fellesrør, også vannpumpa til y 4400)"
 layer    = "electrical"
 diameter = 32
-path     = [[5418, 7792, 665], [5418, 7792, 260], [6750, 7792, 260], [6750, -150, 260], [6750, -150, 900]]
+path     = [[5418, 7792, 665], [5418, 7792, 412], [6750, 7792, 412], [6750, -150, 412], [6750, -150, 900]]
 
 # ── Solceller: de to panelene fra kraftpakken, felt inn i kledningen på sørgavlen ved rom 2 ──
 #  Sørgavlen får sol ca. 08–18 (bakveggen/boden bare 13–18 pga. fjellet i vest). Stående paneler
@@ -1446,7 +1448,7 @@ height = 220
 [[fixtures]]
 name   = "Kjøkkenkran (kaldt)"
 layer  = "kitchen_appliance"
-x      = [8020, 8080]
+x      = [8247, 8307]
 y      = [3660, 3720]
 z      = 900
 height = 260
@@ -1475,7 +1477,7 @@ path     = [[9250, 4320, 1065], [9250, 3850, 1015], [8050, 3850, 1015], [8050, 3
 name     = "Kaldtvann gjennom veggen til kjøkkenkranen (PEX 15)"
 layer    = "water"
 diameter = 16
-path     = [[8120, 3850, 1015], [8120, 3650, 1015], [8120, 3650, 1565]]
+path     = [[8347, 3850, 1015], [8347, 3650, 1015], [8347, 3650, 1565]]
 
 [[fixtures]]
 name     = "Kaldtvann til kverntoalettet (PEX 15, langs gavlen og nordveggen)"
@@ -1493,13 +1495,13 @@ path     = [[8050, 4000, 1445], [8050, 4000, 485], [8050, 4000, 480]]
 name     = "Gråvann kjøkkenvask (Ø50, ned gjennom gulvet)"
 layer    = "drain_grey"
 diameter = 50
-path     = [[7950, 3450, 1445], [7950, 3450, 490], [7950, 4000, 482]]
+path     = [[8177, 3450, 1445], [8177, 3450, 490], [8177, 4000, 479]]
 
 [[fixtures]]
 name     = "Gråvann Ø50 under hytta og terrassen til Vera (fall ≥ 1:50, varmekabel)"
 layer    = "drain_grey"
 diameter = 50
-path     = [[7950, 4000, 482], [9560, 4000, 450], [9560, 4000, 220], [12700, 4300, 160], [13100, 4300, -250]]
+path     = [[8050, 4000, 482], [9560, 4000, 450], [9560, 4000, 220], [12700, 4300, 160], [13100, 4300, -250]]
 
 [[fixtures]]
 name   = "Vera Compact Mini – gråvannsrenseanlegg (nedgravd, lokk i terrengnivå)"
@@ -1531,30 +1533,48 @@ x      = [12800, 13400]
 y      = [5300, 6340]
 height = 400
 
+# ── FELLES FØRING under hytta (2026-12-05): alle kurser fra el-skapet følger samme trasé ──
+#  Ned gjennom bodgulvet, østover mellom dragerne y 6267/9300, sørover langs x ≈ 6750–6810
+#  (gjennom ett hull Ø40 midt i drageren y 6267, ≥ 0,5 m fra pilarene – bekreft med limtreleverandør)
+#  og inn i feltet mellom dragerne y 3233/6267, der ALT på bad og kjøkken ligger. Rørene klipses
+#  midt i dragerhøyden (z 412) mellom dragerne – beskyttet på begge sider, ikke hengende under hytta.
+#  To rør: 12 V (dieselvarmer + vannpumpe) og 230 V (kverntoalett + kjøkken), holdt adskilt.
 [[fixtures]]
-name     = "12 V til vannpumpa (4 mm², egen sikring i Lynx)"
+name     = "12 V til vannpumpa (4 mm², egen sikring i Lynx) – i fellesrøret med dieselvarmeren"
 layer    = "cable_pos"
 diameter = 8
-path     = [[4890, 7780, 1745], [5418, 7780, 1745], [5418, 7780, 262], [6750, 7780, 262], [9250, 7780, 262], [9250, 4400, 262], [9250, 4400, 965]]
+path     = [[4890, 7780, 1745], [5418, 7780, 1745], [5418, 7780, 412], [6750, 7780, 412], [6750, 4400, 412], [9250, 4400, 412], [9250, 4400, 965]]
 
 [[fixtures]]
-name     = "Kabelrør 12 V vannpumpe (grener av ved x 6750)"
+name     = "Kabelrør 12 V vannpumpe (grener av fellesrøret ved y 4400, under badet)"
 layer    = "electrical"
 diameter = 25
-path     = [[6750, 7792, 262], [9250, 7792, 262], [9250, 4400, 262], [9250, 4400, 665]]
+path     = [[6750, 4400, 412], [9250, 4400, 412], [9250, 4400, 665]]
 
 [[fixtures]]
-name     = "230 V kurs til kverntoalettet (jordfeil, egen kurs)"
-layer    = "cable"
-diameter = 10
-path     = [[4372, 7792, 665], [4372, 7792, 262], [8640, 7792, 262], [8640, 5420, 262], [8640, 5420, 965]]
+name     = "Kabelrør 230 V kverntoalett + kjøkken (fellesføring, gjennom drageren y 6267)"
+layer    = "electrical"
+diameter = 32
+path     = [[4372, 7835, 665], [4372, 7835, 412], [6805, 7835, 412], [6805, 3780, 412]]
 
 [[fixtures]]
-name     = "230 V kurs til kjøkkenet (tenning gasskoketopp m.m.)"
+name     = "230 V kurs til kverntoalettet (jordfeil, egen kurs) – i fellesrøret"
 layer    = "cable"
 diameter = 10
-cut      = 16                   # boret kanal opp i badveggen bak skapet, ut i stikkontakten
-path     = [[4372, 7780, 262], [7000, 7780, 262], [7000, 3760, 262], [7000, 3760, 1005], [7000, 3700, 1005]]
+path     = [[4372, 7792, 665], [4372, 7830, 412], [6800, 7830, 412], [6800, 5480, 412], [8640, 5480, 412], [8640, 5420, 412], [8640, 5420, 965]]
+
+[[fixtures]]
+name     = "230 V kurs til kjøkkenet – i fellesrøret, ÉN gang opp gjennom gulvet (boret kanal x 7550)"
+layer    = "cable"
+diameter = 10
+cut      = 16
+path     = [[4372, 7792, 665], [4372, 7840, 412], [6810, 7840, 412], [6810, 3780, 412], [7550, 3780, 412], [7550, 3760, 412], [7550, 3760, 2465], [7550, 3715, 2465]]
+
+[[fixtures]]
+name     = "Kjøkken: videre fra kanalen inne i underskapene til tenningen (hull i skapsiden)"
+layer    = "cable"
+diameter = 8
+path     = [[7550, 3760, 985], [7550, 3700, 985], [7040, 3700, 985]]
 
 [[fixtures]]
 name   = "Stikkontakt i benkeskapet (tenning gasskoketopp)"
@@ -1565,11 +1585,10 @@ z      = 300
 height = 80
 
 [[fixtures]]
-name     = "230 V til kjøleskapet (boret kanal i badveggen, fra under gulvet)"
+name     = "Kjøkken: videre fra stikkontakten i overskapet til kjøleskapet (hull i skapsidene)"
 layer    = "cable"
-diameter = 10
-cut      = 16
-path     = [[7000, 3760, 262], [8990, 3760, 262], [8990, 3760, 2505], [8990, 3700, 2505]]
+diameter = 8
+path     = [[7625, 3700, 2505], [8990, 3700, 2505]]
 
 [[fixtures]]
 name   = "Stikkontakt i høyskapet over kjøleskapet"
@@ -1625,7 +1644,7 @@ outside = 180                          # veggrist med regnhette og insektnett
 name   = "Diskret Sense 60 – bunnplate (børstet stål)"
 layer  = "kitchen_appliance"
 kind   = "RørosHetta Diskret Sense 60 (403837)"
-x      = [6730, 7270]
+x      = [6553, 7093]
 y      = [3405, 3705]
 z      = 1594
 height = 6
@@ -1633,7 +1652,7 @@ height = 6
 [[fixtures]]
 name   = "Diskret Sense 60 – ramme i skapbunnen"
 layer  = "kitchen_appliance"
-x      = [6751, 7249]
+x      = [6574, 7072]
 y      = [3415, 3695]
 z      = 1600
 height = 60
@@ -1642,25 +1661,61 @@ cut    = true
 [[fixtures]]
 name   = "Diskret Sense 60 – motorboks"
 layer  = "kitchen_appliance"
-x      = [6820, 7180]
+x      = [6643, 7003]
 y      = [3417, 3695]
 z      = 1660
 height = 255
 
+# ── Strøm på kjøkkenet: ÉN kabel, ført fra stikk til stikk ──
+#  Kjøkkenkursen (fellesføringen) kommer opp gjennom gulvet ÉN gang, i en boret kanal i badveggen
+#  (x 7550): først til tenningen i underskap 1 (inne i underskapene), så stikkontakten over
+#  arbeidsbenken, og videre opp i samme kanal til en dobbel stikkontakt inne i det midterste
+#  overskapet – og derfra inne i overskapene til kjøleskapet i høyskapet. Der plugges både ventilatoren (ledningen
+#  gjennom et hull i skapsiden til motorboksen i skap 1, ca. 0,6 m – sjekk ledningslengden i
+#  monteringsanvisningen) og LED-armaturen (ledningen gjennom skapbunnen). Fast anlegg → elektriker.
 [[fixtures]]
-name     = "230 V til kjøkkenventilatoren (boret kanal midt i veggen, fra under gulvet)"
+name     = "Uttak til stikkontakten over benken (fra kanalen)"
 layer    = "cable"
 diameter = 10
 cut      = 16
-path     = [[7000, 3760, 262], [7230, 3760, 262], [7230, 3760, 2465], [7230, 3715, 2465]]
+path     = [[7550, 3760, 1725], [7550, 3715, 1725]]
 
 [[fixtures]]
-name   = "Stikkontakt i overskapet (ventilator)"
+name   = "Stikkontakt dobbel over arbeidsbenken"
 layer  = "electrical"
-x      = [7190, 7270]
+kind   = "Dobbel stikkontakt, jordet, innfelt i massivtreveggen"
+x      = [7475, 7625]
+y      = [3700, 3720]
+z      = 1060
+height = 80
+
+[[fixtures]]
+name   = "Stikkontakt dobbel i overskapet (ventilator + LED)"
+layer  = "electrical"
+kind   = "Dobbel stikkontakt, jordet, utenpåliggende inne i skapet"
+x      = [7475, 7625]
 y      = [3700, 3720]
 z      = 1800
 height = 80
+
+[[fixtures]]
+name     = "Ledning ventilator → stikkontakten i overskapet (gjennom hull i skapsiden)"
+layer    = "cable"
+diameter = 6
+path     = [[7003, 3690, 2525], [7490, 3690, 2525]]
+
+# ── Benkebelysning: slank LED-armatur under overskapene (produkt bestemmes senere) ──
+#  Lavtbyggende LED-list skrudd i underkant av overskapene, nær forkanten så lyset faller på
+#  benkeplata (ikke i øynene). Ledningen opp gjennom skapbunnen til stikkontakten i det midterste
+#  overskapet. Ca. 900 × 24 × 9 mm, midt på skaprekka (over arbeidsbenken).
+[[fixtures]]
+name   = "LED-armatur under overskapene (slank, produkt bestemmes senere)"
+layer  = "lighting"
+kind   = "Lavtbyggende LED-list ca. 900 × 24 × 9 mm, 230 V eller med driver i skapet"
+x      = [7100, 8000]
+y      = [3420, 3444]
+z      = 1591
+height = 9
 
 [foundation]
 pier_diameter = 300   # betongpilarer / punktfundament

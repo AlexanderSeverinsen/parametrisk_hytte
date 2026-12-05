@@ -38,7 +38,7 @@
   "tiles_m2": 0.85,
   "solar_kwp": 0.44,
   "solar_panels": 2,
-  "clt_cuts": 42,
+  "clt_cuts": 38,
   "beam_span": 2275.0,
   "floor_span": 3033.33,
   "ridge_span": 9340.0,
@@ -50,8 +50,8 @@
   "wall_out": 103,
   "bra_m2": 72.75,
   "heated_bra_m2": 68.26,
-  "clt_m3": 70.57,
-  "clt_gross_m2": 530.21
+  "clt_m3": 70.58,
+  "clt_gross_m2": 530.34
  },
  "areas_m2": {
   "Gulv (massivtre)": 90.2,
@@ -1140,7 +1140,7 @@
     "Prøv på en bit av samme frontmateriale først – fargen avhenger av treslaget",
     "Massivtrekantene rundt frontene behandles som resten av massivtreet (ikke grønne)"
    ],
-   "qty": 9.8,
+   "qty": 9.9,
    "cost": null
   },
   {
@@ -1289,7 +1289,7 @@
     "Pris beregnes på brutto areal (inkl. utsparinger for vinduer og dører)",
     "Synlig overflate fra fabrikk maks 3150 mm bred, slipt med 80 korning"
    ],
-   "qty": 530.2,
+   "qty": 530.3,
    "cost": null
   }
  ],
@@ -2230,19 +2230,19 @@
    "name": "Overskap bunn",
    "kind": "Kjøkken",
    "thickness": 60,
-   "length": 1968,
+   "length": 2180,
    "width": 320,
-   "gross_m2": 0.63,
-   "net_m2": 0.63
+   "gross_m2": 0.7,
+   "net_m2": 0.7
   },
   {
    "name": "Overskap topp",
    "kind": "Kjøkken",
    "thickness": 60,
-   "length": 1968,
+   "length": 2180,
    "width": 320,
-   "gross_m2": 0.63,
-   "net_m2": 0.63
+   "gross_m2": 0.7,
+   "net_m2": 0.7
   },
   {
    "name": "Vedhylle i benken – sokkel 1",
